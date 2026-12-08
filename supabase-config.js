@@ -14,3 +14,4 @@ window.__CM_SUPABASE__ = {
   url: "https://znungokofyziilkjzwos.supabase.co",
   anonKey: "sb_publishable_54BHWTVwbk0JkhrEZPGP_A_SjE2mnCO"
 };
+if (typeof module !== 'undefined' && module.exports) { module.exports = window.__CM_SUPABASE__; }

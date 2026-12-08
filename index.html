@@ -488,7 +488,7 @@ let mode='login', pending=null, supa=null;
 const cfg=window.__CM_SUPABASE__||{};
 const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey && !String(cfg.anonKey).includes('PUT_YOUR');
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
-$('supaStatus').textContent = supa? 'متصل بـ Supabase (مشروعك الجديد)' : 'وضع المحاكاة: محفوظ على جوالك فقط';
+$('supaStatus').textContent = supa? 'متصل بـ Supabase (مشروعك الجديد) • الذكاء: محاكاة (حتى إضافة مفتاح OpenRouter في Vercel)' : 'وضع المحاكاة: محفوظ على جوالك فقط';
 function user(){return store.get('cm_user',null)}
 function showApp(){ document.body.classList.remove('auth'); $('authBox').hidden=true; $('appBox').hidden=false; $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم تجريبي';} if(am&&u){am.textContent=u.email||'تجريبي — على جوالك فقط';} renderAll(); renderAvatar(); }
 function showAuth(){ document.body.classList.add('auth'); $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
@@ -597,7 +597,25 @@ function agentReply(t){
  if(/سلام|مرحبا|صباح|مساء/.test(s)) return 'أهلاً وسهلاً — أساعدك بالتذكير والمسودات والتلخيص. اكتب طلبك.';
  return 'فهمتك كتجربة — أستطيع مساعدة بتذكير أو مسودة بريد أو تلخيص. قل لي وش تبغى بالتفصيل.';
 }
-function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } setTimeout(function(){ addMsg('bot',agentReply(v||'ملف')); },1150); }
+async function awnAiReply(history){
+  try{
+    var sessRes = await supa.auth.getSession();
+    var tok = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
+    if(!tok) return null;
+    var ctrl = new AbortController(); var to = setTimeout(function(){ ctrl.abort(); }, 30000);
+    var res = await fetch('/api/ai-chat', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok }, body:JSON.stringify({ messages: history }), signal: ctrl.signal });
+    clearTimeout(to);
+    if(!res.ok) return null;
+    var data = await res.json();
+    if(data && data.reply){
+      var st = $('supaStatus');
+      if(st && st.textContent.indexOf('الذكاء: حي') === -1) st.textContent = st.textContent.replace('الذكاء: محاكاة (حتى إضافة مفتاح OpenRouter في Vercel)', 'الذكاء: حي (OpenRouter)');
+      return data.reply;
+    }
+  }catch(e){}
+  return null;
+}
+async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return x.txt; }).slice(-8).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt }; }); var live = null; if(supa && v){ live = await awnAiReply(hist); } addMsg('bot', live || agentReply(v||'ملف')); }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('msg').value=c.dataset.quick; if(/تذكير/.test(c.dataset.quick)) return go('remind'); if(/مسودة بريد/.test(c.dataset.quick)) return go('drafts'); if(/اجتماع/.test(c.dataset.quick)) return go('drafts'); send(); });
 
