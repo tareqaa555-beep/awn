@@ -479,6 +479,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">اعتماد المسودة؟ <span class="badge">تجريبي</span></h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتمد محلياً</button><button class="btn2" id="apNo">إلغاء</button></div><p class="mut warn">لا يُرسل ولا يُحجز شيء خارج جوالك.</p></div></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');}</script>
 <script src="supabase-config.js"></script>
 <script>window.__CM_SUPABASE__=window.__CM_SUPABASE__||{};/* لتفعيل تسجيل حقيقي: ضع url وanonKey هنا أو في ملف supabase-config.js يُحمّل قبل هذا السطر في النسخة المنشورة */</script>
 <script>
@@ -520,7 +521,7 @@ async function awnEnsureProfile(){
     if(prof){
       // show real referral code in UI
       var myEl=document.getElementById('myCode'); if(myEl && prof.referral_code) myEl.textContent=prof.referral_code;
-      var st=$('supaStatus'); if(st) st.textContent = 'متصل بـ Supabase — الخطة: '+(prof.plan||'free')+(prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'');
+      var st=$('supaStatus'); if(st) st.textContent = 'متصل بـ Supabase — الخطة: '+(prof.plan||'free')+(prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' • الذكاء: بانتظار أول رسالة';
       // accept referral via server function (no direct insert)
       const ref2 = new URLSearchParams(location.search).get('ref');
       if(ref2 && prof.referral_code && ref2 !== prof.referral_code && !prof.referred_by){
@@ -577,9 +578,9 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.b
 // CHAT
 const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:'مرحباً أنا عون — مساعدك الشخصي. جرّب: تذكير بكرة 9، أو اكتب لي بريد لعميل. هذه تجربة محلية.',at:Date.now()}]; store.set(chatKey,msgs)}
 let attachedFile=null;
-function addMsg(who,txt,extra){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered'}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
+function addMsg(who,txt,extra,isLive){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function renderChat(){ $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = m.file ? '<div style="font-size:13px;margin-bottom:4px">📎 '+escHtml(m.file)+'</div>' : ''; return '<div class="bub '+(m.who==='me'?'me':'bot')+'">'+file+escHtml(m.txt)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':'عون (محاكاة)')+checks+'</div></div>'; }).join(''); window.scrollTo(0,document.body.scrollHeight); }
+function renderChat(){ $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = m.file ? '<div style="font-size:13px;margin-bottom:4px">📎 '+escHtml(m.file)+'</div>' : ''; return '<div class="bub '+(m.who==='me'?'me':'bot')+'">'+file+escHtml(m.txt)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون (محاكاة)'))+checks+'</div></div>'; }).join(''); window.scrollTo(0,document.body.scrollHeight); }
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('filePick').click(); };
@@ -601,21 +602,29 @@ async function awnAiReply(history){
   try{
     var sessRes = await supa.auth.getSession();
     var tok = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
-    if(!tok) return null;
+    if(!tok){ var st0=$('supaStatus'); if(st0) st0.textContent='متصل بـ Supabase — الذكاء: لا توجد جلسة (سجل دخول من جديد)'; return '⚠️ لا توجد جلسة دخول — سجل دخول من جديد ثم أعد إرسال رسالتك. (الرد الحي يحتاج جلسة Supabase)'; }
     var ctrl = new AbortController(); var to = setTimeout(function(){ ctrl.abort(); }, 30000);
     var res = await fetch('/api/ai-chat', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok }, body:JSON.stringify({ messages: history }), signal: ctrl.signal });
     clearTimeout(to);
-    if(!res.ok) return null;
+    if(!res.ok){
+      var errTxt=''; try{ var ej=await res.json(); errTxt = (ej&&ej.error?ej.error:'') + (ej&&ej.status?(' '+ej.status):'') + (ej&&ej.detail?(' — '+String(ej.detail).slice(0,200)):''); }catch(e){}
+      console.error('AI live failed', res.status, errTxt);
+      var st1=$('supaStatus'); if(st1) st1.textContent='متصل بـ Supabase — الذكاء: فشل ('+res.status+' '+String(errTxt).slice(0,80)+')';
+      return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة. ما رجعنا للمحاكاة هنا حتى لا نضلل.';
+    }
     var data = await res.json();
     if(data && data.reply){
-      var st = $('supaStatus');
-      if(st && st.textContent.indexOf('الذكاء: حي') === -1) st.textContent = st.textContent.replace('الذكاء: محاكاة (حتى إضافة مفتاح Gemini في Vercel)', 'الذكاء: حي (Gemini)');
+      var st = $('supaStatus'); if(st) st.textContent='متصل بـ Supabase — الذكاء: حي (Gemini)';
       return data.reply;
     }
-  }catch(e){}
-  return null;
+    return '⚠️ رد فارغ من الخدمة — أعد المحاولة.';
+  }catch(e){
+    console.error('AI live exception', e);
+    var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — الذكاء: فشل شبكة ('+(e&&e.name?e.name:'error')+')';
+    return '⚠️ فشل الشبكة/انتهت المهلة ('+(e&&e.name?e.name:'error')+') — تحقق من الاتصال وأعد المحاولة.';
+  }
 }
-async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return x.txt; }).slice(-8).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt }; }); var live = null; if(supa && v){ live = await awnAiReply(hist); } addMsg('bot', live || agentReply(v||'ملف')); }
+async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return x.txt; }).slice(-8).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt }; }); var live = null; if(supa && v){ live = await awnAiReply(hist); } addMsg('bot', live || agentReply(v||'ملف'), null, !!(live && live.indexOf('⚠️')!==0)); }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('msg').value=c.dataset.quick; if(/تذكير/.test(c.dataset.quick)) return go('remind'); if(/مسودة بريد/.test(c.dataset.quick)) return go('drafts'); if(/اجتماع/.test(c.dataset.quick)) return go('drafts'); send(); });
 

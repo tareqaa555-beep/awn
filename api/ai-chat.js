@@ -155,7 +155,9 @@ module.exports = async (req, res) => {
       }
     );
     if (!gRes.ok) {
-      res.status(502).json({ error: "provider_error", status: gRes.status });
+      let detail = "";
+      try { detail = (await gRes.text()).slice(0, 600); } catch (e2) {}
+      res.status(502).json({ error: "provider_error", status: gRes.status, detail });
       return;
     }
     const data = await gRes.json();
