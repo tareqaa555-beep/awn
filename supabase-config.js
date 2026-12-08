@@ -11,6 +11,6 @@
 // بدون القيم أدناه يبقى التطبيق في وضع المحاكاة المحلية كما هو الآن.
 //
 window.__CM_SUPABASE__ = {
-  url: "PUT_YOUR_SUPABASE_URL",
-  anonKey: "PUT_YOUR_SUPABASE_ANON_KEY"
+  url: "https://znungokofyziilkjzwos.supabase.co",
+  anonKey: "sb_publishable_54BHWTVwbk0JkhrEZPGP_A_SjE2mnCO"
 };
