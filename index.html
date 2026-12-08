@@ -479,6 +479,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">اعتماد المسودة؟ <span class="badge">تجريبي</span></h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتمد محلياً</button><button class="btn2" id="apNo">إلغاء</button></div><p class="mut warn">لا يُرسل ولا يُحجز شيء خارج جوالك.</p></div></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>window.__CM_SUPABASE__=window.__CM_SUPABASE__||{};/* لتفعيل تسجيل حقيقي: ضع url وanonKey هنا أو في ملف supabase-config.js يُحمّل قبل هذا السطر في النسخة المنشورة */</script>
 <script>
 const $=id=>document.getElementById(id);
@@ -494,9 +495,71 @@ function showAuth(){ document.body.classList.add('auth'); $('authBox').hidden=fa
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
 $('authForm').onsubmit=async e=>{e.preventDefault(); const email=$('aEmail').value.trim(), pass=$('aPass').value, name=$('aName').value.trim()||email.split('@')[0];
- if(supa){ try{ const {data,error}= mode==='reg'? await supa.auth.signUp({email,password:pass}) : await supa.auth.signInWithPassword({email,password:pass}); if(error) throw error; if(mode==='reg'&&!data.session){ $('authMsg').textContent='تم إنشاء الحساب — أكّد بريدك من رسالة الإيميل ثم سجّل دخول.'; return;} store.set('cm_user',{name,email,mode:'supabase'}); showApp(); return;}catch(err){ $('authMsg').textContent='خطأ: '+err.message; return;} }
+ if(supa){ try{ const {data,error}= mode==='reg'? await supa.auth.signUp({email,password:pass}) : await supa.auth.signInWithPassword({email,password:pass}); if(error) throw error; if(mode==='reg'&&!data.session){ $('authMsg').textContent='تم إنشاء الحساب — أكّد بريدك من رسالة الإيميل ثم سجّل دخول.'; return;} store.set('cm_user',{name,email,mode:'supabase'}); showApp(); await awnEnsureProfile(); return;}catch(err){ $('authMsg').textContent='خطأ: '+err.message; return;} }
  if(!email.includes('@')||pass.length<6){$('authMsg').textContent='أدخل بريد صحيح وكلمة 6 حروف فأكثر.';return;}
  store.set('cm_user',{name,email,mode:'local'}); $('authMsg').textContent=''; showApp(); };
+
+// === Supabase Phase 2: session restore + profile + referral + usage (fallback-safe) ===
+async function awnEnsureProfile(){
+  if(!supa) return null;
+  try{
+    const {data:{user:u}} = await supa.auth.getUser();
+    if(!u) return null;
+    const name = u.user_metadata && u.user_metadata.display_name ? u.user_metadata.display_name : (u.email||'').split('@')[0];
+    // create profile if trigger didn't (idempotent upsert of own row only)
+    const {data: existing} = await supa.from('profiles').select('*').eq('id', u.id).maybeSingle();
+    let prof = existing;
+    if(!prof){
+      const code = 'AWN-'+Math.random().toString(36).slice(2,8).toUpperCase();
+      const ref = new URLSearchParams(location.search).get('ref');
+      const row = {id:u.id, email:u.email||'', display_name:name, referral_code:code, plan:'free'};
+      if(ref) row.referred_by = ref;
+      const {data: ins, error} = await supa.from('profiles').insert(row).select('*').single();
+      if(!error) prof = ins;
+    }
+    if(prof){
+      // show real referral code in UI
+      var myEl=document.getElementById('myCode'); if(myEl && prof.referral_code) myEl.textContent=prof.referral_code;
+      var st=$('supaStatus'); if(st) st.textContent = 'متصل بـ Supabase — الخطة: '+(prof.plan||'free')+(prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'');
+      // accept referral via server function (no direct insert)
+      const ref2 = new URLSearchParams(location.search).get('ref');
+      if(ref2 && prof.referral_code && ref2 !== prof.referral_code && !prof.referred_by){
+        try{ await supa.rpc('accept_referral', {p_code: ref2}); }catch(e){}
+      }
+      // subscription expiry check
+      if(prof.plan_expires_at && new Date(prof.plan_expires_at) < new Date() && prof.plan==='pro'){
+        var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — انتهت خطة Pro، عدت إلى المجانية.';
+      }
+    }
+    return prof;
+  }catch(e){ return null; }
+}
+async function awnLogAiUsage(){
+  if(!supa) return;
+  try{
+    const {data:{user:u}} = await supa.auth.getUser();
+    if(!u) return;
+    const today = new Date().toISOString().slice(0,10);
+    const {data: row} = await supa.from('ai_usage').select('id,messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle();
+    if(row){ await supa.from('ai_usage').update({messages:(row.messages||0)+1}).eq('id',row.id); }
+    else { await supa.from('ai_usage').insert({user_id:u.id, usage_date:today, messages:1, provider:'stub'}); }
+  }catch(e){}
+}
+(async function awnRestore(){
+  if(!supa) return;
+  try{
+    const {data:{session}} = await supa.auth.getSession();
+    if(session && session.user){
+      const em = session.user.email||'';
+      store.set('cm_user',{name:(session.user.user_metadata&&session.user.user_metadata.display_name)||em.split('@')[0], email:em, mode:'supabase'});
+      showApp(); await awnEnsureProfile();
+    }
+  }catch(e){}
+  supa.auth.onAuthStateChange(async function(ev, sess){
+    if(sess && sess.user){ await awnEnsureProfile(); }
+  });
+})();
+
 var _lb=$('logoutBtn'); if(_lb) _lb.onclick=async()=>{ if(supa) await supa.auth.signOut(); localStorage.removeItem('cm_user'); showAuth();};
 var _cb=$('clearBtn')||$('clearBtnRow'); if(_cb) _cb.onclick=()=>{ Object.keys(localStorage).filter(k=>k.startsWith('cm_')).forEach(k=>localStorage.removeItem(k)); showAuth(); };
 
@@ -534,7 +597,7 @@ function agentReply(t){
  if(/سلام|مرحبا|صباح|مساء/.test(s)) return 'أهلاً وسهلاً — أساعدك بالتذكير والمسودات والتلخيص. اكتب طلبك.';
  return 'فهمتك كتجربة — أستطيع مساعدة بتذكير أو مسودة بريد أو تلخيص. قل لي وش تبغى بالتفصيل.';
 }
-function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); setTimeout(function(){ addMsg('bot',agentReply(v||'ملف')); },1150); }
+function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } setTimeout(function(){ addMsg('bot',agentReply(v||'ملف')); },1150); }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('msg').value=c.dataset.quick; if(/تذكير/.test(c.dataset.quick)) return go('remind'); if(/مسودة بريد/.test(c.dataset.quick)) return go('drafts'); if(/اجتماع/.test(c.dataset.quick)) return go('drafts'); send(); });
 
