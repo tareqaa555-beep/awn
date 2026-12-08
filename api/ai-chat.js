@@ -1,12 +1,12 @@
 // ============================================================
 // عون — واجهة الذكاء الاصطناعي (Vercel Serverless Function)
-// المفتاح السري OPENROUTER_API_KEY يبقى في بيئة Vercel فقط —
-// لا يُكتب أبداً في الكود أو GitHub.
+// المزوّد: Google Gemini مباشرة. المفتاح السري GEMINI_API_KEY
+// يبقى في بيئة Vercel فقط — لا يُكتب أبداً في الكود أو GitHub.
 // ------------------------------------------------------------
 // متغيرات البيئة في Vercel (project awn-ten > Settings >
 // Environment Variables):
-//   OPENROUTER_API_KEY  (إجباري لعمل الذكاء الحي)
-//   AI_MODEL            (اختياري — افتراضي openai/gpt-4o-mini)
+//   GEMINI_API_KEY      (إجباري لعمل الذكاء الحي) — يُقبل أيضاً GOOGLE_API_KEY
+//   AI_MODEL            (اختياري — افتراضي gemini-2.5-flash)
 //   SUPABASE_URL        (اختياري — يُقرأ من supabase-config.js إن غاب)
 //   SUPABASE_ANON_KEY   (اختياري — يُقرأ من supabase-config.js إن غاب)
 // الحدود اليومية: مجاني 20 رسالة، Pro ‏200، Team ‏1000.
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY || "";
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
   if (!apiKey) {
     // بدون مفتاح: الواجهة ترجع للمحاكاة المحلية
     res.status(503).json({ error: "ai_not_configured" });
@@ -123,42 +123,46 @@ module.exports = async (req, res) => {
   const incoming = (body && Array.isArray(body.messages)) ? body.messages : [];
   const clean = incoming
     .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-    .slice(-10)
+    .slice(-12)
     .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!clean.length) {
     res.status(400).json({ error: "empty_messages" });
     return;
   }
 
-  const model = process.env.AI_MODEL || "openai/gpt-4o-mini";
-  const messages = [
-    {
-      role: "system",
-      content: "أنت عون، مساعد ذكي عربي بلهجة يمنية مهذبة. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة."
-    }
-  ].concat(clean);
+  const model = process.env.AI_MODEL || "gemini-2.5-flash";
+  const contents = clean.map(m => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: m.content }]
+  }));
 
-  // 4) استدعاء OpenRouter (مزوّد قابل للتبديل عبر AI_MODEL)
+  // 4) استدعاء Gemini (الموديل قابل للتبديل عبر AI_MODEL بدون تغيير الكود)
   let reply = "";
   try {
-    const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + apiKey,
-        "HTTP-Referer": "https://awn-ten.vercel.app",
-        "X-Title": "Awn عون"
-      },
-      body: JSON.stringify({ model, messages, max_tokens: 700 })
-    });
-    if (!orRes.ok) {
-      res.status(502).json({ error: "provider_error", status: orRes.status });
+    const gRes = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "أنت عون، مساعد ذكي عربي بلهجة يمنية مهذبة. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }]
+          },
+          contents,
+          generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
+        })
+      }
+    );
+    if (!gRes.ok) {
+      res.status(502).json({ error: "provider_error", status: gRes.status });
       return;
     }
-    const data = await orRes.json();
-    reply = data && data.choices && data.choices[0] && data.choices[0].message
-      ? (data.choices[0].message.content || "")
-      : "";
+    const data = await gRes.json();
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content
+      ? (data.candidates[0].content.parts || [])
+      : [];
+    reply = parts.map(p => (p && p.text) || "").join("").trim();
   } catch (e) {
     res.status(502).json({ error: "provider_unreachable" });
     return;
@@ -170,7 +174,6 @@ module.exports = async (req, res) => {
 
   // 5) تسجيل الاستهلاك (صف اليوم)
   try {
-    // محاولة تحديث أولاً، وإن لم يوجد صف يُدرج
     const upRes = await supaFetch(
       cfg.url + "/rest/v1/ai_usage?user_id=eq." + user.id + "&usage_date=eq." + today,
       cfg.anonKey, token,

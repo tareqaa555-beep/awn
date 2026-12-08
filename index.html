@@ -488,7 +488,7 @@ let mode='login', pending=null, supa=null;
 const cfg=window.__CM_SUPABASE__||{};
 const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey && !String(cfg.anonKey).includes('PUT_YOUR');
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
-$('supaStatus').textContent = supa? 'متصل بـ Supabase (مشروعك الجديد) • الذكاء: محاكاة (حتى إضافة مفتاح OpenRouter في Vercel)' : 'وضع المحاكاة: محفوظ على جوالك فقط';
+$('supaStatus').textContent = supa? 'متصل بـ Supabase (مشروعك الجديد) • الذكاء: محاكاة (حتى إضافة مفتاح Gemini في Vercel)' : 'وضع المحاكاة: محفوظ على جوالك فقط';
 function user(){return store.get('cm_user',null)}
 function showApp(){ document.body.classList.remove('auth'); $('authBox').hidden=true; $('appBox').hidden=false; $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم تجريبي';} if(am&&u){am.textContent=u.email||'تجريبي — على جوالك فقط';} renderAll(); renderAvatar(); }
 function showAuth(){ document.body.classList.add('auth'); $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
@@ -609,7 +609,7 @@ async function awnAiReply(history){
     var data = await res.json();
     if(data && data.reply){
       var st = $('supaStatus');
-      if(st && st.textContent.indexOf('الذكاء: حي') === -1) st.textContent = st.textContent.replace('الذكاء: محاكاة (حتى إضافة مفتاح OpenRouter في Vercel)', 'الذكاء: حي (OpenRouter)');
+      if(st && st.textContent.indexOf('الذكاء: حي') === -1) st.textContent = st.textContent.replace('الذكاء: محاكاة (حتى إضافة مفتاح Gemini في Vercel)', 'الذكاء: حي (Gemini)');
       return data.reply;
     }
   }catch(e){}

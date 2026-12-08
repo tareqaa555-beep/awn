@@ -26,18 +26,19 @@
 ## النشر على Vercel
 المستودع: https://github.com/tareqaa555-beep/awn — الاستيراد من https://vercel.com/new (تسجيل بـ GitHub، اختيار awn، Deploy بدون تغيير الإعدادات).
 
-## المرحلة الثالثة — ربط مزوّد ذكاء اصطناعي (OpenRouter)
+## المرحلة الثالثة — ربط مزوّد ذكاء اصطناعي (Google Gemini)
 
 الدردشة تحاول أولاً `/api/ai-chat` (دالة خادم في Vercel)، وعند أي خطأ ترجع للمحاكاة المحلية — فالتطبيق لا ينكسر أبدًا.
 
 خطواتك (من الجوال):
-1. **OpenRouter:** افتح https://openrouter.ai وأنشئ حسابًا، أضف رصيدًا بسيطًا، ثم أنشئ API Key من صفحة Keys.
-2. **Vercel:** افتح مشروع awn-ten > **Settings > Environment Variables** وأضف `OPENROUTER_API_KEY` = مفتاحك (بيئة Production)، واختياريًا `AI_MODEL` (الافتراضي `openai/gpt-4o-mini`) و `SUPABASE_URL` + `SUPABASE_ANON_KEY`.
+1. **Gemini (مجاني للبداية):** افتح https://aistudio.google.com وسجّل دخولك بحساب جوجل، ثم اضغط **Get API key** > **Create API key** وانسخ المفتاح.
+2. **Vercel:** افتح مشروع awn-ten > **Settings > Environment Variables** وأضف `GEMINI_API_KEY` = مفتاحك (بيئة Production)، واختياريًا `AI_MODEL` (الافتراضي `gemini-2.5-flash`) و `SUPABASE_URL` + `SUPABASE_ANON_KEY`.
 3. **إعادة النشر:** من تبويب Deployments اضغط Redeploy (أو أي دفع جديد على GitHub يعيد النشر تلقائيًا).
-4. **الاختبار:** افتح التطبيق وسجّل دخولك وأرسل رسالة — سترى في «حسابي» أن الذكاء صار «حي (OpenRouter)»، وجدول `ai_usage` في Supabase يسجّل الرسائل.
+4. **الاختبار:** افتح التطبيق وسجّل دخولك وأرسل رسالة — سترى في «حسابي» أن الذكاء صار «حي (Gemini)»، وجدول `ai_usage` في Supabase يسجّل الرسائل.
 
 تنبيهات مهمة:
 - **المفتاح لا يوضع في GitHub أبدًا** — فقط في متغيرات بيئة Vercel.
-- التبديل بين النماذج: غيّر قيمة `AI_MODEL` في Vercel إلى أي معرّف نموذج على OpenRouter بدون أي تغيير في الكود.
+- التبديل بين النماذج: غيّر قيمة `AI_MODEL` في Vercel إلى أي نموذج Gemini آخر بدون أي تغيير في الكود.
 - الحدود اليومية: مجاني 20 رسالة، Pro ‏200، Team ‏1000 — عند تجاوزها يرجع التطبيق للمحاكاة مع إشعار بالحد.
 - حتى تضيف المفتاح في Vercel، تبقى الدردشة في **وضع المحاكاة** — لا يُدّعى أن الذكاء حي قبل ذلك.
+- OpenRouter لم يعد مطلوبًا — هذه المرحلة تستخدم Gemini مباشرة.
