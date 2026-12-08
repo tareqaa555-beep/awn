@@ -192,7 +192,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </div>
 <input type="file" id="avatarPick" hidden accept="image/*" aria-label="تغيير صورتي">
 </header>
-<div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">نسخة تجريبية (محاكاة) • <span class="badge" id="userBadge">زائر</span></div></div>
+<div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">نسخة تجريبية • v2 • <span class="badge" id="userBadge">زائر</span></div></div>
 
 <!-- AUTH -->
 <section id="authBox" class="loginCard loginWrap" style="margin-top:14px">
@@ -218,7 +218,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="appBox" hidden>
 
 <!-- CHAT -->
-<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">اكتب طلبك — عون يرد من قواعد عربية كتجربة.</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
+<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">اكتب طلبك — عون يرد من قواعد عربية كتجربة.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
 <button class="chip" data-quick="تذكير بكرة 9 صباحاً">تذكير</button>
 <button class="chip" data-quick="أكتب لي مسودة بريد لعميل">بريد</button>
@@ -839,4 +839,6 @@ setTimeout(smartRules, 2500);
 
 </script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("awn-sw.js").catch(function(){});});}</script>
 <div class="toast" id="toast"></div>
+
+<script>setInterval(function(){var a=document.getElementById("supaStatus"),b=document.getElementById("aiStatus");if(a&&b)b.textContent=a.textContent;},600);</script>
 </body></html>

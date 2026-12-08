@@ -1,5 +1,5 @@
-// Awn service worker v2 - network-first for HTML/API so updates appear immediately
-const CACHE='awn-v2';
+// Awn service worker v3 - network-first for HTML/API so updates appear immediately
+const CACHE='awn-v3';
 const FILES=['index.html','awn-logo.webp','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>k!==CACHE?caches.delete(k):null))).then(()=>self.clients&&self.clients.claim()));});
