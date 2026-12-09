@@ -217,6 +217,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="avatarBtn" id="avatarBtn" aria-label="صورتي — الإعدادات"><span class="avInitial" id="avInitial">ع</span><img id="avatarImg" alt="صورتي" hidden></button>
 <div class="topBrand"><img width="46" height="46" src="awn-logo.webp" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 96 96\'%3E%3Ccircle cx=\'48\' cy=\'48\' r=\'44\' fill=\'%230F766E\'/%3E%3Ctext x=\'48\' y=\'62\' font-size=\'34\' font-weight=\'bold\' fill=\'white\' text-anchor=\'middle\' font-family=\'Arial\'%3E%D8%B9%D9%88%D9%86%3C/text%3E%3C/svg%3E'" alt="شعار عون"><span style="text-align:right"><b>عون — AWN</b><small>أنا خدامك — أنت بس تدلل</small></span></div>
 <div class="headActions">
+<button type="button" class="circleBtn" id="callBtn" aria-label="اتصال بالدعم"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
 <button type="button" class="circleBtn" id="searchBtn" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
 <button type="button" class="circleBtn" id="notifBtn" aria-label="الإشعارات" style="position:relative"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notifDot" id="notifDot" hidden>0</span></button>
 </div>
@@ -296,6 +297,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="toolTile" data-go="drafts"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>مسودات</span></button>
 <button type="button" class="toolTile" data-go="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>بحث وتلخيص</span></button>
 <button type="button" class="toolTile" data-go="memory"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 2-1 3-1 3H6s-1-1-1-3a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><span>الذاكرة الشخصية</span></button>
+<button type="button" class="toolTile" data-go="contacts"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>جهاتي والاتصال</span></button>
 <button type="button" class="toolTile" data-go="admin"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 21V9"/></svg><span>الإدارة</span></button>
 <button type="button" class="toolTile" data-go="dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>التحميل</span></button>
 </div></div></section>
@@ -516,6 +518,12 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="qr"><svg viewBox="0 0 24 24" width="40" height="40" stroke="#0F766E" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><button class="btn" id="shareBtn">مشاركة عون</button><button class="btn2" id="copyBtn" style="margin-top:8px;width:100%">نسخ الرابط</button><button class="btn2" id="installBtn" style="margin-top:8px;width:100%" hidden>تثبيت عون على الجوال</button><button class="btn2" id="dlPdfBtn" style="margin-top:8px;width:100%">تصدير المحادثة PDF</button>
 <p class="mut" id="shareMsg">عون رابط مباشر بلا تنزيل — ثبّته على جوالك من المتصفح، وشاركه لمن تحب.</p></div></section>
 
+<!-- CONTACTS -->
+<section class="view" data-v="contacts" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>جهاتي والاتصال</h2><p class="mut">أضف أرقامك واتصل بها بضغطة — تُحفظ في جوالك.</p>
+<form id="contactForm"><input id="cName" required placeholder="الاسم" aria-label="الاسم"><input id="cNum" required placeholder="9677xxxxxxx" dir="ltr" aria-label="الرقم"><button class="btn">حفظ جهة</button></form>
+<div id="contactList"></div>
+<button class="btn2" id="callSupportBtn" style="margin-top:10px;width:100%">📞 اتصل بالدعم: 967 773 201 030</button></div></section>
+
 </div></div>
 
 <nav class="nav" id="nav">
@@ -616,7 +624,7 @@ var _lb=$('logoutBtn'); if(_lb) _lb.onclick=async()=>{ if(supa) await supa.auth.
 var _cb=$('clearBtn')||$('clearBtnRow'); if(_cb) _cb.onclick=()=>{ Object.keys(localStorage).filter(k=>k.startsWith('cm_')).forEach(k=>localStorage.removeItem(k)); showAuth(); };
 
 // NAV — 4 main only
-const SUBS=['drafts','research','subs','dl','integrations','services','search','settings','memory','admin','referral','notifs'];
+const SUBS=['drafts','research','subs','dl','integrations','services','search','settings','memory','admin','referral','notifs','contacts'];
 function go(t){
  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x.dataset.t===t || (SUBS.includes(t)&&x.dataset.t==='more')));
  document.querySelectorAll('.view').forEach(v=>v.hidden=(v.dataset.v!==t));
@@ -632,7 +640,8 @@ let attachedFile=null;
 let attachedImg=null; // {mime,data,preview,name} — الصورة تُرسل للذكاء فعلًا
 function addMsg(who,txt,extra,isLive,img){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; if(img) m.img=img; msgs.push(m); var slim=msgs.map(function(x){ var c={who:x.who,txt:x.txt,at:x.at,status:x.status,live:x.live}; if(x.file)c.file=x.file; return c; }); store.set(chatKey,slim.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : escHtml(m.txt); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
+function awnLinkPhones(h){ return h.replace(/(\+?[0-9][0-9\s\-]{6,}[0-9])/g, function(m){ var d=m.replace(/[^0-9+]/g,''); return '<a href="tel:'+d+'" style="color:inherit;text-decoration:underline;font-weight:700">📞 '+m+'</a>'; }); }
+function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnLinkPhones(escHtml(m.txt)); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
 if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
@@ -1097,6 +1106,28 @@ async function usageDashboard(){
  }catch(e){}
 }
 setInterval(usageDashboard,20000); setTimeout(usageDashboard,3000);
+
+// ---- Call + contacts ----
+(function(){
+function telNum(n){ return String(n||'').replace(/[^0-9+]/g,''); }
+function doCall(n){ var d=telNum(n); if(d.length<7){ toast('رقم غير مكتمل.'); return; } location.href='tel:'+d; }
+var cb=document.getElementById('callBtn'); if(cb) cb.onclick=function(){ doCall('967773201030'); };
+var sb=document.getElementById('callSupportBtn'); if(sb) sb.onclick=function(){ doCall('967773201030'); };
+var ck='cm_contacts';
+function contacts(){ return store.get(ck,[]); }
+function renderContacts(){
+ var el=document.getElementById('contactList'); if(!el) return;
+ var list=contacts();
+ el.innerHTML=list.length?list.map(function(c,i){
+  return '<div class="item"><div><b>'+escHtml(c.name)+'</b><small dir="ltr">'+escHtml(c.num)+'</small></div><div style="display:flex;gap:6px"><button class="btn2 btnSmall" data-call="'+i+'">📞 اتصال</button><button class="btn2 btnSmall" data-delc="'+i+'">حذف</button></div></div>';
+ }).join(''):'<p class="mut">لا جهات بعد — أضف أول جهة من فوق.</p>';
+ el.querySelectorAll('[data-call]').forEach(function(b){ b.onclick=function(){ doCall(contacts()[+b.dataset.call].num); }; });
+ el.querySelectorAll('[data-delc]').forEach(function(b){ b.onclick=function(){ var l=contacts(); l.splice(+b.dataset.delc,1); store.set(ck,l); renderContacts(); }; });
+}
+var cf=document.getElementById('contactForm');
+if(cf) cf.onsubmit=function(e){ e.preventDefault(); var n=document.getElementById('cName').value.trim(), num=document.getElementById('cNum').value.trim(); if(n&&num){ var l=contacts(); l.push({name:n,num:num}); store.set(ck,l); document.getElementById('cName').value=''; document.getElementById('cNum').value=''; renderContacts(); } };
+renderContacts();
+})();
 }catch(e){ console.error('awn features',e); }
 })();
 
