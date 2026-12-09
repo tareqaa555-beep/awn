@@ -8,6 +8,8 @@
 - `index.html` — التطبيق كاملاً
 - `api/ai-chat.js` — دالة Vercel: Gemini عبر `GEMINI_API_KEY`، حد يومي (مجاني 20 / Pro 200 / Team 1000)، تسجيل في `ai_usage`
 - `api/telegram-webhook.js` — ويب هوك تلغرام: يرد بـ Gemini عبر `TELEGRAM_BOT_TOKEN`
+- `api/google-auth.js`, `api/google-callback.js`, `api/google-mail.js`, `api/google-cal.js` (+ `api/_google.js` داخلي) — ربط Google: Gmail (قراءة/مسودات/إرسال بموافقة) والتقويم (مواعيد قادمة/إضافة)
+- `google-setup.sql` — جدول `google_tokens` + RLS (تشغيل مرة في Supabase SQL Editor)
 - `supabase-config.js` — مفاتيح المشروع (anon key فقط — لا تضع service_role أبداً)
 - `schema.sql` — جداول Supabase + RLS + دالة الدعوات (الدالة المصححة: `raw_user_meta_data`)
 - `awn-logo.webp` / `manifest.webmanifest` / `awn-sw.js` — الشعار وPWA
@@ -17,6 +19,17 @@
 - `AI_MODEL` — اختياري، الافتراضي `gemini-3.5-flash-lite`
 - `TELEGRAM_BOT_TOKEN` — تولكين بوت تلغرام (من BotFather)
 - `SUPABASE_URL` + `SUPABASE_ANON_KEY` — اختياريان (تُقرأ من `supabase-config.js` إن غابا)
+- `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` — من Google Cloud (ضرورية لربط Gmail/التقويم)
+- `SUPABASE_SERVICE_ROLE_KEY` — مفتاح الخادم فقط (لحفظ توكنات Google) — لا يُكتب في الواجهة أبدًا
+
+## خطوات ربط Google (Gmail + التقويم — خطوة واحدة من صاحب المشروع)
+1. https://console.cloud.google.com — أنشئ مشروعًا جديدًا (وهذه الخطوة تحدد النطاقات المطلوبة).
+2. فعّل الـ APIs: **APIs & Services > Library** وابحث عن `Gmail API` ثم `Google Calendar API` واضغط Enable لكل منهما.
+3. **APIs & Services > OAuth consent screen**: اختر **External** — اسم التطبيق: عون. النطاقات (Scopes) أضفها يدويًا: `https://www.googleapis.com/auth/gmail.readonly`, `https://www.googleapis.com/auth/gmail.compose`, `https://www.googleapis.com/auth/gmail.send`, `https://www.googleapis.com/auth/calendar.readonly`, `https://www.googleapis.com/auth/calendar.events` — ثم **Test users** وأضف بريدك.
+4. **APIs & Services > Credentials > Create Credentials > OAuth client ID**: النوع **Web application**، وبـ **Authorized redirect URIs** أضف: `https://awn-ten.vercel.app/api/google-callback` — واحتفظ بـ Client ID و Client Secret.
+5. في Vercel (awn-ten > Environment Variables) أضف `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `SUPABASE_SERVICE_ROLE_KEY` (من Supabase > Project Settings > API > service_role) لكل البيئات ثم **Redeploy**.
+6. في Supabase > SQL Editor: شغّل `google-setup.sql` (ينشئ جدول `google_tokens`).
+7. افتح التطبيق وسجّل دخولك ثم اضغط **ربط Google** من «الربط والمنصات» — ستظهر موافقة Google، وبعدها تعمل البريد والمواعيد. ملاحظة: وضع Testing يبقي الـ refresh token صالحًا 7 أيام؛ توثيق النشر العام (Verification) خطوة لاحقة.
 
 ## خطوات ربط تلغرام
 1. BotFather: `/newbot` — احتفظ بالتوكن.
