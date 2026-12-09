@@ -121,20 +121,35 @@ module.exports = async (req, res) => {
     try { body = JSON.parse(body); } catch (e) { body = {}; }
   }
   const incoming = (body && Array.isArray(body.messages)) ? body.messages : [];
+  const allowedMime = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic"];
   const clean = incoming
-    .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
+    .filter(m => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || Array.isArray(m.images)))
     .slice(-12)
-    .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+    .map(m => {
+      const txt = typeof m.content === "string" ? m.content.slice(0, 2000) : "";
+      let imgs = [];
+      if (m.role === "user" && Array.isArray(m.images)) {
+        for (const im of m.images.slice(0, 1)) {
+          if (im && allowedMime.includes(im.mime_type) && typeof im.data === "string" && im.data.length > 50 && im.data.length < 6000000) {
+            imgs.push({ mime_type: im.mime_type, data: im.data });
+          }
+        }
+      }
+      if (!txt.trim() && !imgs.length) return null;
+      return { role: m.role, content: txt.trim() || "صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية", images: imgs };
+    })
+    .filter(Boolean);
   if (!clean.length) {
     res.status(400).json({ error: "empty_messages" });
     return;
   }
 
   const model = process.env.AI_MODEL || "gemini-3.5-flash-lite";
-  const contents = clean.map(m => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }]
-  }));
+  const contents = clean.map(m => {
+    const parts = [{ text: m.content }];
+    for (const im of (m.images || [])) parts.push({ inline_data: { mime_type: im.mime_type, data: im.data } });
+    return { role: m.role === "assistant" ? "model" : "user", parts };
+  });
 
   // 4) استدعاء Gemini (الموديل قابل للتبديل عبر AI_MODEL بدون تغيير الكود)
   let reply = "";
