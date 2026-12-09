@@ -475,7 +475,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button data-t="more"><span><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span><span>المزيد</span></button>
 </nav>
 
-<div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">اعتماد المسودة؟</h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتماد</button><button class="btn2" id="apNo">إلغاء</button></div><p class="mut warn">الإرسال أو الحجز يتم فقط بعد ضغطك «اعتماد» — وإن كان Google مربوطًا يصل مباشرة إلى Gmail والتقويم.</p></div></div>
+<div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">ايش رايك اعتمدها؟</h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتمدها</button><button class="btn2" id="apNo">ألغيها</button></div><p class="mut warn">الإرسال أو الحجز يتم فقط بعد ما تضغط «اعتمدها» — ولو «كيف تشوف ألغيها؟» لا تقلق الإرسال ما بيتم.</p></div></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');}</script>
@@ -593,7 +593,7 @@ function agentReply(t){
  const s=(t||'').toLowerCase();
  if(/تذكير|ذكرني/.test(s)) return 'أبشر يا ذهين — روح التذكيرات وضع التفاصيل، بيظهر لك هنا.';
  if(/بريد|مسودة|اميل|إيميل/.test(s)) return 'تمام — من «المزيد» ثم «مسودات» سوّي المسودة وراجعها، وبعد موافقتك نرسلها. إذا تشتي أكتبها لك قلّي.';
- if(/اجتماع|تقويم|موعد/.test(s)) return 'أبشر — من «المزيد» ثم «مسودات» سجّل الاجتماع مع الوقت، واعتمادك هنا محلي فقط.';
+ if(/اجتماع|تقويم|موعد/.test(s)) return 'أبشر — من «المزيد» ثم «مسودات» سجّل الاجتماع مع الوقت، ولو اعتمدتها هنا بتكون محلية فقط.';
  if(/لخص|رابط|بحث/.test(s)) return 'من «المزيد» ثم «بحث» انسخ الرابط، وبعد ما ترجع النتيجة من الذكاء الحي يبدأ بها بـ«أبشرك حصلت لك كذا وكذا وجهزت لك كذا وكذا».'
  if(/مهام|مهمة/.test(s)) return hi+' — من قسم المهام أضف مهمتك وعلّم عليها كمنجزة.';
  if(/اشتراك|سعر|باقة|pro|pay|دفع/.test(s)) return 'الحالة: مجاني للجميع. المدفوعة قريباً بدون دفع — شوف «المزيد» ثم الاشتراكات.';
