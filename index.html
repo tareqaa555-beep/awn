@@ -298,6 +298,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="toolTile" data-go="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>بحث وتلخيص</span></button>
 <button type="button" class="toolTile" data-go="memory"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 2-1 3-1 3H6s-1-1-1-3a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><span>الذاكرة الشخصية</span></button>
 <button type="button" class="toolTile" data-go="contacts"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>جهاتي والاتصال</span></button>
+<button type="button" class="toolTile" data-go="team"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>فريقي ومراسلاتي</span></button>
 <button type="button" class="toolTile" data-go="admin"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 21V9"/></svg><span>الإدارة</span></button>
 <button type="button" class="toolTile" data-go="dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>التحميل</span></button>
 </div></div></section>
@@ -518,6 +519,19 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="qr"><svg viewBox="0 0 24 24" width="40" height="40" stroke="#0F766E" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><button class="btn" id="shareBtn">مشاركة عون</button><button class="btn2" id="copyBtn" style="margin-top:8px;width:100%">نسخ الرابط</button><button class="btn2" id="installBtn" style="margin-top:8px;width:100%" hidden>تثبيت عون على الجوال</button><button class="btn2" id="dlPdfBtn" style="margin-top:8px;width:100%">تصدير المحادثة PDF</button>
 <p class="mut" id="shareMsg">عون رابط مباشر بلا تنزيل — ثبّته على جوالك من المتصفح، وشاركه لمن تحب.</p></div></section>
 
+<!-- TEAM -->
+<section class="view" data-v="team" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>فريقي ومراسلاتي</h2><p class="mut" id="teamNote">راسل مشتركين في عون، أنشئ فريقًا لمؤسستك، وتابع مهام الفريق.</p>
+<h3>🔎 ابحث عن مستخدم</h3>
+<input id="uQ" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث مستخدم"><button class="btn" id="uSearchBtn">بحث</button>
+<div id="uRes"></div>
+<h3>💬 محادثاتي</h3>
+<div id="dmList"></div>
+<h3>🏢 فرقي</h3>
+<input id="tName" placeholder="اسم الفريق/المؤسسة" aria-label="اسم الفريق"><button class="btn" id="tCreateBtn">إنشاء فريق</button>
+<div id="teamList"></div>
+<div id="teamDetail"></div>
+</div></section>
+
 <!-- CONTACTS -->
 <section class="view" data-v="contacts" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>جهاتي والاتصال</h2><p class="mut">أضف أرقامك واتصل بها بضغطة — تُحفظ في جوالك.</p>
 <form id="contactForm"><input id="cName" required placeholder="الاسم" aria-label="الاسم"><input id="cNum" required placeholder="9677xxxxxxx" dir="ltr" aria-label="الرقم"><button class="btn">حفظ جهة</button></form>
@@ -626,7 +640,7 @@ var _lb=$('logoutBtn'); if(_lb) _lb.onclick=async()=>{ if(supa) await supa.auth.
 var _cb=$('clearBtn')||$('clearBtnRow'); if(_cb) _cb.onclick=()=>{ Object.keys(localStorage).filter(k=>k.startsWith('cm_')).forEach(k=>localStorage.removeItem(k)); showAuth(); };
 
 // NAV — 4 main only
-const SUBS=['drafts','research','subs','dl','integrations','services','search','settings','memory','admin','referral','notifs','contacts'];
+const SUBS=['drafts','research','subs','dl','integrations','services','search','settings','memory','admin','referral','notifs','contacts','team'];
 function go(t){
  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x.dataset.t===t || (SUBS.includes(t)&&x.dataset.t==='more')));
  document.querySelectorAll('.view').forEach(v=>v.hidden=(v.dataset.v!==t));
@@ -1149,6 +1163,93 @@ var cf=document.getElementById('contactForm');
 if(cf) cf.onsubmit=function(e){ e.preventDefault(); var n=document.getElementById('cName').value.trim(), num=document.getElementById('cNum').value.trim(); if(n&&num){ var l=contacts(); l.push({name:n,num:num}); store.set(ck,l); document.getElementById('cName').value=''; document.getElementById('cNum').value=''; renderContacts(); } };
 renderContacts();
 })();
+
+// ---- Team + DMs ----
+var awnTeamSel=null;
+async function awnTeamCall(action, extra){
+  var sess = await supa.auth.getSession();
+  var tok = sess && sess.data && sess.data.session && sess.data.session.access_token;
+  if(!tok) throw new Error("not_logged_in");
+  var res = await fetch("/api/team",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:JSON.stringify(Object.assign({action:action}, extra||{}))});
+  var j = null; try{ j = await res.json(); }catch(e){}
+  if(!res.ok) throw new Error((j&&j.error)||("api_"+res.status));
+  return j;
+}
+function teamMsg(m){ var n=document.getElementById('teamNote'); if(n) n.textContent=m; }
+var uw=document.getElementById('uSearchBtn');
+if(uw) uw.onclick=async function(){
+  var q=document.getElementById('uQ').value.trim();
+  var box=document.getElementById('uRes');
+  try{
+    var j=await awnTeamCall("search",{q:q});
+    var us=j.users||[];
+    box.innerHTML=us.length?us.map(function(u){
+      return '<div class="item"><div><b>'+escHtml(u.display_name||u.email)+'</b><small>'+escHtml(u.email||'')+'</small></div><div><button class="btn2 btnSmall" data-dmto="'+u.id+'">✉️ راسل</button></div></div>';
+    }).join(''):'<p class="mut">لا نتائج — جرّب كلمات أكثر.</p>';
+    box.querySelectorAll('[data-dmto]').forEach(function(b){
+      b.onclick=async function(){
+        var body=prompt("رسالتك:");
+        if(!body) return;
+        try{ await awnTeamCall("send",{toId:b.dataset.dmto,body:body}); teamMsg("أُرسلت الرسالة ✓"); loadDm(); }
+        catch(e){ teamMsg("تعذر الإرسال: "+e.message+" — تأكد من شغّل teams-setup.sql وإضافة SUPABASE_SERVICE_ROLE_KEY في Vercel"); }
+      };
+    });
+  }catch(e){ teamMsg("تعذر البحث: "+e.message); }
+};
+async function loadDm(){
+  var box=document.getElementById('dmList'); if(!box) return;
+  try{
+    var j=await awnTeamCall("inbox",{});
+    var ms=j.messages||[];
+    box.innerHTML=ms.length?ms.slice(0,20).map(function(m){
+      return '<div class="item"><div><b>'+(m.mine?"أنت ← ":"← ")+escHtml(m.other)+'</b><small>'+escHtml(m.body.slice(0,120))+'</small></div></div>';
+    }).join(''):'<p class="mut">لا مراسلات بعد.</p>';
+  }catch(e){ box.innerHTML='<p class="mut">المراسلات تحتاج تفعيل الخادم (teams-setup.sql + مفتاح service_role).</p>'; }
+}
+async function loadTeams(){
+  var box=document.getElementById('teamList'); if(!box) return;
+  try{
+    var j=await awnTeamCall("myTeams",{});
+    var ts=j.teams||[];
+    box.innerHTML=ts.length?ts.map(function(x){
+      return '<div class="item"><div><b>'+escHtml(x.name)+'</b><small>دورك: '+escHtml(x.role||'member')+'</small></div><div><button class="btn2 btnSmall" data-team="'+x.id+'" data-tname="'+escHtml(x.name)+'">فتح</button></div></div>';
+    }).join(''):'<p class="mut">لا فرق بعد — أنشئ فريقك الأول من فوق.</p>';
+    box.querySelectorAll('[data-team]').forEach(function(b){
+      b.onclick=function(){ awnTeamSel=b.dataset.team; loadTeamDetail(b.dataset.tname); };
+    });
+  }catch(e){ box.innerHTML='<p class="mut">الفرق تحتاج تفعيل الخادم (teams-setup.sql + مفتاح service_role).</p>'; }
+}
+async function loadTeamDetail(name){
+  var box=document.getElementById('teamDetail'); if(!box||!awnTeamSel) return;
+  var j=await awnTeamCall("teamTasks",{teamId:awnTeamSel});
+  var ts=j.tasks||[];
+  box.innerHTML='<h3>مهام: '+escHtml(name)+'</h3>'
+   +'<input id="ttTitle" placeholder="مهمة جديدة للفريق" aria-label="مهمة فريق"><button class="btn" id="ttAdd">إضافة مهمة</button>'
+   +'<input id="tmEmail" placeholder="إيميل عضو لإضافته" dir="ltr" aria-label="إيميل عضو"><button class="btn2" id="tmAdd" style="width:100%;margin-top:8px">إضافة عضو بالبريد</button>'
+   +(ts.length?ts.map(function(x){
+       return '<div class="item"><div><b>'+escHtml(x.title)+'</b><small>'+(x.done?"منجزة ✓":"مفتوحة")+'</small></div><div><button class="btn2 btnSmall" data-tt="'+x.id+'" data-d="'+(x.done?0:1)+'">'+(x.done?"غير منجزة":"منجزة")+'</button></div></div>';
+     }).join(''):'<p class="mut">لا مهام للفريق بعد.</p>');
+  document.getElementById('ttAdd').onclick=async function(){
+    var title=document.getElementById('ttTitle').value.trim(); if(!title) return;
+    await awnTeamCall("addTask",{teamId:awnTeamSel,title:title});
+    loadTeamDetail(name);
+  };
+  document.getElementById('tmAdd').onclick=async function(){
+    var em=document.getElementById('tmEmail').value.trim();
+    try{ await awnTeamCall("addMember",{teamId:awnTeamSel,email:em}); teamMsg("أُضيف العضو ✓"); }
+    catch(e){ teamMsg("تعذر إضافة العضو: "+e.message); }
+  };
+  box.querySelectorAll('[data-tt]').forEach(function(b){
+    b.onclick=async function(){ await awnTeamCall("toggleTask",{id:b.dataset.tt,done:b.dataset.d==="1"}); loadTeamDetail(name); };
+  });
+}
+var tc=document.getElementById('tCreateBtn');
+if(tc) tc.onclick=async function(){
+  var name=document.getElementById('tName').value.trim(); if(!name) return;
+  try{ await awnTeamCall("createTeam",{name:name}); teamMsg("أُنشئ الفريق ✓"); loadTeams(); }
+  catch(e){ teamMsg("تعذر إنشاء الفريق: "+e.message); }
+};
+if(typeof supa!=="undefined"&&supa){ setTimeout(function(){ loadDm(); loadTeams(); },1500); }
 }catch(e){ console.error('awn features',e); }
 })();
 

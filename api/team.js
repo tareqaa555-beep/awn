@@ -1,0 +1,118 @@
+// Awn team + DMs API (Vercel serverless). Env: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+function cfgGet() {
+  let url = process.env.SUPABASE_URL || "";
+  let anon = process.env.SUPABASE_ANON_KEY || "";
+  if (!url || !anon) {
+    try {
+      const c = require("../supabase-config.js");
+      if (c && c.url) url = url || c.url;
+      if (c && c.anonKey) anon = anon || c.anonKey;
+    } catch (e) {}
+  }
+  return { url: url.replace(/\/$/, ""), anon, svc: process.env.SUPABASE_SERVICE_ROLE_KEY || "" };
+}
+async function db(cfg, path, method, body) {
+  const res = await fetch(cfg.url + "/rest/v1/" + path, {
+    method: method || "GET",
+    headers: { apikey: cfg.svc, Authorization: "Bearer " + cfg.svc, "Content-Type": "application/json", Prefer: "return=representation" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, status: res.status, data };
+}
+module.exports = async (req, res) => {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
+  let body = req.body;
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  const action = body && body.action;
+  const cfg = cfgGet();
+  if (!cfg.url || !cfg.anon || !cfg.svc) { res.status(503).json({ error: "team_not_configured" }); return; }
+  const auth = req.headers.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!token) { res.status(401).json({ error: "not_logged_in" }); return; }
+  let me = null;
+  try {
+    const vr = await fetch(cfg.url + "/auth/v1/user", { headers: { apikey: cfg.anon, Authorization: "Bearer " + token } });
+    if (vr.ok) me = await vr.json();
+  } catch (e) {}
+  if (!me || !me.id) { res.status(401).json({ error: "invalid_token" }); return; }
+  const myId = me.id;
+  const done = (o) => res.status(200).json(o);
+  try {
+    if (action === "search") {
+      const q = String(body.q || "").trim();
+      if (q.length < 2) return done({ users: [] });
+      const path = "profiles?select=id,email,display_name&or=(email.ilike.*" + encodeURIComponent(q) + "*,display_name.ilike.*" + encodeURIComponent(q) + "*)&limit=10";
+      const s1 = await db(cfg, path, "GET", null);
+      return done({ users: (s1.data || []).filter(u => u.id !== myId) });
+    }
+    if (action === "send") {
+      const toId = String(body.toId || "");
+      const text = String(body.body || "").trim().slice(0, 2000);
+      if (!toId || !text) return res.status(400).json({ error: "bad_input" });
+      const s2 = await db(cfg, "dms", "POST", { from_id: myId, to_id: toId, body: text });
+      return s2.ok ? done({ ok: true }) : res.status(400).json({ error: "send_failed", detail: s2.data });
+    }
+    if (action === "inbox") {
+      const s3 = await db(cfg, "dms?select=id,body,created_at,from_id,to_id&or=(from_id.eq." + myId + ",to_id.eq." + myId + ")&order=created_at.desc&limit=50", "GET", null);
+      const rows = s3.data || [];
+      const ids = Array.from(new Set(rows.flatMap(x => [x.from_id, x.to_id]).filter(id => id && id !== myId)));
+      const names = {};
+      if (ids.length) {
+        const s4 = await db(cfg, "profiles?select=id,email,display_name&id=in.(" + ids.join(",") + ")", "GET", null);
+        (s4.data || []).forEach(u => { names[u.id] = u.display_name || u.email; });
+      }
+      return done({ messages: rows.map(m => ({ id: m.id, body: m.body, at: m.created_at, mine: m.from_id === myId, other: names[m.from_id === myId ? m.to_id : m.from_id] || "مستخدم" })) });
+    }
+    if (action === "createTeam") {
+      const name = String(body.name || "").trim().slice(0, 80);
+      if (!name) return res.status(400).json({ error: "bad_name" });
+      const t1 = await db(cfg, "teams", "POST", { name: name, owner_id: myId });
+      if (!t1.ok) return res.status(400).json({ error: "create_failed", detail: t1.data });
+      const team = t1.data[0];
+      await db(cfg, "team_members", "POST", { team_id: team.id, user_id: myId, role: "owner" });
+      return done({ team: team });
+    }
+    if (action === "myTeams") {
+      const m1 = await db(cfg, "team_members?select=role,team_id&user_id=eq." + myId, "GET", null);
+      const ids = (m1.data || []).map(x => x.team_id);
+      if (!ids.length) return done({ teams: [] });
+      const t2 = await db(cfg, "teams?select=*&id=in.(" + ids.join(",") + ")", "GET", null);
+      const teams = (t2.data || []).map(tm => Object.assign({}, tm, { role: ((m1.data || []).find(x => x.team_id === tm.id) || {}).role || "member" }));
+      return done({ teams: teams });
+    }
+    if (action === "addMember") {
+      const teamId = String(body.teamId || "");
+      const email = String(body.email || "").trim().toLowerCase();
+      if (!teamId || email.indexOf("@") < 0) return res.status(400).json({ error: "bad_input" });
+      const chk = await db(cfg, "team_members?select=role&team_id=eq." + teamId + "&user_id=eq." + myId, "GET", null);
+      if (!chk.data || !chk.data.length) return res.status(403).json({ error: "not_member" });
+      const uu = await db(cfg, "profiles?select=id&email=eq." + encodeURIComponent(email), "GET", null);
+      if (!uu.data || !uu.data.length) return res.status(404).json({ error: "user_not_found", hint: "المستخدم لا حساب له في عون بعد" });
+      const a1 = await db(cfg, "team_members", "POST", { team_id: teamId, user_id: uu.data[0].id, role: "member" });
+      return a1.ok ? done({ ok: true }) : res.status(400).json({ error: "add_failed", detail: a1.data });
+    }
+    if (action === "teamTasks") {
+      const teamId = String(body.teamId || "");
+      const k1 = await db(cfg, "team_tasks?select=*&team_id=eq." + teamId + "&order=created_at.desc", "GET", null);
+      return done({ tasks: k1.data || [] });
+    }
+    if (action === "addTask") {
+      const teamId = String(body.teamId || "");
+      const title = String(body.title || "").trim().slice(0, 300);
+      if (!teamId || !title) return res.status(400).json({ error: "bad_input" });
+      const k2 = await db(cfg, "team_tasks", "POST", { team_id: teamId, title: title, created_by: myId });
+      return k2.ok ? done({ task: k2.data[0] }) : res.status(400).json({ error: "add_failed", detail: k2.data });
+    }
+    if (action === "toggleTask") {
+      const id = String(body.id || "");
+      const k3 = await db(cfg, "team_tasks?id=eq." + id, "PATCH", { done: !!body.done });
+      return k3.ok ? done({ ok: true }) : res.status(400).json({ error: "toggle_failed" });
+    }
+    return res.status(400).json({ error: "unknown_action" });
+  } catch (e) {
+    return res.status(500).json({ error: "server_error" });
+  }
+};
