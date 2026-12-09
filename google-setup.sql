@@ -19,3 +19,6 @@ alter table public.google_tokens enable row level security;
 
 -- تعليق توثيقي
 comment on table public.google_tokens is 'توكنات Google OAuth للمستخدمين — يقرأها الخادم فقط (service_role). لا توجد سياسات لـ anon/authenticated.';
+
+-- منح service_role: التوكنات تُقرأ وتُكتب من الخادم فقط
+grant all on public.google_tokens to service_role;

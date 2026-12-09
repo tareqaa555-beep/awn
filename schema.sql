@@ -208,3 +208,7 @@ grant execute on function public.accept_referral(text) to anon, authenticated;
 -- ---------- 4) تعليق ----------
 -- مزوّد الذكاء الاصطناعي يُضاف في المرحلة التالية بعد عمل التسجيل:
 -- المفتاح يبقى في Edge Function (سيرفر) فقط، ويُسجَّل الاستهلاك في ai_usage.
+
+-- ---------- 5) منح service_role صريح — الكتابة/القراءة من الخادم (api/team.js، telegram، google) ----------
+grant all on public.profiles, public.referrals, public.subscriptions, public.ai_usage, public.conversations, public.messages, public.tasks, public.reminders to service_role;
+alter default privileges in schema public grant all on tables to service_role;

@@ -21,3 +21,6 @@ drop policy if exists "subreq own read" on public.subscription_requests;
 create policy "subreq own read" on public.subscription_requests for select using (auth.uid()=user_id);
 drop policy if exists "subreq own insert" on public.subscription_requests;
 create policy "subreq own insert" on public.subscription_requests for insert with check (true);
+
+-- منح service_role: الوصول من الخادم فقط
+grant all on public.drafts, public.subscription_requests to service_role;

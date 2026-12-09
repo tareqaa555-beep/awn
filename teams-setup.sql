@@ -34,3 +34,6 @@ alter table public.dms enable row level security;
 alter table public.teams enable row level security;
 alter table public.team_members enable row level security;
 alter table public.team_tasks enable row level security;
+
+-- منح service_role: api/team.js يقرأ ويكتب عبر service_role فقط بعد التحقق من JWT
+grant all on public.dms, public.teams, public.team_members, public.team_tasks to service_role;

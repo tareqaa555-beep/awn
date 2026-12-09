@@ -42,7 +42,23 @@ function dbDiag(s) {
 }
 function urlHost(cfg) { try { return new URL(cfg.url).hostname.split(".")[0]; } catch (e) { return "parse_fail"; } }
 function keyKind(svc) { const k = String(svc || ""); if (!k) return "missing"; if (/^eyJ/.test(k)) return "legacy_eyJ"; if (/^sb_secret_/.test(k)) return "sb_secret"; return "other"; }
-function dbMsg(s, cfg) { return dbDiag(s) + " url_host=" + urlHost(cfg || {}) + " key_kind=" + keyKind(cfg && cfg.svc) + " key_len=" + String((cfg && cfg.svc) || "").length; }
+// الدور داخل JWT — للتشخيص فقط: service_role = المفتاح الخدمي الصحيح، و anon = أن اللصق كان مفتاحًا عامًا (b64 payload فقط، لا أسرار)
+function keyRole(svc) {
+  const k = String(svc || "");
+  if (!k) return "missing";
+  if (/^sb_secret_/.test(k)) return "sb_secret";
+  if (!/^eyJ/.test(k)) return "other";
+  try {
+    const parts = k.split(".");
+    if (parts.length < 2) return "jwt_bad";
+    let b = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b.length % 4) b += "=";
+    const p = JSON.parse(Buffer.from(b, "base64").toString("utf8"));
+    const role = p && p.role ? String(p.role).replace(/[^a-z_]/gi, "").slice(0, 24) : "";
+    return role || "jwt_norole";
+  } catch (e) { return "jwt_parse_fail"; }
+}
+function dbMsg(s, cfg) { return dbDiag(s) + " url_host=" + urlHost(cfg || {}) + " key_kind=" + keyKind(cfg && cfg.svc) + " key_role=" + keyRole(cfg && cfg.svc) + " key_len=" + String((cfg && cfg.svc) || "").length; }
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 function genCode() {

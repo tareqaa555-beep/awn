@@ -19,3 +19,9 @@ alter table public.telegram_links enable row level security;
 drop policy if exists "telegram_links own read" on public.telegram_links;
 create policy "telegram_links own read" on public.telegram_links
   for select using (auth.uid() = user_id);
+
+-- منح صريح لدور service_role — الكتابة/القراءة من الخادم فقط (api/telegram-link.js و api/telegram-webhook.js)
+-- بدون هذا يظهر 42501: permission denied for table (افتراضيات المشاريع الحديثة قد لا تشمل service_role)
+grant all on public.telegram_links to service_role;
+-- القراءة من العميل تظل مقيدة بـ RLS (صفوف المستخدم نفسه فقط)
+grant select on public.telegram_links to authenticated;
