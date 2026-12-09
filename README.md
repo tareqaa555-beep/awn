@@ -18,6 +18,9 @@
 - `GEMINI_API_KEY` — مفتاح Google Gemini (إجباري للذكاء الحي)
 - `AI_MODEL` — اختياري، الافتراضي `gemini-3.5-flash-lite`
 - `TELEGRAM_BOT_TOKEN` — تولكين بوت تلغرام (من BotFather)
+- `WHATSAPP_VERIFY_TOKEN` — توكن تحقق ويب هوك واتساب (تختاره أنت، يُدخل في لوحة Meta)
+- `WHATSAPP_ACCESS_TOKEN` — توكن وصول WhatsApp Cloud API (من لوحة Meta — دائم أفضل)
+- `WHATSAPP_PHONE_NUMBER_ID` — معرّف رقم الهاتف في WhatsApp Business Platform
 - `SUPABASE_URL` + `SUPABASE_ANON_KEY` — اختياريان (تُقرأ من `supabase-config.js` إن غابا)
 - `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` — من Google Cloud (ضرورية لربط Gmail/التقويم)
 - `SUPABASE_SERVICE_ROLE_KEY` — مفتاح الخادم فقط (لحفظ توكنات Google) — لا يُكتب في الواجهة أبدًا
