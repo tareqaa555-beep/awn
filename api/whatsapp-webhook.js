@@ -4,12 +4,14 @@
 // POST : رسالة واردة → رد Gemini → إرسال عبر Cloud API
 // متغيرات Vercel:
 //   WHATSAPP_VERIFY_TOKEN     (توكن تحقق تختاره أنت — يُدخل في لوحة Meta)
+//   WHATSAPP_APP_SECRET       (سرّ التطبيق من لوحة Meta — للتحقق من توقيع كل POST)
 //   WHATSAPP_ACCESS_TOKEN     (توكن وصول دائم من لوحة Meta — لا تضع التوكن في الكود)
 //   WHATSAPP_PHONE_NUMBER_ID  (معرّف رقم الهاتف من لوحة Meta)
 //   GEMINI_API_KEY / GOOGLE_API_KEY (موجود أصلًا)
 //   AI_MODEL                  (اختياري — افتراضي gemini-3.5-flash-lite)
 // لا تضع أي توكن في الكود أو GitHub.
 // ============================================================
+const crypto = require("crypto");
 module.exports = async (req, res) => {
   // ---- 1) تحقق Meta من الويب هوك ----
   if (req.method === "GET") {
@@ -25,6 +27,29 @@ module.exports = async (req, res) => {
   }
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, error: "method_not_allowed" });
+    return;
+  }
+
+  // ---- 1ب) التحقق من توقيع Meta قبل أي معالجة ----
+  const appSecret = process.env.WHATSAPP_APP_SECRET || "";
+  if (!appSecret) {
+    // بدون سر التطبيق لا نثق بأي POST — النهاية غير مفعّلة.
+    res.status(503).json({ ok: false, error: "not_configured" });
+    return;
+  }
+  let rawBody;
+  if (typeof req.rawBody === "string") rawBody = req.rawBody;
+  else if (Buffer.isBuffer(req.body)) rawBody = req.body.toString("utf8");
+  else rawBody = JSON.stringify(req.body || {});
+  const expected = "sha256=" + crypto.createHmac("sha256", appSecret).update(rawBody).digest("hex");
+  const got = String(req.headers["x-hub-signature-256"] || "");
+  let sigOk = false;
+  try {
+    sigOk = got.length === expected.length &&
+      crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
+  } catch (e) { sigOk = false; }
+  if (!sigOk) {
+    res.status(403).json({ ok: false, error: "bad_signature" });
     return;
   }
 
