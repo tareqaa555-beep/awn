@@ -259,8 +259,8 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="draftList"></div></div></section>
 
 <!-- RESEARCH -->
-<section class="view" data-v="research" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>بحث وتلخيص</h2><p class="mut">تجريبي.</p>
-<input id="lnk" placeholder="https://..." dir="ltr" aria-label="رابط للتلخيص"><button class="btn" id="sumBtn">تلخيص تجريبي</button><div id="sumOut"></div></div></section>
+<section class="view" data-v="research" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>بحث وتلخيص</h2><p class="mut">يعمل بالذكاء الحي.</p>
+<input id="lnk" placeholder="https://..." dir="ltr" aria-label="رابط للتلخيص"><button class="btn" id="sumBtn">لخص</button><div id="sumOut"></div></div></section>
 
 
 
@@ -289,14 +289,14 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="services" hidden><div class="card">
 <button class="backBtn" data-back="more">‹ رجوع</button>
 <h2>خدمات ذكية</h2>
-<p class="mut">5 خدمات <span class="simBadge">تجريبي</span></p>
-<div class="servCard"><h3>تلخيص رابط</h3><span class="simBadge">تجريبي</span>
+<p class="mut">5 خدمات — يعمل بالذكاء الحي</p>
+<div class="servCard"><h3>تلخيص رابط</h3><span class="simBadge">حي</span>
 <input id="srvUrl" placeholder="https://..." dir="ltr" aria-label="رابط للتلخيص">
-<button class="btn" id="srvSumBtn">تلخيص تجريبي</button><div id="srvSumOut"></div></div>
-<div class="servCard"><h3>ترجمة</h3><span class="simBadge">تجريبي</span>
+<button class="btn" id="srvSumBtn">لخص</button><div id="srvSumOut"></div></div>
+<div class="servCard"><h3>ترجمة</h3><span class="simBadge">حي</span>
 <textarea id="trText" rows="2" placeholder="اكتب النص للترجمة" aria-label="النص للترجمة"></textarea>
 <select id="trTo" aria-label="لغة الترجمة"><option value="en">إلى الإنجليزية</option><option value="ar">إلى العربية</option></select>
-<button class="btn" id="trBtn">ترجمة تجريبية</button><div id="trOut"></div></div>
+<button class="btn" id="trBtn">ترجم</button><div id="trOut"></div></div>
 <div class="servCard"><h3>المساعد التجاري</h3><span class="simBadge">حاسبة محلية</span>
 <p class="mut">حساب أرباح وخسائر وإدارة مبيعات ومخزون على جوالك.</p>
 <input id="bizRev" type="number" placeholder="الإيرادات (ريال)" aria-label="الإيرادات">
@@ -304,10 +304,10 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <input id="bizStock" type="number" placeholder="عدد قطع المخزون" aria-label="عدد قطع المخزون">
 <input id="bizPrice" type="number" placeholder="سعر القطعة" aria-label="سعر القطعة">
 <button class="btn" id="bizBtn">احسب النتيجة</button><div id="bizOut"></div></div>
-<div class="servCard"><h3>المساعد الدراسي</h3><span class="simBadge">تجريبي</span>
+<div class="servCard"><h3>المساعد الدراسي</h3><span class="simBadge">حي</span>
 <select id="stSub" aria-label="المادة"><option>رياضيات</option><option>علوم</option><option>لغة عربية</option><option>إنجليزي</option></select>
 <textarea id="stQ" rows="2" placeholder="اكتب سؤال الدرس أو التمرين" aria-label="سؤال الدرس"></textarea>
-<button class="btn" id="stBtn">شرح تجريبي</button><div id="stOut"></div></div>
+<button class="btn" id="stBtn">اشرح</button><div id="stOut"></div></div>
 <div class="servCard"><h3>المساعد المالي</h3><span class="simBadge">حاسبة محلية</span>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <input id="finAmt" type="number" placeholder="المبلغ" style="flex:1;min-width:110px" aria-label="المبلغ المالي">
@@ -592,7 +592,7 @@ function agentReply(t){
  if(/تذكير|ذكرني/.test(s)) return 'حاضر — روح التذكيرات وضع التفاصيل، بيظهر لك هنا.';
  if(/بريد|مسودة|اميل|إيميل/.test(s)) return 'ممتاز — أنشأت الفكرة. روح المزيد ثم مسودات، تراجعها وتضغط موافق (ما يرسل شيء).';
  if(/اجتماع|تقويم|موعد/.test(s)) return 'مهيّأ — روح المزيد ثم مسودات وسجّل الاجتماع مع الوقت، اعتماد محلي فقط.';
- if(/لخص|رابط|بحث/.test(s)) return 'للملخص التجريبي — روح المزيد ثم بحث، انسخ الرابط وبيطلع ملخص وهمي.';
+ if(/لخص|رابط|بحث/.test(s)) return 'حاضر — روح المزيد ثم بحث، انسخ الرابط وسيلخصه لك الذكاء الحي.';
  if(/مهام|مهمة/.test(s)) return 'أهلا — من قسم المهام أضف مهمتك وعلّم عليها كمنجزة.';
  if(/اشتراك|سعر|باقة|pro|pay|دفع/.test(s)) return 'الحالة: مجاني للعامة. المدفوعة قريباً بدون دفع — شوف المزيد ثم الاشتراكات.';
  if(/سلام|مرحبا|صباح|مساء/.test(s)) return 'أهلاً وسهلاً — أساعدك بالتذكير والمسودات والتلخيص. اكتب طلبك.';
@@ -648,7 +648,7 @@ $('apYes').onclick=()=>{ if(pending){ pending.status='معتمد محلي — ل
 $('apNo').onclick=()=>{ if(pending){ pending.status='ملغى'; store.set('cm_drafts',drafts); renderD(); } $('apModal').classList.remove('open'); pending=null; };
 
 // RESEARCH
-$('sumBtn').onclick=()=>{ const u=$('lnk').value.trim(); if(!u){$('sumOut').innerHTML='<p class="mut">ضع رابط.</p>';return;} $('sumOut').innerHTML=`<div class="item"><div><b>ملخص تجريبي (وهمي)</b><small>الرابط: ${u}</small><p class="mut">العنوان غير حقيقي، للعرض فقط لا تثق به كمصدر.</p></div></div>`; };
+$('sumBtn').onclick=()=>{ const u=$('lnk').value.trim(); if(!u){$('sumOut').innerHTML='<p class="mut">ضع رابط.</p>';return;} liveOut('sumOut','لخص الرابط التالي: '+u+' — اذكر النقاط الأساسية باختصار، وإن لم تستطع الوصول لمحتواه فوضّح ذلك دون اختلاق.'); };
 
 
 
@@ -743,15 +743,16 @@ if($('q')){ $('q').addEventListener('input',doSearch); }
 document.querySelectorAll('.demoLink').forEach(function(b){
   b.onclick=function(){ var m=b.parentElement.querySelector('.demoMsg'); if(m) m.textContent=b.dataset.name+' — زر تجريبي: التجريبي فقط، لا يربط حساباً حقيقياً. الربط الحقيقي يحتاج سيرفر ومزوّد المنصة بعد الإطلاق.'; };
 });
+async function liveOut(id,prompt){ var el=$(id); if(!el) return; el.innerHTML='<div class="item"><div><b>جارٍ...</b><small>يطلب الذكاء الحي...</small></div></div>'; if(!supa){ el.innerHTML='<div class="item"><div><b>سجل دخول أولاً</b><small>الخدمات الحية تحتاج حساب Supabase.</small></div></div>'; return; } var reply=await awnAiReply([{role:'user',content:String(prompt).slice(0,4000)}]); function fmt(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); } el.innerHTML='<div class="item"><div><b>عون (حي)</b><small>'+fmt(reply)+'</small></div></div>'; }
 function simOut(id,html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>نتيجة تجريبية (محاكاة)</b><small>'+html+'</small></div></div>'; }
-var ssb=$('srvSumBtn'); if(ssb) ssb.onclick=function(){ var u=$('srvUrl').value.trim(); simOut('srvSumOut', u?('رابط: '+u+' — ملخص وهمي للعرض فقط.'):'ضع رابطاً — محاكاة.'); };
-var tb=$('trBtn'); if(tb) tb.onclick=function(){ var t=$('trText').value.trim(); var to=$('trTo')?$('trTo').value:'en'; simOut('trOut', t?('ترجمة تجريبية محاكاة ('+(to==='en'?'إنجليزية':'عربية')+'): '+t+' (غير دقيقة).'):'اكتب النص — محاكاة.'); };
+var ssb=$('srvSumBtn'); if(ssb) ssb.onclick=function(){ var u=$('srvUrl').value.trim(); if(!u){ simOut('srvSumOut','ضع رابطاً.'); return; } liveOut('srvSumOut','لخص الرابط التالي: '+u+' — اذكر النقاط الأساسية باختصار، وإن لم تستطع الوصول لمحتواه فوضّح ذلك دون اختلاق.'); };
+var tb=$('trBtn'); if(tb) tb.onclick=function(){ var t=$('trText').value.trim(); var to=$('trTo')?$('trTo').value:'en'; if(!t){ simOut('trOut','اكتب النص.'); return; } liveOut('trOut','ترجم النص التالي إلى '+(to==='en'?'الإنجليزية':'العربية الفصحى')+':\n'+t); };
 
 
 // ===== NEW: 7 assistants + memory + admin (local simulation) =====
 function out(id, html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>نتيجة (محلية/محاكاة)</b><small>'+html+'</small></div></div>'; }
-var bb=$('bizBtn'); if(bb) bb.onclick=function(){ var r=+$('bizRev').value||0, e=+$('bizExp').value||0, s=+$('bizStock').value||0, pr=+$('bizPrice').value||0; var profit=r-e; out('bizOut','الربحية التقديرية: '+profit+' ريال ('+(profit>=0?'ربح':'خسارة')+') — قيمة المخزون: '+(s*pr)+' ريال (محاكاة، أرقامك فقط).'); };
-var sb2=$('stBtn'); if(sb2) sb2.onclick=function(){ var q=$('stQ').value.trim()||'—'; out('stOut','شرح تجريبي في '+$('stSub').value+' عن: '+q+' — رد محاكاة للعرض، ليس حلاً أكاديمياً موثوقاً.'); };
+var bb=$('bizBtn'); if(bb) bb.onclick=function(){ var r=+$('bizRev').value||0, e=+$('bizExp').value||0, s=+$('bizStock').value||0, pr=+$('bizPrice').value||0; var profit=r-e; out('bizOut','الربحية التقديرية: '+profit+' ريال ('+(profit>=0?'ربح':'خسارة')+') — قيمة المخزون: '+(s*pr)+' ريال (حساب محلي من أرقامك).'); };
+var sb2=$('stBtn'); if(sb2) sb2.onclick=function(){ var q=$('stQ').value.trim(); if(!q){ simOut('stOut','اكتب سؤال الدرس.'); return; } liveOut('stOut','اشرح الدرس/التمرين التالي في مادة '+$('stSub').value+' بطريقة مبسطة مع مثال:\n'+q); };
 var fc=$('finCvBtn'); if(fc) fc.onclick=function(){ var a=+$('finAmt').value||0; var rates={YER:1,USD:250,SAR:66}; var from=$('finFrom').value,to=$('finTo').value; var res=a*(rates[to]===1?1:1/rates[to])*(rates[from]===1?1:rates[from]) ; /* YER base */ res = from==='YER' ? a*(to==='YER'?1:1/rates[to]) : a*rates[from]*(to==='YER'?1:1/rates[to]); out('finCvOut','المبلغ التقريبي: '+res.toFixed(2)+' '+to+' (سعر تجريبي محلي: دولار ≈ 250 ريال، سعودي ≈ 66 ريال — تحقق قبل أي تحويل فعلي).'); };
 var expKey='cm_exp'; var exps=store.get(expKey,[]);
 function renderExp(){ var el=$('expList'); if(el) el.innerHTML=(exps.length?exps.map(function(x,i){return '<div class="item"><div><b>'+x.txt+'</b><small>'+x.amt+' ريال</small></div><div><button class="btn2 btnSmall" data-delexp="'+i+'">حذف</button></div></div>'}).join('')+'<p class="mut">الإجمالي: '+exps.reduce(function(a,b){return a+b.amt},0)+' ريال</p>':'<p class="mut">لا مصروفات محفوظة.</p>'); document.querySelectorAll('[data-delexp]').forEach(function(b){ b.onclick=function(){ exps.splice(+b.dataset.delexp,1); store.set(expKey,exps); renderExp(); }; }); }
