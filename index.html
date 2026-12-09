@@ -636,7 +636,16 @@ async function awnLogAiUsage(){
  });
 })();
 
-var _lb=$('logoutBtn'); if(_lb) _lb.onclick=async()=>{ if(supa) await supa.auth.signOut(); localStorage.removeItem('cm_user'); showAuth();};
+/* awnLogoutFix-20261209: robust logout — always clears session even if signOut fails */
+async function awnLogout(){
+  try{ if(supa) await supa.auth.signOut(); }catch(e){}
+  try{
+    Object.keys(localStorage).filter(function(k){ return k==='cm_user'||k.indexOf('sb-')===0; }).forEach(function(k){ localStorage.removeItem(k); });
+    Object.keys(sessionStorage).filter(function(k){ return k.indexOf('sb-')===0; }).forEach(function(k){ sessionStorage.removeItem(k); });
+  }catch(e){}
+  try{ showAuth(); }catch(e){}
+}
+var _lb=$('logoutBtn'); if(_lb) _lb.onclick=awnLogout;
 var _cb=$('clearBtn')||$('clearBtnRow'); if(_cb) _cb.onclick=()=>{ Object.keys(localStorage).filter(k=>k.startsWith('cm_')).forEach(k=>localStorage.removeItem(k)); showAuth(); };
 
 // NAV — 4 main only
@@ -827,7 +836,7 @@ function settingsDemo(msg){
  });
 });
 var logout2=$('logoutBtn2');
-if(logout2) logout2.onclick=function(){ if(supa) supa.auth.signOut(); localStorage.removeItem('cm_user'); showAuth(); };
+if(logout2) logout2.onclick=awnLogout;
 function doSearch(){
  var q=(($('q')||{}).value||'').trim().toLowerCase(); var box=$('qRes'); if(!box) return;
  if(!q){ box.innerHTML='<p class="mut">اكتب كلمة للبحث في محادثاتك ومهامك وتذكيراتك.</p>'; return; }
