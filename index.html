@@ -218,7 +218,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="appBox" hidden>
 
 <!-- CHAT -->
-<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">حيّا حيّا بك — أي خدمات آمر، أنا تحت الخدمة — يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
+<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">ارحب يا غالي — أي خدمات آمر، أنا تحت الخدمة — يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
 <button class="chip" data-quick="ذكّرني غدوة الساعة 9 صباحاً">تذكير</button>
 <button class="chip" data-quick="اكتب لي مسودة بريد لعميل">بريد</button>
@@ -289,7 +289,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="services" hidden><div class="card">
 <button class="backBtn" data-back="more">‹ رجوع</button>
 <h2>خدمات ذكية</h2>
-<p class="mut">5 خدمات — حيّا حيّا بك، يعمل بالذكاء الحي</p>
+<p class="mut">5 خدمات — ارحب يا غالي، يعمل بالذكاء الحي</p>
 <div class="servCard"><h3>تلخيص رابط</h3><span class="simBadge">حي</span>
 <input id="srvUrl" placeholder="https://..." dir="ltr" aria-label="رابط للتلخيص">
 <button class="btn" id="srvSumBtn">لخص</button><div id="srvSumOut"></div></div>
@@ -400,7 +400,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="setRow" id="aboutRow"><span class="sIcon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="sTxt"><b>عن عون About Awn</b><small>أنا خدامك — أنت بس تدلل وأمر وأنا أنفذ</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="supportRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span><span class="sTxt"><b>تواصل مع الدعم Contact Support</b><small>Tell us what you need help with</small></span><span class="chevS">‹</span></button>
 </div>
-<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) — أنا خدامك، أنت بس تدلل وأمر وأنا أنفذ. تطبيق مجاني للعامة في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية خالصة. حيّا حيّا بك — إيش تشتي؟</p></div>
+<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) — أنا خدامك، أنت بس تدلل وأمر وأنا أنفذ. تطبيق مجاني للعامة في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية خالصة. ارحب يا غالي — حياك وابقاك، إيش تشتي؟</p></div>
 <div class="setCard"><button type="button" class="setRow" id="clearBtnRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></span><span class="sTxt"><b>مسح بياناتي في الجوال</b><small>يحذف محادثاتك ومهامك المحفوظة هنا فقط</small></span><span class="chevS">‹</span></button></div>
 <button type="button" class="logoutBig" id="logoutBtn2">تسجيل الخروج Log out</button>
 </section>
@@ -577,7 +577,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
 
 // CHAT
-const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:(user()&&user().name?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك')+' — أنا عون، خدامك. بايش أقدر أخدمك؟ جرّب: ذكّرني غدوة الساعة 9، أو اكتب لي مسودة بريد لعميل.',at:Date.now()}]; store.set(chatKey,msgs)}
+const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:(user()&&user().name?'ارحب يا غالي يا '+user().name:'ارحب يا غالي')+' — حياك وابقاك! أنا عون، خدامك. بايش أقدر أخدمك؟ جرّب: ذكّرني غدوة الساعة 9، أو اكتب لي مسودة بريد لعميل.',at:Date.now()}]; store.set(chatKey,msgs)}
 let attachedFile=null;
 function addMsg(who,txt,extra,isLive){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -589,7 +589,7 @@ $('filePick').addEventListener('change',function(){ if(this.files&&this.files[0]
 $('attachClear').onclick=function(){ attachedFile=null; $('filePick').value=''; $('attachChip').classList.remove('show'); toggleComposer(); };
 $('micBtn').onclick=function(){ try{ var AC=window.SpeechRecognition||window.webkitSpeechRecognition; if(!AC){ showToast('التفريغ الصوتي غير مدعوم في هذا المتصفح — اكتب النص.'); return; } var rec=new AC(); rec.lang='ar-YE'; rec.onresult=function(ev){ $('msg').value=ev.results[0][0].transcript; toggleComposer(); }; rec.onerror=function(){ showToast('تعذر التسجيل — اكتب النص يدويًا.'); }; rec.start(); showToast('استمع... قلّي إيش تشتي'); }catch(e){ showToast('التسجيل غير متاح — اكتب النص يدويًا.'); } };
 function agentReply(t){
- var hi=(typeof user==='function'&&user()&&user().name)?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك';
+ var hi=(typeof user==='function'&&user()&&user().name)?'ارحب يا غالي يا '+user().name:'ارحب يا غالي';
  const s=(t||'').toLowerCase();
  if(/تذكير|ذكرني/.test(s)) return 'أبشر يا ذهين — روح التذكيرات وضع التفاصيل، بيظهر لك هنا.';
  if(/بريد|مسودة|اميل|إيميل/.test(s)) return 'تمام — من «المزيد» ثم «مسودات» سوّي المسودة وراجعها، وبعد موافقتك نرسلها. إذا تشتي أكتبها لك قلّي.';
@@ -832,7 +832,7 @@ setTimeout(smartRules, 2500);
  var myEl=document.getElementById('myCode'); if(myEl) myEl.textContent=code;
  // ?ref=
  var ref=new URLSearchParams(location.search).get('ref');
- if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>حيّا حيّا بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — إيش تشتي؟ جرّب عون ذلحين.</b>';} }
+ if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>ارحب يا غالي!</b> دعاك صديقك بكود <b>'+ref+'</b> — حياك وابقاك، إيش تشتي؟ جرّب عون ذلحين.</b>';} }
  function renderRefs(){
  var list=store.get(refKey,[]);
  var n=list.length, pct=Math.min(100, n/5*100);
