@@ -1,12 +1,87 @@
 // ============================================================
-// عون — ويب هوك تلغرام (marker: telegramEnvFix-20261210) (Vercel Serverless)
-// يستقبل تحديثات تلغرام، يرد عبر Gemini ثم يرسل عبر sendMessage.
+// عون — ويب هوك تلغرام (marker: telegramLinkFix-20261210) (Vercel Serverless)
+// يستقبل تحديثات تلغرام: ربط حساب ( /start awn_<code> ) + رد شخصي عبر Gemini
+// لمن ربط حسابه، ورد عام للغرباء.
 // متغيرات Vercel:
-//   TELEGRAM_BOT_TOKEN  (إجباري — توكن البوت من BotFather)
-//   GEMINI_API_KEY      (أو GOOGLE_API_KEY — موجود أصلًا)
-//   AI_MODEL            (اختياري — افتراضي gemini-3.5-flash-lite)
-// لا تضع التوكن في الكود أو GitHub.
+//   TELEGRAM_BOT_TOKEN        (إجباري — توكن البوت من BotFather)
+//   GEMINI_API_KEY            (أو GOOGLE_API_KEY — موجود أصلًا)
+//   AI_MODEL                  (اختياري — افتراضي gemini-3.5-flash-lite)
+//   SUPABASE_URL              (للربط وسياق المستخدم)
+//   SUPABASE_SERVICE_ROLE_KEY (للربط وسياق المستخدم)
+// لا تضع التوكن أو المفاتيح في الكود أو GitHub.
 // ============================================================
+function cfgGet() {
+  let url = String(process.env.SUPABASE_URL || "").trim();
+  let anon = String(process.env.SUPABASE_ANON_KEY || "").trim();
+  if (!url || !anon) {
+    try {
+      const c = require("../supabase-config.js");
+      if (c && c.url) url = url || String(c.url).trim();
+      if (c && c.anonKey) anon = anon || String(c.anonKey).trim();
+    } catch (e) {}
+  }
+  return { url: url.replace(/\/$/, ""), anon, svc: String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim() };
+}
+async function db(cfg, path, method, body) {
+  const headers = { apikey: cfg.svc, "Content-Type": "application/json", Prefer: "return=representation" };
+  if (/^eyJ/.test(cfg.svc)) headers.Authorization = "Bearer " + cfg.svc;
+  let res;
+  try {
+    res = await fetch(cfg.url + "/rest/v1/" + path, {
+      method: method || "GET",
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) {
+    return { ok: false, status: 0, data: { message: "network_error" } };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { try { console.error("[telegram] db http", res.status, path.split("?")[0]); } catch (e2) {} }
+  return { ok: res.ok, status: res.status, data };
+}
+function arr(d) { return Array.isArray(d) ? d : []; }
+
+// ربط chat_id بحساب عبر كود وارد من التطبيق — أحداث فقط، وبدون استثناء للرد العام
+async function linkFromCode(cfg, code, chatId) {
+  if (!cfg.url || !cfg.svc || !code || !chatId) return "unavailable";
+  const sel = await db(cfg, "telegram_links?select=id,code,user_id,chat_id,expires_at&code=eq." + encodeURIComponent(code), "GET", null);
+  const rows = arr(sel.data);
+  if (sel.status === 404) return "unavailable"; // الجدول غير موجود بعد — لا كسر للرد العام
+  if (!sel.ok || !rows.length) return "invalid";
+  const row = rows[0];
+  if (row.chat_id) {
+    return String(row.chat_id) === String(chatId) ? "already" : "linked_elsewhere";
+  }
+  if (row.expires_at && new Date(row.expires_at).getTime() < Date.now()) return "expired";
+  // نفس هذا الشات مرتبط عادةً بحساب آخر؟ آنذاك نطلب كودًا جديدًا عبر التطبيق
+  const clash = await db(cfg, "telegram_links?select=id&chat_id=eq." + encodeURIComponent(String(chatId)) + "&user_id=neq." + row.user_id, "GET", null);
+  if (arr(clash.data).length > 0) return "linked_elsewhere";
+  const upd = await db(cfg, "telegram_links?code=eq." + encodeURIComponent(code) + "&chat_id=is.null", "PATCH", { chat_id: String(chatId), linked_at: new Date().toISOString() });
+  return upd.ok ? "linked" : "unavailable";
+}
+
+async function userContextForChat(cfg, chatId) {
+  if (!cfg.url || !cfg.svc || !chatId) return null;
+  const sel = await db(cfg, "telegram_links?select=user_id&chat_id=eq." + encodeURIComponent(String(chatId)) + "&linked_at=not.is.null&limit=1", "GET", null);
+  const rows = arr(sel.data);
+  if (!sel.ok || !rows.length || !rows[0].user_id) return null;
+  const uid = rows[0].user_id;
+  let pName = "", pPlan = "free";
+  const p = await db(cfg, "profiles?select=display_name,plan&id=eq." + uid + "&limit=1", "GET", null);
+  const pr = arr(p.data);
+  if (pr.length) { pName = String(pr[0].display_name || ""); pPlan = String(pr[0].plan || "free"); }
+  const t = await db(cfg, "tasks?select=title&user_id=eq." + uid + "&done=eq.false&order=created_at.desc&limit=5", "GET", null);
+  const r = await db(cfg, "reminders?select=title,due_at&user_id=eq." + uid + "&done=eq.false&order=due_at.asc&limit=5", "GET", null);
+  const tasks = arr(t.data).map(x => String(x.title || "")).filter(Boolean);
+  const rems = arr(r.data).map(x => String(x.title || "") + (x.due_at ? " — " + new Date(x.due_at).toLocaleDateString("ar") : "")).filter(Boolean);
+  let txt = "مستخدم عون: " + (pName || "بدون اسم") + "، خطته: " + pPlan + ".\n";
+  if (tasks.length) txt += "مهامه المفتوحة: " + tasks.join("، ") + ".\n";
+  if (rems.length) txt += "تذكيراته المفتوحة: " + rems.join("، ") + ".\n";
+  txt += "رد عليه باسمه إن مناسب، واقترح له خطوة من مهامه أو تذكيراته إن كان سؤاله عامًا.";
+  return txt;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, error: "method_not_allowed" });
@@ -36,10 +111,32 @@ module.exports = async (req, res) => {
   }
   const userText = text.slice(0, 2000);
   const model = process.env.AI_MODEL || "gemini-3.5-flash-lite";
+  const cfg = cfgGet();
   let reply = "عذرًا، تعذّر الرد الآن. حاول مرة أخرى.";
-  if (userText.trim() === "/start") {
+  const linkMatch = userText.trim().match(/^\/start\s+awn_([A-Za-z0-9]+)\s*$/);
+  if (linkMatch) {
+    const r = await linkFromCode(cfg, linkMatch[1], chatId);
+    if (r === "linked") {
+      reply = "تمام، تم ربط تلغرام بحسابك في عون. من ذلحين أقدر أخدمك هنا باسمك وأذكّرك بمهامك وتذكيراتك. حياك!";
+    } else if (r === "already") {
+      reply = "حسابك مرتبط أصلًا بهذا الشات — كل شيء تمام، أقدر أخدمك من هنا.";
+    } else if (r === "expired") {
+      reply = "الرمز الطويل انتهت صلاحيته. افتح عون في المتصفح واضغط «ربط تلغرام» للحصول على رمز جديد، ثم أرسله هنا.";
+    } else if (r === "linked_elsewhere") {
+      reply = "هذا الشات مرتبط بحساب آخر. لحسابك الحالي، افتح عون واضغط «ربط تلغرام» للحصول على رمز جديد.";
+    } else if (r === "unavailable") {
+      reply = "سجّل دخولك أولًا ثم اضغط «ربط تلغرام» للحصول على رمز جديد وأرسله هنا.";
+    } else {
+      reply = "الرمز غير صحيح. تأكد من الرمز في عون وأعد المحاولة، أو اطلب رمزًا جديدًا من عون.";
+    }
+  } else if (userText.trim() === "/start") {
     reply = "ارحب يا غالي، حياك وابقاك! أنا عون، خدامك. بايش أقدر أخدمك؟ أي خدمات آمر أنا تحت الخدمة وسأرد عليك.";
   } else {
+    let sysText = "أنت عون، مساعد ذكي يمني خالص، تكلّم بلهجة يمنية مهذبة ومفهومة وواضحة (ارحب يا غالي، حياك وابقاك، إيش، تشتي، بايش أقدر أخدمك، ذلحين، أنا خدامك أنت بس تدلل وأمر وأنا أنفذ، أي خدمات آمر أنا تحت الخدمة، بشّرك، أبشر، تمام). لا تسأل «ايش رايك اعتمدها؟» أبدًا إلا إذا عرضتَ مسودة أو عملًا محددًا جاهزًا بانتظار الموافقة (بريد/حجز/مسودة واضحة). في التحية والرد العادي والرد قبل وجود مسودة لا تطلب اعتمادًا أبدًا ولا تذكر «اعتمدها» أو «ألغيها». لا تستخدم «واجد» فليست يمنية — قل «خيرات» أو «كثير». ولا تستخدم «باجر» ولا «بكرة» — قل «غدوة». «أبشرك» فقط عندما تكون قد أنجزت فعلًا بحثًا أو تلخيصًا أو تجهيزًا وقدّمت نتيجته الحقيقية بعدها. لا تبدأ بها في التحية أو الرد العام، ولا تكتب «كذا وكذا» حرفيًا — ضع النتيجة الحقيقية أو رُد بدونها. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة.";
+    try {
+      const ctx = await userContextForChat(cfg, chatId);
+      if (ctx) sysText += "\n" + ctx;
+    } catch (e) {}
     try {
       const g = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/" +
@@ -48,7 +145,7 @@ module.exports = async (req, res) => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: "أنت عون، مساعد ذكي يمني خالص، تكلّم بلهجة يمنية مهذبة ومفهومة وواضحة (ارحب يا غالي، حياك وابقاك، إيش، تشتي، بايش أقدر أخدمك، ذلحين، أنا خدامك أنت بس تدلل وأمر وأنا أنفذ، أي خدمات آمر أنا تحت الخدمة، بشّرك، أبشر، تمام). لا تسأل «ايش رايك اعتمدها؟» أبدًا إلا إذا عرضتَ مسودة أو عملًا محددًا جاهزًا بانتظار الموافقة (بريد/حجز/مسودة واضحة). في التحية والرد العادي والرد قبل وجود مسودة لا تطلب اعتمادًا أبدًا ولا تذكر «اعتمدها» أو «ألغيها». لا تستخدم «واجد» فليست يمنية — قل «خيرات» أو «كثير». ولا تستخدم «باجر» ولا «بكرة» — قل «غدوة». «أبشرك» فقط عندما تكون قد أنجزت فعلًا بحثًا أو تلخيصًا أو تجهيزًا وقدّمت نتيجته الحقيقية بعدها. لا تبدأ بها في التحية أو الرد العام، ولا تكتب «كذا وكذا» حرفيًا — ضع النتيجة الحقيقية أو رُد بدونها. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }] },
+            systemInstruction: { parts: [{ text: sysText }] },
             contents: [{ role: "user", parts: [{ text: userText }] }],
             generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
           })
