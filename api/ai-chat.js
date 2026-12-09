@@ -147,7 +147,7 @@ module.exports = async (req, res) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: "أنت عون، مساعد ذكي عربي بلهجة يمنية مهذبة. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }]
+            parts: [{ text: "أنت عون، مساعد ذكي يمني خالص، تكلّم بلهجة يمنية مهذبة (حيّا حيّا بك، إيش، تشتي، سوّين، بشّرك، أبشر، تمام). رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }]
           },
           contents,
           generationConfig: { maxOutputTokens: 700, temperature: 0.7 }

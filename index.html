@@ -218,17 +218,17 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="appBox" hidden>
 
 <!-- CHAT -->
-<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">اكتب طلبك — يرد عليك الذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
+<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">حيّا حيّا بك — اكتب طلبك هنا، وإيش تشتي؟ يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
-<button class="chip" data-quick="تذكير بكرة 9 صباحاً">تذكير</button>
-<button class="chip" data-quick="أكتب لي مسودة بريد لعميل">بريد</button>
-<button class="chip" data-quick="اجتماع غداً 4 عصراً فريق">اجتماع</button>
+<button class="chip" data-quick="ذكّرني باجر الساعة 9 صباحاً">تذكير</button>
+<button class="chip" data-quick="اكتب لي مسودة بريد لعميل">بريد</button>
+<button class="chip" data-quick="اجتماع باجر 4 عصراً فريق">اجتماع</button>
 </div><div id="chat"></div>
 <div id="attachChip" class="attachChip"><span>📎</span><span id="attachName">ملف جاهز</span><button type="button" class="btn2 btnSmall" id="attachClear">إزالة</button></div>
 <div class="composer" role="form" aria-label="شريط الدردشة">
 <input type="file" id="filePick" hidden aria-label="اختيار ملف">
 <button type="button" class="plusBtn" id="plusBtn" aria-label="إضافة ملف"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-<input id="msg" placeholder="اكتب طلبك..." aria-label="اكتب طلبك..." autocomplete="off">
+<input id="msg" placeholder="اكتب طلبك هنا... إيش تشتي؟" aria-label="اكتب طلبك هنا... إيش تشتي؟" autocomplete="off">
 <button type="button" class="micBtn" id="micBtn" aria-label="تسجيل صوتي"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
 <button type="button" class="sendBtn" id="sendBtn" aria-label="إرسال" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </div></div></section>
@@ -289,7 +289,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="services" hidden><div class="card">
 <button class="backBtn" data-back="more">‹ رجوع</button>
 <h2>خدمات ذكية</h2>
-<p class="mut">5 خدمات — يعمل بالذكاء الحي</p>
+<p class="mut">5 خدمات — حيّا حيّا بك، يعمل بالذكاء الحي</p>
 <div class="servCard"><h3>تلخيص رابط</h3><span class="simBadge">حي</span>
 <input id="srvUrl" placeholder="https://..." dir="ltr" aria-label="رابط للتلخيص">
 <button class="btn" id="srvSumBtn">لخص</button><div id="srvSumOut"></div></div>
@@ -397,10 +397,10 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 
 <div class="setGroupLab">أخرى</div>
 <div class="setCard">
-<button type="button" class="setRow" id="aboutRow"><span class="sIcon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="sTxt"><b>عن عون About Awn</b><small>مساعدك الذكي دائماً بجانبك</small></span><span class="chevS">‹</span></button>
+<button type="button" class="setRow" id="aboutRow"><span class="sIcon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="sTxt"><b>عن عون About Awn</b><small>مساعدك الذكي دائماً بجانبك — حيّا حيّا بك</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="supportRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span><span class="sTxt"><b>تواصل مع الدعم Contact Support</b><small>Tell us what you need help with</small></span><span class="chevS">‹</span></button>
 </div>
-<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية.</p></div>
+<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية خالصة. حيّا حيّا بك — إيش تشتي؟ سوّين؟</p></div>
 <div class="setCard"><button type="button" class="setRow" id="clearBtnRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></span><span class="sTxt"><b>مسح بياناتي في الجوال</b><small>يحذف محادثاتك ومهامك المحفوظة هنا فقط</small></span><span class="chevS">‹</span></button></div>
 <button type="button" class="logoutBig" id="logoutBtn2">تسجيل الخروج Log out</button>
 </section>
@@ -577,7 +577,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
 
 // CHAT
-const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:'مرحباً أنا عون — مساعدك الشخصي. جرّب: تذكير بكرة 9، أو اكتب لي بريد لعميل. أنا هنا لمساعدتك.',at:Date.now()}]; store.set(chatKey,msgs)}
+const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:(user()&&user().name?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك')+' — أنا عون، مساعدك الشخصي. إيش تشتي؟ جرّب: ذكّرني باجر الساعة 9، أو اكتب لي مسودة بريد لعميل. أنا هنا أساعدك.',at:Date.now()}]; store.set(chatKey,msgs)}
 let attachedFile=null;
 function addMsg(who,txt,extra,isLive){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -587,17 +587,18 @@ $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('filePick').click(); };
 $('filePick').addEventListener('change',function(){ if(this.files&&this.files[0]){ attachedFile=this.files[0].name; $('attachName').textContent=attachedFile; $('attachChip').classList.add('show'); toggleComposer(); } });
 $('attachClear').onclick=function(){ attachedFile=null; $('filePick').value=''; $('attachChip').classList.remove('show'); toggleComposer(); };
-$('micBtn').onclick=function(){ try{ var AC=window.SpeechRecognition||window.webkitSpeechRecognition; if(!AC){ showToast('التفريغ الصوتي غير مدعوم في هذا المتصفح — اكتب النص.'); return; } var rec=new AC(); rec.lang='ar-YE'; rec.onresult=function(ev){ $('msg').value=ev.results[0][0].transcript; toggleComposer(); }; rec.onerror=function(){ showToast('تعذر التسجيل — اكتب النص يدويًا.'); }; rec.start(); showToast('استمع... قل طلبك'); }catch(e){ showToast('التسجيل غير متاح — اكتب النص يدويًا.'); } };
+$('micBtn').onclick=function(){ try{ var AC=window.SpeechRecognition||window.webkitSpeechRecognition; if(!AC){ showToast('التفريغ الصوتي غير مدعوم في هذا المتصفح — اكتب النص.'); return; } var rec=new AC(); rec.lang='ar-YE'; rec.onresult=function(ev){ $('msg').value=ev.results[0][0].transcript; toggleComposer(); }; rec.onerror=function(){ showToast('تعذر التسجيل — اكتب النص يدويًا.'); }; rec.start(); showToast('استمع... قلّي إيش تشتي'); }catch(e){ showToast('التسجيل غير متاح — اكتب النص يدويًا.'); } };
 function agentReply(t){
+ var hi=(typeof user==='function'&&user()&&user().name)?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك';
  const s=(t||'').toLowerCase();
- if(/تذكير|ذكرني/.test(s)) return 'حاضر — روح التذكيرات وضع التفاصيل، بيظهر لك هنا.';
- if(/بريد|مسودة|اميل|إيميل/.test(s)) return 'ممتاز — أنشأت الفكرة. روح المزيد ثم مسودات، تراجعها وتضغط موافق (ما يرسل شيء).';
- if(/اجتماع|تقويم|موعد/.test(s)) return 'مهيّأ — روح المزيد ثم مسودات وسجّل الاجتماع مع الوقت، اعتماد محلي فقط.';
- if(/لخص|رابط|بحث/.test(s)) return 'حاضر — روح المزيد ثم بحث، انسخ الرابط وسيلخصه لك الذكاء الحي.';
- if(/مهام|مهمة/.test(s)) return 'أهلا — من قسم المهام أضف مهمتك وعلّم عليها كمنجزة.';
- if(/اشتراك|سعر|باقة|pro|pay|دفع/.test(s)) return 'الحالة: مجاني للعامة. المدفوعة قريباً بدون دفع — شوف المزيد ثم الاشتراكات.';
- if(/سلام|مرحبا|صباح|مساء/.test(s)) return 'أهلاً وسهلاً — أساعدك بالتذكير والمسودات والتلخيص. اكتب طلبك.';
- return 'أهلا — أستطيع مساعدة بتذكير أو مسودة بريد أو تلخيص. قل لي وش تبغى بالتفصيل.';
+ if(/تذكير|ذكرني/.test(s)) return 'أبشر يا ذهين — روح التذكيرات وضع التفاصيل، بيظهر لك هنا.';
+ if(/بريد|مسودة|اميل|إيميل/.test(s)) return 'تمام — من «المزيد» ثم «مسودات» سوّي المسودة وراجعها، وبعد موافقتك نرسلها. إذا تشتي أكتبها لك قلّي.';
+ if(/اجتماع|تقويم|موعد/.test(s)) return 'أبشر — من «المزيد» ثم «مسودات» سجّل الاجتماع مع الوقت، واعتمادك هنا محلي فقط.';
+ if(/لخص|رابط|بحث/.test(s)) return 'بشّرك — من «المزيد» ثم «بحث» انسخ الرابط وسيلخصه لك الذكاء الحي.';
+ if(/مهام|مهمة/.test(s)) return hi+' — من قسم المهام أضف مهمتك وعلّم عليها كمنجزة.';
+ if(/اشتراك|سعر|باقة|pro|pay|دفع/.test(s)) return 'الحالة: مجاني للجميع. المدفوعة قريباً بدون دفع — شوف «المزيد» ثم الاشتراكات.';
+ if(/سلام|مرحبا|صباح|مساء|هلا|حيا|حي/.test(s)) return hi+' — أنا عون، أساعدك بالتذكير والمسودات والتلخيص. إيش تشتي؟';
+ return hi+' — أستطيع أساعدك بتذكير أو مسودة بريد أو تلخيص. قلّي إيش تشتي بالتفصيل.';
 }
 async function awnAiReply(history){
   try{
@@ -631,17 +632,17 @@ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('msg').value=c.d
 
 // REMINDERS
 let rems=store.get('cm_rems',[]);
-function renderR(){ $('remList').innerHTML=rems.sort((a,b)=>a.when-b.when).map((r,i)=>`<div class="item"><div><b>${r.txt}</b><small>${new Date(r.when).toLocaleString('ar-YE')}</small></div><div><button class="btn2 btnSmall" data-delr="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا تذكيرات بعد.</p>'; document.querySelectorAll('[data-delr]').forEach(b=>b.onclick=()=>{rems.splice(+b.dataset.delr,1);store.set('cm_rems',rems);renderR()}); }
+function renderR(){ $('remList').innerHTML=rems.sort((a,b)=>a.when-b.when).map((r,i)=>`<div class="item"><div><b>${r.txt}</b><small>${new Date(r.when).toLocaleString('ar-YE')}</small></div><div><button class="btn2 btnSmall" data-delr="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا تذكيرات بعد — سوّي لك تذكير من فوق.</p>'; document.querySelectorAll('[data-delr]').forEach(b=>b.onclick=()=>{rems.splice(+b.dataset.delr,1);store.set('cm_rems',rems);renderR()}); }
 $('remForm').onsubmit=e=>{e.preventDefault(); rems.push({txt:$('remText').value, when:new Date($('remWhen').value).getTime()||Date.now()}); store.set('cm_rems',rems); $('remText').value=''; $('remWhen').value=''; renderR();};
 
 // TASKS
 let tasks=store.get('cm_tasks',[]);
-function renderT(){ $('taskList').innerHTML=tasks.map((t,i)=>`<label class="item"><span><input type="checkbox" ${t.done?'checked':''} data-ct="${i}" style="width:auto;min-height:28px" aria-label="حقل إدخال"> ${t.txt}</span><button class="btn2 btnSmall" data-dt="${i}">حذف</button></label>`).join('')||'<p class="mut">لا مهام.</p>'; document.querySelectorAll('[data-ct]').forEach(c=>c.onchange=()=>{tasks[+c.dataset.ct].done=c.checked;store.set('cm_tasks',tasks);renderT()}); document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{tasks.splice(+b.dataset.dt,1);store.set('cm_tasks',tasks);renderT()}); }
+function renderT(){ $('taskList').innerHTML=tasks.map((t,i)=>`<label class="item"><span><input type="checkbox" ${t.done?'checked':''} data-ct="${i}" style="width:auto;min-height:28px" aria-label="حقل إدخال"> ${t.txt}</span><button class="btn2 btnSmall" data-dt="${i}">حذف</button></label>`).join('')||'<p class="mut">لا مهام بعد — أضف مهمتك وابدأ.</p>'; document.querySelectorAll('[data-ct]').forEach(c=>c.onchange=()=>{tasks[+c.dataset.ct].done=c.checked;store.set('cm_tasks',tasks);renderT()}); document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{tasks.splice(+b.dataset.dt,1);store.set('cm_tasks',tasks);renderT()}); }
 $('taskForm').onsubmit=e=>{e.preventDefault(); tasks.push({txt:$('taskText').value,done:false}); store.set('cm_tasks',tasks); $('taskText').value=''; renderT();};
 
 // DRAFTS
 let drafts=store.get('cm_drafts',[]);
-function renderD(){ $('draftList').innerHTML=drafts.map((d,i)=>`<div class="item"><div><b>${d.type==='email'?'بريد':'اجتماع'}: ${d.title}</b><small>${d.body||'—'} • ${d.status}</small></div><div><button class="btn2 btnSmall" data-dd="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا مسودات بعد.</p>'; document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{drafts.splice(+b.dataset.dd,1);store.set('cm_drafts',drafts);renderD()}); }
+function renderD(){ $('draftList').innerHTML=drafts.map((d,i)=>`<div class="item"><div><b>${d.type==='email'?'بريد':'اجتماع'}: ${d.title}</b><small>${d.body||'—'} • ${d.status}</small></div><div><button class="btn2 btnSmall" data-dd="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا مسودات بعد — سوّي مسودة بريد من فوق.</p>'; document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{drafts.splice(+b.dataset.dd,1);store.set('cm_drafts',drafts);renderD()}); }
 function openApprove(d){ pending=d; $('apBody').innerHTML=`<div class="kv"><span>النوع</span><b>${d.type==='email'?'بريد':'تقويم'}</b></div><div class="kv"><span>العنوان</span><b>${d.title}</b></div><div class="kv"><span>التفاصيل</span><b>${d.body||'—'}</b></div><div class="kv"><span>الوقت</span><b>${d.when?new Date(d.when).toLocaleString('ar-YE'):'—'}</b></div>`; $('apModal').classList.add('open'); }
 $('emailForm').onsubmit=e=>{e.preventDefault(); const d={type:'email',title:$('emSub').value||('بريد إلى '+($('emTo').value||'؟')),body:($('emTo').value?('إلى: '+$('emTo').value+' • '):'')+($('emBody').value||''),to:$('emTo').value.trim(),subject:$('emSub').value||'',bodyText:$('emBody').value||'',when:null,status:'بانتظار موافقة'}; drafts.push(d); store.set('cm_drafts',drafts); renderD(); openApprove(d);};
 $('calForm').onsubmit=e=>{e.preventDefault(); const w=$('calWhen').value; const d={type:'cal',title:$('calTitle').value||'اجتماع',body:$('calDesc').value,when:w?new Date(w).getTime():null,startISO:w?new Date(w).toISOString():'',endISO:'',description:$('calDesc').value,status:'بانتظار موافقة'}; drafts.push(d); store.set('cm_drafts',drafts); renderD(); openApprove(d);};
@@ -751,9 +752,9 @@ async function awnGoogleTok(){ try{ var s=await supa.auth.getSession(); return s
 async function awnGooglePost(path,payload){ var tok=await awnGoogleTok(); if(!tok) throw new Error('سجّل دخول أولاً'); var r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(payload||{})}); var d=await r.json().catch(function(){return {};}); if(!r.ok) throw new Error(d.error||('خطأ '+r.status)); return d; }
 async function awnGoogleConnect(){ try{ var tok=await awnGoogleTok(); if(!tok){ showToast('سجّل دخول أولاً.'); return; } var r=await fetch('/api/google-auth',{headers:{Authorization:'Bearer '+tok}}); var d=await r.json(); if(d.url){ location.href=d.url; } else showToast('تعذّر بدء الربط: '+(d.error||'خطأ')); }catch(e){ showToast('تعذّر بدء الربط — تحقق من الاتصال.'); } }
 async function awnGoogleStatus(){ try{ var tok=await awnGoogleTok(); if(!tok) return false; var r=await fetch('/api/google-auth?action=status',{headers:{Authorization:'Bearer '+tok}}); var d=await r.json(); var on=!!d.connected; var gs=$('gStatusTxt'), cs=$('cStatusTxt'); if(gs) gs.textContent=on?'مربوط':'غير مربوط'; if(cs) cs.textContent=on?'مربوط':'غير مربوط'; var gbox=$('gInboxBox'), cbox=$('cBox'); if(gbox) gbox.hidden=!on; if(cbox) cbox.hidden=!on; var gc=$('gConnectBtn'), cc=$('cConnectBtn'); if(gc) gc.textContent=on?'إعادة الربط':'ربط Google'; if(cc) cc.textContent=on?'إعادة الربط':'ربط Google'; return on; }catch(e){ return false; } }
-async function awnGmailList(){ var box=$('gInbox'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; var q=($('gQ')&&$('gQ').value.trim())||''; try{ var d=await awnGooglePost('/api/google-mail',{action:'list',q:q}); var list=d.emails||[]; box.innerHTML=list.length?list.map(function(m){ return '<div class="item"><div><b>'+escHtml(m.subject||'(بدون عنوان)')+'</b><small>'+escHtml(m.from||'')+' • '+escHtml(m.date||'')+'</small><p class="mut" style="margin:2px 0">'+escHtml(m.snippet||'')+'</p></div><div><button class="btn2 btnSmall" data-gid="'+m.id+'">قراءة</button></div></div>'; }).join(''):'<p class="mut">لا رسائل.</p>'; box.querySelectorAll('[data-gid]').forEach(function(b){ b.onclick=function(){ awnGmailGet(b.dataset.gid); }; }); }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
+async function awnGmailList(){ var box=$('gInbox'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; var q=($('gQ')&&$('gQ').value.trim())||''; try{ var d=await awnGooglePost('/api/google-mail',{action:'list',q:q}); var list=d.emails||[]; box.innerHTML=list.length?list.map(function(m){ return '<div class="item"><div><b>'+escHtml(m.subject||'(بدون عنوان)')+'</b><small>'+escHtml(m.from||'')+' • '+escHtml(m.date||'')+'</small><p class="mut" style="margin:2px 0">'+escHtml(m.snippet||'')+'</p></div><div><button class="btn2 btnSmall" data-gid="'+m.id+'">قراءة</button></div></div>'; }).join(''):'<p class="mut">لا رسائل بعد — جرّب تحميل مرة ثانية.</p>'; box.querySelectorAll('[data-gid]').forEach(function(b){ b.onclick=function(){ awnGmailGet(b.dataset.gid); }; }); }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
 async function awnGmailGet(id){ var box=$('gView'); if(!box) return; box.innerHTML='<p class="mut">جارٍ فتح الرسالة...</p>'; try{ var d=await awnGooglePost('/api/google-mail',{action:'get',id:id}); box.innerHTML='<div class="item"><div><b>'+escHtml(d.subject||'(بدون عنوان)')+'</b><small>'+escHtml(d.from||'')+' • '+escHtml(d.date||'')+'</small><p style="white-space:pre-wrap;margin:6px 0 0">'+escHtml(d.body||'')+'</p></div></div>'; }catch(e){ box.innerHTML='<p class="mut">تعذّر فتح الرسالة: '+escHtml(e.message)+'</p>'; } }
-async function awnCalList(){ var box=$('cList'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; try{ var d=await awnGooglePost('/api/google-cal',{action:'list'}); var list=d.events||[]; box.innerHTML=list.length?list.map(function(e){ return '<div class="item"><div><b>'+escHtml(e.title)+'</b><small>'+escHtml(e.start||'')+(e.location?(' • '+escHtml(e.location)):'')+'</small>'+(e.description?('<p class="mut" style="margin:2px 0">'+escHtml(e.description)+'</p>'):'')+'</div></div>'; }).join(''):'<p class="mut">لا مواعيد قادمة.</p>'; }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
+async function awnCalList(){ var box=$('cList'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; try{ var d=await awnGooglePost('/api/google-cal',{action:'list'}); var list=d.events||[]; box.innerHTML=list.length?list.map(function(e){ return '<div class="item"><div><b>'+escHtml(e.title)+'</b><small>'+escHtml(e.start||'')+(e.location?(' • '+escHtml(e.location)):'')+'</small>'+(e.description?('<p class="mut" style="margin:2px 0">'+escHtml(e.description)+'</p>'):'')+'</div></div>'; }).join(''):'<p class="mut">لا مواعيد قادمة — سوّي موعد جديد من فوق يا ذهين.</p>'; }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
 var _gcb=$('gConnectBtn'); if(_gcb) _gcb.onclick=awnGoogleConnect;
 var _ccb=$('cConnectBtn'); if(_ccb) _ccb.onclick=awnGoogleConnect;
 var _glb=$('gLoadBtn'); if(_glb) _glb.onclick=awnGmailList;
@@ -831,7 +832,7 @@ setTimeout(smartRules, 2500);
     var myEl=document.getElementById('myCode'); if(myEl) myEl.textContent=code;
     // ?ref=
     var ref=new URLSearchParams(location.search).get('ref');
-    if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>أهلاً بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — جرّب عون الآن.</b>';} }
+    if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>حيّا حيّا بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — إيش تشتي؟ سوّين؟ جرّب عون الآن.</b>';} }
     function renderRefs(){
       var list=store.get(refKey,[]);
       var n=list.length, pct=Math.min(100, n/5*100);
