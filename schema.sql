@@ -141,7 +141,7 @@ begin
   values (
     new.id,
     coalesce(new.email, ''),
-    coalesce(new.raw_user_meta->>'display_name', split_part(coalesce(new.email,''), '@', 1)),
+    coalesce(new.raw_user_meta_data->>'display_name', split_part(coalesce(new.email,''), '@', 1)),
     v_code,
     'free'
   )

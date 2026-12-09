@@ -6,7 +6,7 @@
 // متغيرات البيئة في Vercel (project awn-ten > Settings >
 // Environment Variables):
 //   GEMINI_API_KEY      (إجباري لعمل الذكاء الحي) — يُقبل أيضاً GOOGLE_API_KEY
-//   AI_MODEL            (اختياري — افتراضي gemini-2.5-flash)
+//   AI_MODEL            (اختياري — افتراضي gemini-3.5-flash-lite)
 //   SUPABASE_URL        (اختياري — يُقرأ من supabase-config.js إن غاب)
 //   SUPABASE_ANON_KEY   (اختياري — يُقرأ من supabase-config.js إن غاب)
 // الحدود اليومية: مجاني 20 رسالة، Pro ‏200، Team ‏1000.
@@ -130,7 +130,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const model = process.env.AI_MODEL || "gemini-2.5-flash";
+  const model = process.env.AI_MODEL || "gemini-3.5-flash-lite";
   const contents = clean.map(m => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content }]
