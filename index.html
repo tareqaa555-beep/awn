@@ -521,6 +521,8 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <!-- CONTACTS -->
 <section class="view" data-v="contacts" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>جهاتي والاتصال</h2><p class="mut">أضف أرقامك واتصل بها بضغطة — تُحفظ في جوالك.</p>
 <form id="contactForm"><input id="cName" required placeholder="الاسم" aria-label="الاسم"><input id="cNum" required placeholder="9677xxxxxxx" dir="ltr" aria-label="الرقم"><button class="btn">حفظ جهة</button></form>
+<button class="btn2" id="importContactsBtn" style="margin-top:8px;width:100%">📥 استيراد من جهات الهاتف</button>
+<p class="mut" id="importMsg" style="font-size:12px">يفتح قائمة جهات جوالك لاختيارها وحفظها هنا. يدخل مباشرة ما يرسل شيء لأحد.</p>
 <div id="contactList"></div>
 <button class="btn2" id="callSupportBtn" style="margin-top:10px;width:100%">📞 اتصل بالدعم: 967 773 201 030</button></div></section>
 
@@ -1124,6 +1126,25 @@ function renderContacts(){
  el.querySelectorAll('[data-call]').forEach(function(b){ b.onclick=function(){ doCall(contacts()[+b.dataset.call].num); }; });
  el.querySelectorAll('[data-delc]').forEach(function(b){ b.onclick=function(){ var l=contacts(); l.splice(+b.dataset.delc,1); store.set(ck,l); renderContacts(); }; });
 }
+var impBtn=document.getElementById('importContactsBtn');
+if(impBtn) impBtn.onclick=async function(){
+ var msg=document.getElementById('importMsg');
+ try{
+  if(!('contacts' in navigator)){ if(msg) msg.textContent='متصفحك لا يدعم استيراد الجهات — أضف الاسم والرقم يدويًا من فوق.'; return; }
+  var perm=await navigator.permissions.query({name:'contacts'});
+  if(perm.state==='denied'){ if(msg) msg.textContent='الإذن مرفوض — اسمح بالوصول للجهات من إعدادات المتصفح.'; return; }
+  var picked=await navigator.contacts.select(['name','tel'],{multiple:true});
+  if(!picked||!picked.length){ if(msg) msg.textContent='ما اخترت شيء — أعد المحاولة.'; return; }
+  var l=contacts(); var added=0;
+  picked.forEach(function(c){
+   var nm=(c.name&&c.name[0]&&c.name[0].formatted)||'جهة';
+   var nums=(c.tel||[]).map(function(x){return x.value;}).filter(Boolean);
+   nums.forEach(function(n){ if(!l.find(function(x){return x.num===n;})){ l.push({name:nm,num:n}); added++; } });
+  });
+  store.set(ck,l); renderContacts();
+  if(msg) msg.textContent='تم استيراد '+added+' جهة ✓';
+ }catch(e){ if(msg) msg.textContent='تعذر الاستيراد — أضف يدويًا من فوق.'; }
+};
 var cf=document.getElementById('contactForm');
 if(cf) cf.onsubmit=function(e){ e.preventDefault(); var n=document.getElementById('cName').value.trim(), num=document.getElementById('cNum').value.trim(); if(n&&num){ var l=contacts(); l.push({name:n,num:num}); store.set(ck,l); document.getElementById('cName').value=''; document.getElementById('cNum').value=''; renderContacts(); } };
 renderContacts();
