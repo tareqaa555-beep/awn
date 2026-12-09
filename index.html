@@ -139,7 +139,7 @@ body.dark .bub.bot{background:#1E344F;color:var(--ink);border-color:#243A5A}
 .bub.me .time{color:rgba(255,255,255,.82)}
 .attachChip{display:none;align-items:center;gap:8px;background:var(--tealSoft);border:1px solid #CCECE6;border-radius:14px;padding:8px 12px;margin:6px 0;font-size:14px}
 .scrollNav{position:fixed;left:10px;bottom:150px;display:flex;flex-direction:column;gap:8px;z-index:18}
-.scrollNav button{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px;color:var(--slate);box-shadow:0 4px 14px rgba(30,42,51,.14);display:grid;place-items:center}
+.scrollNav button{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px;color:var(--slate);box-shadow:0 4px 14px rgba(30,42,51,.14);display:none;place-items:center}
 .attachMenu{display:none;gap:8px;margin:8px 0;flex-wrap:wrap}
 .attachMenu.show{display:flex}
 .attachMenu button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink);min-height:44px}
@@ -647,6 +647,9 @@ async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return;
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 $('scrollDown').onclick=function(){ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); };
 $('scrollUp').onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); };
+function updateScrollNav(){ var y=window.scrollY||document.documentElement.scrollTop||0; var h=document.body.scrollHeight-window.innerHeight; var d=$('scrollDown'),u=$('scrollUp'); if(d) d.style.display=(h-y>300)?'grid':'none'; if(u) u.style.display=(y>300)?'grid':'none'; }
+window.addEventListener('scroll',function(){ requestAnimationFrame(updateScrollNav); },{passive:true});
+window.addEventListener('load',updateScrollNav); updateScrollNav();
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('msg').value=c.dataset.quick; if(/تذكير/.test(c.dataset.quick)) return go('remind'); if(/مسودة بريد/.test(c.dataset.quick)) return go('drafts'); if(/اجتماع/.test(c.dataset.quick)) return go('drafts'); send(); });
 
 // REMINDERS
