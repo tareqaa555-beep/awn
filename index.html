@@ -10,6 +10,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عون">
 <meta name="description" content="عون — Awn خدامك مجاناً للعامة">
+<meta property="og:type" content="website">
+<meta property="og:title" content="عون | خدامك">
+<meta property="og:description" content="أنا خدامك — أنت بس تدلل وأمر وأنا أنفذ. مساعد ذكي يمني بلهجة مفهومة.">
+<meta property="og:url" content="https://awn-ten.vercel.app/">
+<meta property="og:image" content="https://awn-ten.vercel.app/awn-logo.webp">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://awn-ten.vercel.app/">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,8 +224,21 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </header>
 <div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">عون • v2 • <span class="badge" id="userBadge">زائر</span></div></div>
 
+<!-- LANDING -->
+<section id="landingBox" class="loginCard loginWrap" style="margin-top:14px;text-align:center">
+<h1 style="margin:4px 0;font-size:30px;font-weight:800">عون <small style="font-size:16px;color:var(--mut)">AWN</small></h1>
+<p class="loginTag" style="font-size:20px;font-weight:700;color:var(--teal)">أنا خدامك — أنت بس تدلل وأمر وأنا أنفذ</p>
+<p class="mut" style="font-size:15px">مساعدك الذكي باللهجة اليمنية المفهومة: تذكيرات، مهام، مسودات بريد، تلخيص وترجمة، وأسئلة — كلها من محادثة واحدة.</p>
+<div class="chips" style="justify-content:center;flex-wrap:wrap">
+<span class="chip">💬 محادثة حية</span><span class="chip">⏰ تذكيرات</span><span class="chip">✅ مهام</span><span class="chip">🖼️ قراءة صور</span><span class="chip">🔊 قراءة صوتية</span>
+</div>
+<button class="btn" id="landingStart" style="margin-top:10px">ابدأ مجاناً</button>
+<button class="btn2" id="landingShare" style="margin-top:8px;width:100%">شارك عون مع صديق</button>
+<p class="mut" style="font-size:12px">مجاناً للعامة — تثبّته على جوالك كتطبيق من المتصفح.</p>
+</section>
+
 <!-- AUTH -->
-<section id="authBox" class="loginCard loginWrap" style="margin-top:14px">
+<section id="authBox" class="loginCard loginWrap" style="margin-top:14px" hidden>
 <img class="logoFull" src="awn-logo.webp" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 96 96\'%3E%3Ccircle cx=\'48\' cy=\'48\' r=\'44\' fill=\'%230F766E\'/%3E%3Ctext x=\'48\' y=\'62\' font-size=\'34\' font-weight=\'bold\' fill=\'white\' text-anchor=\'middle\' font-family=\'Arial\'%3E%D8%B9%D9%88%D9%86%3C/text%3E%3C/svg%3E'" alt="عون — خدامك">
 <div class="loginName">عـون <small>AWN</small></div>
 <p class="loginTag">أنا خدامك — أنت بس تدلل وأمر وأنا أنفذ</p>
@@ -241,7 +261,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="appBox" hidden>
 
 <!-- CHAT -->
-<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">ارحب يا غالي — أي خدمات آمر، أنا تحت الخدمة — يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
+<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">ارحب يا غالي — أي خدمات آمر، أنا تحت الخدمة — يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="briefBtn" aria-label="ملخص اليوم" title="ملخص اليوم">🌅</button><button type="button" class="fbtn" id="pdfBtn" aria-label="تصدير PDF" title="تصدير المحادثة PDF">🖨️</button><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
 <button class="chip" data-quick="ذكّرني غدوة الساعة 9 صباحاً">تذكير</button>
 <button class="chip" data-quick="اكتب لي مسودة بريد لعميل">بريد</button>
@@ -262,11 +282,11 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </div></div></section>
 
 <!-- REMINDERS -->
-<section class="view" data-v="remind" hidden><div class="card"><h2>التذكيرات</h2><p class="mut">تُحفظ في جوالك.</p>
+<section class="view" data-v="remind" hidden><div class="card"><h2>التذكيرات</h2><p class="mut" id="remSyncNote">تُحفظ وتتزامن مع حسابك.</p>
 <form id="remForm"><input id="remText" required placeholder="ذاكرني بـ..." aria-label="ذاكرني بـ..."><input id="remWhen" type="datetime-local" required aria-label="remWhen"><button class="btn">حفظ التذكير</button></form><div id="remList"></div></div></section>
 
 <!-- TASKS -->
-<section class="view" data-v="tasks" hidden><div class="card"><h2>مهامي</h2><p class="mut">محفوظة في جوالك فقط.</p>
+<section class="view" data-v="tasks" hidden><div class="card"><h2>مهامي</h2><p class="mut" id="taskSyncNote">تُحفظ وتتزامن مع حسابك.</p>
 <form id="taskForm"><input id="taskText" required placeholder="المهمة" aria-label="المهمة"><button class="btn">إضافة مهمة</button></form><div id="taskList"></div></div></section>
 
 <!-- MORE -->
@@ -293,10 +313,12 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 
 
 <!-- SUBS -->
-<section class="view" data-v="subs" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>الاشتراكات</h2><p class="mut">الحالة ذلحين: مجاناً للعامة. المدفوعة قريباً — <b>بدون دفع ولا زر شراء.</b></p>
-<div class="plan active"><div style="display:flex;justify-content:space-between"><b>مجانية</b><span class="ok">مفعّلة ذلحين</span></div><div class="price">0$</div><p class="mut">محادثة + تذكيرات + مهام + مسودات محلية</p></div>
-<div class="plan"><b>Pro — كسبه بالدعوات</b><p class="mut">5 دعوات ناجحة = شهر Pro. ادعُ عبر "الدعوات والإحالة" في المزيد.</p><p class="mut">الدفع الحقيقي قريبًا — بدون زر شراء ذلحين.</p></div>
-<div class="plan"><b>Team (قادم)</b><p class="mut">قادم بعد الاشتراكات الحقيقية.</p></div>
+<section class="view" data-v="subs" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>الاشتراكات</h2><p class="mut">اختر باقتك. التفعيل يتم بعد تأكيد الدفع عبر واتساب — ما يفعّل شيء قبل السداد.</p>
+<div class="plan active"><div style="display:flex;justify-content:space-between"><b>مجانية</b><span class="ok">مفعّلة ذلحين</span></div><div class="price">0</div><p class="mut">20 رسالة يومياً + تذكيرات + مهام + مسودات</p></div>
+<div class="plan"><b>Pro</b><div class="price">1,500 ريال / شهر</div><p class="mut">200 رسالة يومياً + مزامنة سحابية + أولوية رد</p><button class="btn" data-plan="Pro — 1500 ريال/شهر">اطلب Pro</button></div>
+<div class="plan"><b>Pro سنوي</b><div class="price">15,000 ريال / سنة</div><p class="mut">نفس مزايا Pro لمدة سنة — وفر شهرين</p><button class="btn" data-plan="Pro سنوي — 15000 ريال/سنة">اطلب السنوي</button></div>
+<div class="plan"><b>Team</b><div class="price">6,000 ريال / شهر</div><p class="mut">1000 رسالة يومياً لفريق عملك</p><button class="btn" data-plan="Team — 6000 ريال/شهر">اطلب Team</button></div>
+<p class="mut">أو اكسب شهر Pro مجاناً: 5 دعوات ناجحة من "الدعوات والإحالة".</p>
 <div class="mut">النسخة المربوطة بواتساب: الويب هوك جاهز — فعّل الربط من قسم الربط والمنصات.</div></div></section>
 
 
@@ -366,7 +388,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
 <button class="btn2 btnSmall" id="notifTestBtn">إنشاء إشعار</button>
 <button class="btn2 btnSmall" id="notifReadBtn">تعليم الكل كمقروء</button>
-<button class="btn2 btnSmall" id="notifPermBtn">طلب إذن المتصفح</button>
+<button class="btn2 btnSmall" id="notifPermBtn">طلب إذن المتصفح</button><p class="mut" style="font-size:12px">التذكيرات تُنبّهك وأنت فاتح التطبيق، وإذا أعطيت إذن المتصفح تظهر إشعارات نظام. إشعارات الخلفية الكاملة تحتاج مفاتيح VAPID من صاحب المشروع.</p>
 </div>
 <div id="notifList"></div>
 </div></section>
@@ -491,8 +513,8 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 
 <!-- DOWNLOAD -->
 <section class="view" data-v="dl" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>تحميل ومشاركة</h2><p class="mut">الهدف نسخة أندرويد يفتح نفس الموقع. ذلحين شارك الرابط.</p>
-<div class="qr"><svg viewBox="0 0 24 24" width="40" height="40" stroke="#0F766E" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><button class="btn" id="shareBtn">مشاركة عون</button><button class="btn2" id="copyBtn" style="margin-top:8px;width:100%">نسخ الرابط</button>
-<p class="mut" id="shareMsg">بعد النشر على Vercel/Netlify ضع هنا رابط عون. الحل المجرب: صفحة تحميل بزر مباشر مثل Creative Chat.</p></div></section>
+<div class="qr"><svg viewBox="0 0 24 24" width="40" height="40" stroke="#0F766E" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><button class="btn" id="shareBtn">مشاركة عون</button><button class="btn2" id="copyBtn" style="margin-top:8px;width:100%">نسخ الرابط</button><button class="btn2" id="installBtn" style="margin-top:8px;width:100%" hidden>تثبيت عون على الجوال</button><button class="btn2" id="dlPdfBtn" style="margin-top:8px;width:100%">تصدير المحادثة PDF</button>
+<p class="mut" id="shareMsg">عون رابط مباشر بلا تنزيل — ثبّته على جوالك من المتصفح، وشاركه لمن تحب.</p></div></section>
 
 </div></div>
 
@@ -518,8 +540,8 @@ const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
 $('supaStatus').textContent = supa? 'متصل بـ Supabase — الذكاء: حي (Gemini)' : 'جاري الاتصال بـ Supabase…';
 function user(){return store.get('cm_user',null)}
-function showApp(){ document.body.classList.remove('auth'); $('authBox').hidden=true; $('appBox').hidden=false; $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} renderAll(); renderAvatar(); }
-function showAuth(){ document.body.classList.add('auth'); $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
+function showApp(){ document.body.classList.remove('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=true; $('appBox').hidden=false; if(window.awnSyncPull) window.awnSyncPull(); $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} renderAll(); renderAvatar(); }
+function showAuth(){ document.body.classList.add('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=false; $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
 $('authForm').onsubmit=async e=>{e.preventDefault(); const email=$('aEmail').value.trim(), pass=$('aPass').value, name=$('aName').value.trim()||email.split('@')[0];
@@ -610,7 +632,8 @@ let attachedFile=null;
 let attachedImg=null; // {mime,data,preview,name} — الصورة تُرسل للذكاء فعلًا
 function addMsg(who,txt,extra,isLive,img){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; if(img) m.img=img; msgs.push(m); var slim=msgs.map(function(x){ var c={who:x.who,txt:x.txt,at:x.at,status:x.status,live:x.live}; if(x.file)c.file=x.file; return c; }); store.set(chatKey,slim.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : escHtml(m.txt); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
+function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : escHtml(m.txt); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
+if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('attachMenu').classList.toggle('show'); };
@@ -907,4 +930,175 @@ setTimeout(smartRules, 2500);
 <div class="toast" id="toast"></div>
 
 <script>setInterval(function(){var a=document.getElementById("supaStatus"),b=document.getElementById("aiStatus");if(a&&b)b.textContent=a.textContent;},600);</script>
+<script>
+// ===== Awn all-in-one features: sync, voice, PDF, brief, plans, push, install =====
+(function(){
+try{
+var WA_NUM='967773201030';
+function toast(m){ var el=document.getElementById('toast'); if(el){ el.textContent=m; el.classList.add('show'); setTimeout(function(){el.classList.remove('show')},2200);} }
+function uid(){ return (typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); }
+
+// ---- Landing ----
+var ls=document.getElementById('landingStart');
+if(ls) ls.onclick=function(){ var a=document.getElementById('authBox'); if(a){ a.hidden=false; a.scrollIntoView({behavior:'smooth'}); var e=document.getElementById('aEmail'); if(e) e.focus(); } };
+var lsh=document.getElementById('landingShare');
+if(lsh) lsh.onclick=function(){ var url=location.href.split('#')[0]; if(navigator.share){ navigator.share({title:'عون — خدامك', text:'أنا خدامك — أنت بس تدلل وأمر وأنا أنفذ', url:url}).catch(function(){}); } else { copyTxt(url); } };
+function copyTxt(s){ try{ if(navigator.clipboard) navigator.clipboard.writeText(s); }catch(e){} toast('تم النسخ ✓'); }
+
+// ---- Voice read-aloud ----
+var speaking=false;
+document.addEventListener('click',function(e){
+ var sp=e.target.closest&&e.target.closest('[data-speak]');
+ if(!sp) return;
+ var m=msgs[+sp.dataset.speak];
+ if(!m||!m.txt) return;
+ try{
+  if(speaking){ window.speechSynthesis.cancel(); speaking=false; sp.textContent='🔊'; return; }
+  var u=new SpeechSynthesisUtterance(m.txt);
+  u.lang='ar-YE'; u.rate=0.95;
+  var vs=window.speechSynthesis.getVoices()||[];
+  var v=vs.find(function(x){return x.lang&&x.lang.indexOf('ar')===0;});
+  if(v) u.voice=v;
+  u.onend=function(){ speaking=false; sp.textContent='🔊'; };
+  u.onerror=function(){ speaking=false; sp.textContent='🔊'; toast('القراءة الصوتية غير متاحة في هذا المتصفح.'); };
+  window.speechSynthesis.speak(u); speaking=true; sp.textContent='⏹️';
+ }catch(err){ toast('القراءة الصوتية غير متاحة.'); }
+});
+
+// ---- PDF export ----
+function exportPdf(){
+ try{
+  var w=window.open('','_blank');
+  if(!w){ toast('اسمح بالنوافذ المنبثقة لتصدير PDF.'); return; }
+  var rows=msgs.filter(function(m){return m.txt&&!m.typing;}).map(function(m){
+   return '<p style="margin:10px 0"><b>'+(m.who==='me'?'أنت':'عون')+'</b> • '+new Date(m.at).toLocaleString('ar-YE')+'<br>'+escHtml(m.txt).replace(/\n/g,'<br>')+'</p>';
+  }).join('<hr>');
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>محادثة عون</title><style>body{font-family:Tahoma,Arial;max-width:700px;margin:30px auto;padding:0 20px;line-height:1.9}h1{color:#0F766E}hr{border:0;border-top:1px solid #ddd}</style></head><body><h1>عون — خدامك</h1><p>محادثة بتاريخ '+new Date().toLocaleString('ar-YE')+'</p><hr>'+rows+'</body></html>');
+  w.document.close();
+  setTimeout(function(){ w.print(); },600);
+ }catch(e){ toast('تعذر التصدير — جرّب ثانية.'); }
+}
+var pb=document.getElementById('pdfBtn'); if(pb) pb.onclick=exportPdf;
+var dp=document.getElementById('dlPdfBtn'); if(dp) dp.onclick=exportPdf;
+
+// ---- Daily brief ----
+var bb=document.getElementById('briefBtn');
+if(bb) bb.onclick=async function(){
+ var open=(typeof tasks!=='undefined'?tasks:[]).filter(function(x){return !x.done;});
+ var due=(typeof rems!=='undefined'?rems:[]).filter(function(x){return x.when&&x.when>Date.now()-864e5;});
+ var q='🌅 ملخص يومي لصاحبك باللهجة اليمنية، قصير وواضح.\nمهامه المفتوحة ('+open.length+'): '+(open.slice(0,5).map(function(x){return x.txt;}).join('، ')||'لا شيء')+'\nتذكيراته القادمة ('+due.length+'): '+(due.slice(0,5).map(function(x){return x.txt+' '+new Date(x.when).toLocaleString('ar-YE');}).join('، ')||'لا شيء')+'\nاختم بتشجيع يمني واحد.';
+ if(typeof awnAiReply==='function'){
+  addMsg('bot','جاري أجهز لك ملخص اليوم...',null,false);
+  var r=await awnAiReply([{role:'user',content:q}]);
+  msgs.pop(); renderChat();
+  addMsg('bot', r||('صباحك سعيد يا غالي — عندك '+open.length+' مهمة مفتوحة'+(due.length?(' و'+due.length+' تذكير قادم'):'')+'.'), null, true);
+ } else {
+  addMsg('bot','صباحك سعيد يا غالي — عندك '+open.length+' مهمة مفتوحة'+(due.length?(' و'+due.length+' تذكير قادم'):'')+'.',null,false);
+ }
+};
+
+// ---- Plans (manual activation via WhatsApp) ----
+document.querySelectorAll('[data-plan]').forEach(function(b){
+ b.onclick=function(){
+  var plan=b.dataset.plan;
+  var u=(typeof user==='function'&&user())||{};
+  var txt='السلام عليكم، أنا '+((u.name)||'مستخدم عون')+'. أطلب باقة: '+plan+'. رقمي/إيميلي: '+((u.email)||'').toString()+' — رجاءً قلّي طريقة السداد.';
+  var reqs=store.get('cm_subreqs',[]); reqs.push({plan:plan,at:Date.now(),status:'بانتظار التأكيد'}); store.set('cm_subreqs',reqs);
+  if(typeof supa!=='undefined'&&supa){ supa.from('subscription_requests').insert({user_id:null,plan:plan}).then(function(){}).catch(function(){}); }
+  window.open('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(txt),'_blank');
+  toast('فُتح واتساب — التفعيل بعد تأكيد الدفع ✓');
+ };
+});
+
+// ---- PWA install ----
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; var ib=document.getElementById('installBtn'); if(ib) ib.hidden=false; });
+var ib=document.getElementById('installBtn');
+if(ib) ib.onclick=async function(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { toast('من قائمة المتصفح اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».'); } };
+
+// ---- Reminder notifier (foreground) ----
+setInterval(function(){
+ try{
+  var now=Date.now();
+  (typeof rems!=='undefined'?rems:[]).forEach(function(r){
+   if(!r._notified && r.when && r.when<=now){
+    r._notified=true;
+    if(typeof pushNotif==='function') pushNotif('⏰ '+r.txt,'تذكيرك حان وقته يا غالي.','reminder');
+    if('Notification' in window && Notification.permission==='granted'){
+     try{ new Notification('عون — تذكير',{body:r.txt}); }catch(e){}
+    }
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready){ navigator.serviceWorker.ready.then(function(reg){ if(reg.showNotification) reg.showNotification('عون — تذكير',{body:r.txt, icon:'awn-logo.webp'}); }).catch(function(){}); }
+   }
+  });
+  if(typeof rems!=='undefined') store.set('cm_rems',rems);
+ }catch(e){}
+},30000);
+
+// ---- Cloud sync with Supabase ----
+var syncBusy=false;
+async function supaUid(){ try{ var r=await supa.auth.getUser(); return r&&r.data&&r.data.user?r.data.user.id:null; }catch(e){ return null; } }
+async function syncPull(){
+ if(!supa||syncBusy) return; var uidv=await supaUid(); if(!uidv) return; syncBusy=true;
+ try{
+  var tr=await supa.from('tasks').select('*').eq('user_id',uidv).order('created_at');
+  if(tr.data&&tr.data.length){
+   var local=store.get('cm_tasks',[]);
+   tr.data.forEach(function(r){ if(!local.find(function(x){return x.txt===r.title;})) local.push({txt:r.title,done:!!r.done}); });
+   store.set('cm_tasks',local); if(typeof tasks!=='undefined'){ tasks.length=0; local.forEach(function(x){tasks.push(x);}); } if(typeof renderT==='function') renderT();
+  }
+  var rr=await supa.from('reminders').select('*').eq('user_id',uidv).order('due_at');
+  if(rr.data&&rr.data.length){
+   var rl=store.get('cm_rems',[]);
+   rr.data.forEach(function(r){ if(!rl.find(function(x){return x.txt===r.title;})) rl.push({txt:r.title,when:r.due_at?new Date(r.due_at).getTime():Date.now()}); });
+   store.set('cm_rems',rl); if(typeof rems!=='undefined'){ rems.length=0; rl.forEach(function(x){rems.push(x);}); } if(typeof renderR==='function') renderR();
+  }
+  var note1=document.getElementById('taskSyncNote'); if(note1) note1.textContent='متزامنة مع حسابك ✓';
+  var note2=document.getElementById('remSyncNote'); if(note2) note2.textContent='متزامنة مع حسابك ✓';
+ }catch(e){}
+ syncBusy=false;
+}
+async function syncPush(){
+ if(!supa) return; var uidv=await supaUid(); if(!uidv) return;
+ try{
+  var local=store.get('cm_tasks',[]);
+  var existing=await supa.from('tasks').select('*').eq('user_id',uidv);
+  var exTitles=(existing.data||[]).map(function(x){return x.title;});
+  var toAdd=local.filter(function(x){return !exTitles.includes(x.txt);});
+  if(toAdd.length) await supa.from('tasks').insert(toAdd.map(function(x){return {user_id:uidv,title:x.txt,done:!!x.done};}));
+  (existing.data||[]).forEach(function(r){ var l=local.find(function(x){return x.txt===r.title;}); if(l&&!!l.done!==!!r.done) supa.from('tasks').update({done:!!l.done}).eq('id',r.id).then(function(){}); });
+  var rl=store.get('cm_rems',[]);
+  var rex=await supa.from('reminders').select('*').eq('user_id',uidv);
+  var rexT=(rex.data||[]).map(function(x){return x.title;});
+  var rAdd=rl.filter(function(x){return !rexT.includes(x.txt);});
+  if(rAdd.length) await supa.from('reminders').insert(rAdd.map(function(x){return {user_id:uidv,title:x.txt,due_at:new Date(x.when||Date.now()).toISOString()};}));
+ }catch(e){}
+}
+window.awnSyncPull=syncPull;
+var lastHash='';
+setInterval(function(){
+ try{
+  var h=JSON.stringify([store.get('cm_tasks',[]),store.get('cm_rems',[]),store.get('cm_drafts',[])]);
+  if(h!==lastHash){ lastHash=h; if(supa) syncPush(); }
+ }catch(e){}
+},6000);
+
+// ---- Usage dashboard (today + month) ----
+async function usageDashboard(){
+ if(!supa) return; var uidv=await supaUid(); if(!uidv) return;
+ try{
+  var r=await supa.from('ai_usage').select('*').eq('user_id',uidv).order('usage_date',{ascending:false}).limit(30);
+  if(!r.data) return;
+  var today=new Date().toISOString().slice(0,10);
+  var month=new Date().toISOString().slice(0,7);
+  var t=r.data.find(function(x){return x.usage_date===today;});
+  var m=r.data.filter(function(x){return String(x.usage_date).indexOf(month)===0;}).reduce(function(a,b){return a+(b.messages||0);},0);
+  var sm=document.getElementById('usageSmall');
+  if(sm) sm.textContent='اليوم: '+((t&&t.messages)||0)+' رسالة • هذا الشهر: '+m+' رسالة';
+ }catch(e){}
+}
+setInterval(usageDashboard,20000); setTimeout(usageDashboard,3000);
+}catch(e){ console.error('awn features',e); }
+})();
+
+</script>
 </body></html>
