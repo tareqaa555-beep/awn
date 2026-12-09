@@ -22,7 +22,7 @@ async function db(cfg, path, method, body) {
   return { ok: res.ok, status: res.status, data };
 }
 function arr(d){ return Array.isArray(d) ? d : []; }
-function dbMsg(s){ return (s && s.data && s.data.message) ? String(s.data.message).slice(0,180) : "db_error"; }
+function dbMsg(s){ return (s && s.data && s.data.code) ? String(s.data.code) : "unknown"; }
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
@@ -42,6 +42,11 @@ module.exports = async (req, res) => {
   if (!me || !me.id) { res.status(401).json({ error: "invalid_token" }); return; }
   const myId = me.id;
   const done = (o) => res.status(200).json(o);
+  const isMember = async (teamId) => {
+    if (!teamId) return false;
+    const chk = await db(cfg, "team_members?select=role&team_id=eq." + teamId + "&user_id=eq." + myId, "GET", null);
+    return chk.ok && Array.isArray(chk.data) && chk.data.length > 0;
+  };
   try {
     if (action === "search") {
       const q = String(body.q || "").trim();
@@ -103,6 +108,7 @@ module.exports = async (req, res) => {
     }
     if (action === "teamTasks") {
       const teamId = String(body.teamId || "");
+      if (!(await isMember(teamId))) return res.status(403).json({ error: "not_member" });
       const k1 = await db(cfg, "team_tasks?select=*&team_id=eq." + teamId + "&order=created_at.desc", "GET", null);
       if (!k1.ok) return res.status(503).json({ error: "db_error: " + dbMsg(k1) });
       return done({ tasks: arr(k1.data) });
@@ -111,16 +117,22 @@ module.exports = async (req, res) => {
       const teamId = String(body.teamId || "");
       const title = String(body.title || "").trim().slice(0, 300);
       if (!teamId || !title) return res.status(400).json({ error: "bad_input" });
+      if (!(await isMember(teamId))) return res.status(403).json({ error: "not_member" });
       const k2 = await db(cfg, "team_tasks", "POST", { team_id: teamId, title: title, created_by: myId });
       return k2.ok ? done({ task: arr(k2.data)[0] }) : res.status(400).json({ error: "add_failed: " + dbMsg(k2) });
     }
     if (action === "toggleTask") {
       const id = String(body.id || "");
-      const k3 = await db(cfg, "team_tasks?id=eq." + id, "PATCH", { done: !!body.done });
+      if (!id) return res.status(400).json({ error: "bad_input" });
+      const one = await db(cfg, "team_tasks?select=id,team_id&id=eq." + id, "GET", null);
+      const taskRow = one.ok && Array.isArray(one.data) ? one.data[0] : null;
+      if (!taskRow) return res.status(404).json({ error: "task_not_found" });
+      if (!(await isMember(taskRow.team_id))) return res.status(403).json({ error: "not_member" });
+      const k3 = await db(cfg, "team_tasks?id=eq." + id + "&team_id=eq." + taskRow.team_id, "PATCH", { done: !!body.done });
       return k3.ok ? done({ ok: true }) : res.status(400).json({ error: "toggle_failed" });
     }
     return res.status(400).json({ error: "unknown_action" });
   } catch (e) {
-    return res.status(500).json({ error: "server_error: " + (e && e.message ? String(e.message).slice(0,180) : "unknown") });
+    return res.status(500).json({ error: "server_error" });
   }
 };
