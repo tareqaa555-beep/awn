@@ -12,6 +12,34 @@
 // لا تضع أي توكن في الكود أو GitHub.
 // ============================================================
 const crypto = require("crypto");
+
+function hmacHex(secret, data) {
+  return "sha256=" + crypto.createHmac("sha256", secret).update(data).digest("hex");
+}
+
+// Vercel لا يمرّر بايتات Meta الخام هنا، لذا نتحقق من التوقيع على أشكال
+// إعادة التسلسل القياسية للجسم (compact / unicode-escaped / pretty).
+// الشكل الذي يطابق توقيع Meta يُثبَت في اختبار التفعيل الحي — وأي شكل
+// يقبله التحقق ده ما يقدرش حد يزوّره بدون سرّ التطبيق.
+function signatureCandidates(req) {
+  const list = [];
+  if (typeof req.rawBody === "string") list.push(req.rawBody);
+  else if (Buffer.isBuffer(req.body)) list.push(req.body.toString("utf8"));
+  if (typeof req.body === "object" && req.body !== null) {
+    try {
+      const compact = JSON.stringify(req.body);
+      list.push(compact);
+      list.push(compact
+        .replace(/[^\x00-\x7F]/g, function (ch) {
+          return "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0");
+        })
+        .replace(/\//g, "\\/"));
+      list.push(JSON.stringify(req.body, null, 2));
+    } catch (e) {}
+  }
+  return list;
+}
+
 module.exports = async (req, res) => {
   // ---- 1) تحقق Meta من الويب هوك ----
   if (req.method === "GET") {
@@ -31,23 +59,22 @@ module.exports = async (req, res) => {
   }
 
   // ---- 1ب) التحقق من توقيع Meta قبل أي معالجة ----
+  // بدون سرّ التطبيق لا نثق بأي POST — النهاية غير مفعّلة.
   const appSecret = process.env.WHATSAPP_APP_SECRET || "";
   if (!appSecret) {
-    // بدون سر التطبيق لا نثق بأي POST — النهاية غير مفعّلة.
     res.status(503).json({ ok: false, error: "not_configured" });
     return;
   }
-  let rawBody;
-  if (typeof req.rawBody === "string") rawBody = req.rawBody;
-  else if (Buffer.isBuffer(req.body)) rawBody = req.body.toString("utf8");
-  else rawBody = JSON.stringify(req.body || {});
-  const expected = "sha256=" + crypto.createHmac("sha256", appSecret).update(rawBody).digest("hex");
   const got = String(req.headers["x-hub-signature-256"] || "");
   let sigOk = false;
-  try {
-    sigOk = got.length === expected.length &&
-      crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
-  } catch (e) { sigOk = false; }
+  for (const cand of signatureCandidates(req)) {
+    const expected = hmacHex(appSecret, cand || "");
+    if (got.length === expected.length) {
+      try {
+        if (crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected))) { sigOk = true; break; }
+      } catch (e) {}
+    }
+  }
   if (!sigOk) {
     res.status(403).json({ ok: false, error: "bad_signature" });
     return;
@@ -89,7 +116,7 @@ module.exports = async (req, res) => {
   const model = process.env.AI_MODEL || "gemini-3.5-flash-lite";
   let reply = "عذرًا، تعذّر الرد الآن. حاول مرة أخرى.";
   if (userText.trim() === "/start") {
-    reply = "حيّا حيّا بك! أنا عون — مساعدك الذكي. اكتب طلبك وسأرد عليك.";
+    reply = "حيّا حيّا بك! أنا عون، خدامك. بايش أقدر أخدمك؟ أي خدمات آمر أنا تحت الخدمة وسأرد عليك.";
   } else {
     try {
       const g = await fetch(
@@ -99,7 +126,7 @@ module.exports = async (req, res) => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: "أنت عون، مساعد ذكي يمني خالص، تكلّم بلهجة يمنية مهذبة ومفهومة وواضحة (حيّا حيّا بك، إيش، تشتي، بايش أقدر أخدمك، ذلحين، أنا خدامك أنت بس تدلل وأمر وأنا أنفذ، أي خدمات آمر أنا تحت الخدمة، بشّرك، أبشر، تمام). لا تستخدم «واجد» فليست يمنية — قل «خيرات» أو «كثير». ولا تستخدم «باجر» ولا «بكرة» — قل «غدوة». رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }] },
+            systemInstruction: { parts: [{ text: "أنت عون، مساعد ذكي يمني خالص، تكلّم بلهجة يمنية مهذبة ومفهومة وواضحة (حيّا حيّا بك، إيش، تشتي، بايش أقدر أخدمك، ذلحين، أنا خدامك أنت بس تدلل وأمر وأنا أنفذ، أي خدمات آمر أنا تحت الخدمة، بشّرك، أبشر، تمام). لا تستخدم «واجد» فليست يمنية — قل «خيرات» أو «كثير». ولا تستخدم «باجر» ولا «بكرة» — قل «غدوة». عند البحث أو إيجاد نتيجة أو تجهيز عمل للمستخدم ابدأ بـ«أبشرك حصلت لك كذا وكذا وجهزت لك كذا وكذا» ثم اذكر النتيجة. رد باختصار ووضوح على طلب المستخدم. لا تدّعِ إرسال رسائل أو تنفيذ إجراءات خارج المحادثة." }] },
             contents: [{ role: "user", parts: [{ text: userText }] }],
             generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
           })
