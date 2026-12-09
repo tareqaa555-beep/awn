@@ -126,6 +126,7 @@ module.exports = async (req, res) => {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || "";
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
   if (!accessToken || !phoneNumberId || !apiKey) {
+    console.error("whatsapp_send_skip_not_configured");
     res.status(200).json({ ok: true, skip: "not_configured" });
     return;
   }
@@ -161,8 +162,9 @@ module.exports = async (req, res) => {
   }
 
   // ---- 3) الإرسال عبر WhatsApp Cloud API ----
+  let sendOk = false;
   try {
-    await fetch("https://graph.facebook.com/v21.0/" + encodeURIComponent(phoneNumberId) + "/messages", {
+    const snd = await fetch("https://graph.facebook.com/v21.0/" + encodeURIComponent(phoneNumberId) + "/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -176,7 +178,15 @@ module.exports = async (req, res) => {
         text: { preview_url: false, body: reply.slice(0, 4096) }
       })
     });
-  } catch (e) {}
+    sendOk = !!snd.ok;
+    if (!snd.ok) console.error("whatsapp_send_failed", snd.status);
+  } catch (e) {
+    console.error("whatsapp_send_error");
+  }
+  if (!sendOk) {
+    res.status(502).json({ ok: false, error: "send_failed" });
+    return;
+  }
 
   res.status(200).json({ ok: true });
 };
