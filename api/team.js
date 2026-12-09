@@ -23,6 +23,7 @@ async function db(cfg, path, method, body) {
 }
 function arr(d){ return Array.isArray(d) ? d : []; }
 function dbMsg(s){ return (s && s.data && s.data.code) ? String(s.data.code) : "unknown"; }
+function isUuid(v){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "")); }
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
@@ -43,7 +44,7 @@ module.exports = async (req, res) => {
   const myId = me.id;
   const done = (o) => res.status(200).json(o);
   const isMember = async (teamId) => {
-    if (!teamId) return false;
+    if (!isUuid(teamId)) return false;
     const chk = await db(cfg, "team_members?select=role&team_id=eq." + teamId + "&user_id=eq." + myId, "GET", null);
     return chk.ok && Array.isArray(chk.data) && chk.data.length > 0;
   };
@@ -59,7 +60,7 @@ module.exports = async (req, res) => {
     if (action === "send") {
       const toId = String(body.toId || "");
       const text = String(body.body || "").trim().slice(0, 2000);
-      if (!toId || !text) return res.status(400).json({ error: "bad_input" });
+      if (!isUuid(toId) || !text) return res.status(400).json({ error: "bad_input" });
       const s2 = await db(cfg, "dms", "POST", { from_id: myId, to_id: toId, body: text });
       return s2.ok ? done({ ok: true }) : res.status(400).json({ error: "send_failed: " + dbMsg(s2) });
     }
@@ -98,7 +99,7 @@ module.exports = async (req, res) => {
     if (action === "addMember") {
       const teamId = String(body.teamId || "");
       const email = String(body.email || "").trim().toLowerCase();
-      if (!teamId || email.indexOf("@") < 0) return res.status(400).json({ error: "bad_input" });
+      if (!isUuid(teamId) || email.indexOf("@") < 0) return res.status(400).json({ error: "bad_input" });
       const chk = await db(cfg, "team_members?select=role&team_id=eq." + teamId + "&user_id=eq." + myId, "GET", null);
       if (!chk.data || !chk.data.length) return res.status(403).json({ error: "not_member" });
       const uu = await db(cfg, "profiles?select=id&email=eq." + encodeURIComponent(email), "GET", null);
@@ -108,6 +109,7 @@ module.exports = async (req, res) => {
     }
     if (action === "teamTasks") {
       const teamId = String(body.teamId || "");
+      if (!isUuid(teamId)) return res.status(400).json({ error: "bad_input" });
       if (!(await isMember(teamId))) return res.status(403).json({ error: "not_member" });
       const k1 = await db(cfg, "team_tasks?select=*&team_id=eq." + teamId + "&order=created_at.desc", "GET", null);
       if (!k1.ok) return res.status(503).json({ error: "db_error: " + dbMsg(k1) });
@@ -116,14 +118,14 @@ module.exports = async (req, res) => {
     if (action === "addTask") {
       const teamId = String(body.teamId || "");
       const title = String(body.title || "").trim().slice(0, 300);
-      if (!teamId || !title) return res.status(400).json({ error: "bad_input" });
+      if (!isUuid(teamId) || !title) return res.status(400).json({ error: "bad_input" });
       if (!(await isMember(teamId))) return res.status(403).json({ error: "not_member" });
       const k2 = await db(cfg, "team_tasks", "POST", { team_id: teamId, title: title, created_by: myId });
       return k2.ok ? done({ task: arr(k2.data)[0] }) : res.status(400).json({ error: "add_failed: " + dbMsg(k2) });
     }
     if (action === "toggleTask") {
       const id = String(body.id || "");
-      if (!id) return res.status(400).json({ error: "bad_input" });
+      if (!isUuid(id)) return res.status(400).json({ error: "bad_input" });
       const one = await db(cfg, "team_tasks?select=id,team_id&id=eq." + id, "GET", null);
       const taskRow = one.ok && Array.isArray(one.data) ? one.data[0] : null;
       if (!taskRow) return res.status(404).json({ error: "task_not_found" });
