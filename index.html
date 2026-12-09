@@ -1186,7 +1186,7 @@ async function awnTeamCall(action, extra){
 }
 function teamMsg(m){ var n=document.getElementById('teamNote'); if(n) n.textContent=m; }
 var uw=document.getElementById('uSearchBtn');
-/* awnSearchFix-20261209 */ if(uw) uw.onclick=async function(){
+/* awnSearchFix-20261209 */ /* awnKeyFix-20261210 */ if(uw) uw.onclick=async function(){
   var q=document.getElementById('uQ').value.trim();
   var box=document.getElementById('uRes');
   try{
