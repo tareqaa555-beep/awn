@@ -21,6 +21,8 @@ async function db(cfg, path, method, body) {
   try { data = await res.json(); } catch (e) {}
   return { ok: res.ok, status: res.status, data };
 }
+function arr(d){ return Array.isArray(d) ? d : []; }
+function dbMsg(s){ return (s && s.data && s.data.message) ? String(s.data.message).slice(0,180) : "db_error"; }
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
@@ -46,23 +48,25 @@ module.exports = async (req, res) => {
       if (q.length < 2) return done({ users: [] });
       const path = "profiles?select=id,email,display_name&or=(email.ilike.*" + encodeURIComponent(q) + "*,display_name.ilike.*" + encodeURIComponent(q) + "*)&limit=10";
       const s1 = await db(cfg, path, "GET", null);
-      return done({ users: (s1.data || []).filter(u => u.id !== myId) });
+      if (!s1.ok) return res.status(503).json({ error: "db_error: " + dbMsg(s1) });
+      return done({ users: arr(s1.data).filter(u => u.id !== myId) });
     }
     if (action === "send") {
       const toId = String(body.toId || "");
       const text = String(body.body || "").trim().slice(0, 2000);
       if (!toId || !text) return res.status(400).json({ error: "bad_input" });
       const s2 = await db(cfg, "dms", "POST", { from_id: myId, to_id: toId, body: text });
-      return s2.ok ? done({ ok: true }) : res.status(400).json({ error: "send_failed", detail: s2.data });
+      return s2.ok ? done({ ok: true }) : res.status(400).json({ error: "send_failed: " + dbMsg(s2) });
     }
     if (action === "inbox") {
       const s3 = await db(cfg, "dms?select=id,body,created_at,from_id,to_id&or=(from_id.eq." + myId + ",to_id.eq." + myId + ")&order=created_at.desc&limit=50", "GET", null);
-      const rows = s3.data || [];
+      if (!s3.ok) return res.status(503).json({ error: "db_error: " + dbMsg(s3) });
+      const rows = arr(s3.data);
       const ids = Array.from(new Set(rows.flatMap(x => [x.from_id, x.to_id]).filter(id => id && id !== myId)));
       const names = {};
       if (ids.length) {
         const s4 = await db(cfg, "profiles?select=id,email,display_name&id=in.(" + ids.join(",") + ")", "GET", null);
-        (s4.data || []).forEach(u => { names[u.id] = u.display_name || u.email; });
+        arr(s4.data).forEach(u => { names[u.id] = u.display_name || u.email; });
       }
       return done({ messages: rows.map(m => ({ id: m.id, body: m.body, at: m.created_at, mine: m.from_id === myId, other: names[m.from_id === myId ? m.to_id : m.from_id] || "مستخدم" })) });
     }
@@ -70,17 +74,20 @@ module.exports = async (req, res) => {
       const name = String(body.name || "").trim().slice(0, 80);
       if (!name) return res.status(400).json({ error: "bad_name" });
       const t1 = await db(cfg, "teams", "POST", { name: name, owner_id: myId });
-      if (!t1.ok) return res.status(400).json({ error: "create_failed", detail: t1.data });
-      const team = t1.data[0];
+      if (!t1.ok) return res.status(400).json({ error: "create_failed: " + dbMsg(t1) });
+      const team = arr(t1.data)[0];
+      if (!team) return res.status(503).json({ error: "db_error: empty_create" });
       await db(cfg, "team_members", "POST", { team_id: team.id, user_id: myId, role: "owner" });
       return done({ team: team });
     }
     if (action === "myTeams") {
       const m1 = await db(cfg, "team_members?select=role,team_id&user_id=eq." + myId, "GET", null);
-      const ids = (m1.data || []).map(x => x.team_id);
+      if (!m1.ok) return res.status(503).json({ error: "db_error: " + dbMsg(m1) });
+      const ids = arr(m1.data).map(x => x.team_id);
       if (!ids.length) return done({ teams: [] });
       const t2 = await db(cfg, "teams?select=*&id=in.(" + ids.join(",") + ")", "GET", null);
-      const teams = (t2.data || []).map(tm => Object.assign({}, tm, { role: ((m1.data || []).find(x => x.team_id === tm.id) || {}).role || "member" }));
+      if (!t2.ok) return res.status(503).json({ error: "db_error: " + dbMsg(t2) });
+      const teams = arr(t2.data).map(tm => Object.assign({}, tm, { role: (arr(m1.data).find(x => x.team_id === tm.id) || {}).role || "member" }));
       return done({ teams: teams });
     }
     if (action === "addMember") {
@@ -92,19 +99,20 @@ module.exports = async (req, res) => {
       const uu = await db(cfg, "profiles?select=id&email=eq." + encodeURIComponent(email), "GET", null);
       if (!uu.data || !uu.data.length) return res.status(404).json({ error: "user_not_found", hint: "المستخدم لا حساب له في عون بعد" });
       const a1 = await db(cfg, "team_members", "POST", { team_id: teamId, user_id: uu.data[0].id, role: "member" });
-      return a1.ok ? done({ ok: true }) : res.status(400).json({ error: "add_failed", detail: a1.data });
+      return a1.ok ? done({ ok: true }) : res.status(400).json({ error: "add_failed: " + dbMsg(a1) });
     }
     if (action === "teamTasks") {
       const teamId = String(body.teamId || "");
       const k1 = await db(cfg, "team_tasks?select=*&team_id=eq." + teamId + "&order=created_at.desc", "GET", null);
-      return done({ tasks: k1.data || [] });
+      if (!k1.ok) return res.status(503).json({ error: "db_error: " + dbMsg(k1) });
+      return done({ tasks: arr(k1.data) });
     }
     if (action === "addTask") {
       const teamId = String(body.teamId || "");
       const title = String(body.title || "").trim().slice(0, 300);
       if (!teamId || !title) return res.status(400).json({ error: "bad_input" });
       const k2 = await db(cfg, "team_tasks", "POST", { team_id: teamId, title: title, created_by: myId });
-      return k2.ok ? done({ task: k2.data[0] }) : res.status(400).json({ error: "add_failed", detail: k2.data });
+      return k2.ok ? done({ task: arr(k2.data)[0] }) : res.status(400).json({ error: "add_failed: " + dbMsg(k2) });
     }
     if (action === "toggleTask") {
       const id = String(body.id || "");
@@ -113,6 +121,6 @@ module.exports = async (req, res) => {
     }
     return res.status(400).json({ error: "unknown_action" });
   } catch (e) {
-    return res.status(500).json({ error: "server_error" });
+    return res.status(500).json({ error: "server_error: " + (e && e.message ? String(e.message).slice(0,180) : "unknown") });
   }
 };

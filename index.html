@@ -1204,7 +1204,7 @@ async function loadDm(){
     box.innerHTML=ms.length?ms.slice(0,20).map(function(m){
       return '<div class="item"><div><b>'+(m.mine?"أنت ← ":"← ")+escHtml(m.other)+'</b><small>'+escHtml(m.body.slice(0,120))+'</small></div></div>';
     }).join(''):'<p class="mut">لا مراسلات بعد.</p>';
-  }catch(e){ box.innerHTML='<p class="mut">المراسلات تحتاج تفعيل الخادم (teams-setup.sql + مفتاح service_role).</p>'; }
+  }catch(e){ box.innerHTML='<p class="mut">المراسلات: '+escHtml(e.message||'خطأ غير معروف')+'</p>'; }
 }
 async function loadTeams(){
   var box=document.getElementById('teamList'); if(!box) return;
@@ -1217,7 +1217,7 @@ async function loadTeams(){
     box.querySelectorAll('[data-team]').forEach(function(b){
       b.onclick=function(){ awnTeamSel=b.dataset.team; loadTeamDetail(b.dataset.tname); };
     });
-  }catch(e){ box.innerHTML='<p class="mut">الفرق تحتاج تفعيل الخادم (teams-setup.sql + مفتاح service_role).</p>'; }
+  }catch(e){ box.innerHTML='<p class="mut">الفرق: '+escHtml(e.message||'خطأ غير معروف')+'</p>'; }
 }
 async function loadTeamDetail(name){
   var box=document.getElementById('teamDetail'); if(!box||!awnTeamSel) return;
