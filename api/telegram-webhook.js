@@ -1,5 +1,5 @@
 // ============================================================
-// عون — ويب هوك تلغرام (Vercel Serverless)
+// عون — ويب هوك تلغرام (marker: telegramEnvFix-20261210) (Vercel Serverless)
 // يستقبل تحديثات تلغرام، يرد عبر Gemini ثم يرسل عبر sendMessage.
 // متغيرات Vercel:
 //   TELEGRAM_BOT_TOKEN  (إجباري — توكن البوت من BotFather)
@@ -23,10 +23,15 @@ module.exports = async (req, res) => {
     res.status(200).json({ ok: true });
     return;
   }
-  const token = process.env.TELEGRAM_BOT_TOKEN || "";
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-  if (!token || !apiKey) {
-    res.status(200).json({ ok: true, skip: "not_configured" });
+  // قصّ يُلغي المسافات/الأسطر الناتجة عن النسخ من الجوال
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
+  const missing = [];
+  if (!token) missing.push("TELEGRAM_BOT_TOKEN");
+  if (!apiKey) missing.push("GEMINI_API_KEY");
+  if (missing.length) {
+    // لا نرجّع القيم نفسها أبدًا — أسماء المتغيرات الناقصة فقط لأغراض التشخيص
+    res.status(200).json({ ok: true, skip: "not_configured", missing });
     return;
   }
   const userText = text.slice(0, 2000);
@@ -58,12 +63,17 @@ module.exports = async (req, res) => {
       }
     } catch (e) {}
   }
+  let sent = false;
   try {
-    await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+    const r = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: reply.slice(0, 4096) })
     });
-  } catch (e) {}
-  res.status(200).json({ ok: true });
+    sent = !!(r && r.ok);
+    if (!sent) console.error("telegram sendMessage failed:", r && r.status);
+  } catch (e) {
+    console.error("telegram sendMessage error:", e && e.message);
+  }
+  res.status(200).json({ ok: true, sent });
 };
