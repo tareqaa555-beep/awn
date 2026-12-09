@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
   if (!apiKey) {
-    // بدون مفتاح: الواجهة ترجع للمحاكاة المحلية
+    // بدون مفتاح: الواجهة تعرض خطأ التهيئة
     res.status(503).json({ error: "ai_not_configured" });
     return;
   }

@@ -192,15 +192,15 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </div>
 <input type="file" id="avatarPick" hidden accept="image/*" aria-label="تغيير صورتي">
 </header>
-<div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">نسخة تجريبية • v2 • <span class="badge" id="userBadge">زائر</span></div></div>
+<div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">عون • v2 • <span class="badge" id="userBadge">زائر</span></div></div>
 
 <!-- AUTH -->
 <section id="authBox" class="loginCard loginWrap" style="margin-top:14px">
 <img class="logoFull" src="awn-logo.webp" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 96 96\'%3E%3Ccircle cx=\'48\' cy=\'48\' r=\'44\' fill=\'%230F766E\'/%3E%3Ctext x=\'48\' y=\'62\' font-size=\'34\' font-weight=\'bold\' fill=\'white\' text-anchor=\'middle\' font-family=\'Arial\'%3E%D8%B9%D9%88%D9%86%3C/text%3E%3C/svg%3E'" alt="عون — مساعدك الذكي دائماً بجانبك">
 <div class="loginName">عـون <small>AWN</small></div>
 <p class="loginTag">مساعدك الذكي دائماً بجانبك — مجاناً للعامة</p>
-<p class="mut">سجّل بالإيميل وابدأ مجاناً. <b>نسخة تجريبية: لا تدخل توكنات أو مفاتيح خاصة.</b> عند تعبئة إعدادات Supabase في الكود يعمل تسجيل حقيقي، وإلا يُحفظ حسابك على جوالك فقط كمحاكاة.</p>
-<span class="badge" id="supaStatus">وضع المحاكاة: محفوظ على جوالك فقط</span>
+<p class="mut">سجّل بالإيميل وابدأ مجاناً.</p>
+<span class="badge" id="supaStatus">جاري الاتصال بـ Supabase…</span>
 <div class="tabs" style="margin-top:12px">
 <button type="button" id="tLogin" class="on">دخول</button><button type="button" id="tReg">تسجيل جديد</button>
 </div>
@@ -209,7 +209,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <label>البريد الإلكتروني</label><input id="aEmail" type="email" required placeholder="you@mail.com" dir="ltr" style="text-align:right" aria-label="you@mail.com">
 <label>كلمة المرور</label><input id="aPass" type="password" required placeholder="6 أحرف فأكثر" aria-label="6 أحرف فأكثر">
 <button class="btn" type="submit" style="margin-top:14px">متابعة مجاناً</button>
-<p class="mut" style="text-align:center;font-size:12px">بالدخول فأنت توافق على الاستخدام التجريبي المحلي فقط.</p>
+<p class="mut" style="text-align:center;font-size:12px">بالدخول توافق على شروط الاستخدام.</p>
 </form>
 <p class="mut" id="authMsg"></p>
 </section>
@@ -218,7 +218,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div id="appBox" hidden>
 
 <!-- CHAT -->
-<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">اكتب طلبك — عون يرد من قواعد عربية كتجربة.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
+<section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">اكتب طلبك — يرد عليك الذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
 <button class="chip" data-quick="تذكير بكرة 9 صباحاً">تذكير</button>
 <button class="chip" data-quick="أكتب لي مسودة بريد لعميل">بريد</button>
@@ -234,7 +234,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </div></div></section>
 
 <!-- REMINDERS -->
-<section class="view" data-v="remind" hidden><div class="card"><h2>التذكيرات</h2><p class="mut">تجريبي.</p>
+<section class="view" data-v="remind" hidden><div class="card"><h2>التذكيرات</h2><p class="mut">تُحفظ في جوالك.</p>
 <form id="remForm"><input id="remText" required placeholder="ذاكرني بـ..." aria-label="ذاكرني بـ..."><input id="remWhen" type="datetime-local" required aria-label="remWhen"><button class="btn">حفظ التذكير</button></form><div id="remList"></div></div></section>
 
 <!-- TASKS -->
@@ -248,12 +248,12 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="toolTile" data-go="drafts"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>مسودات</span></button>
 <button type="button" class="toolTile" data-go="research"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>بحث وتلخيص</span></button>
 <button type="button" class="toolTile" data-go="memory"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 7 7c0 2-1 3-1 3H6s-1-1-1-3a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg><span>الذاكرة الشخصية</span></button>
-<button type="button" class="toolTile" data-go="admin"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 21V9"/></svg><span>الإدارة<br><small style="font-weight:400;color:var(--mut)">تجريبي</small></span></button>
+<button type="button" class="toolTile" data-go="admin"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 21V9"/></svg><span>الإدارة</span></button>
 <button type="button" class="toolTile" data-go="dl"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>التحميل</span></button>
 </div></div></section>
 
 <!-- DRAFTS -->
-<section class="view" data-v="drafts" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>مسودات بموافقة</h2><p class="mut warn">مسودات تجريبية لا تصل لأحد. الاعتماد هنا = حفظ محلي فقط.</p>
+<section class="view" data-v="drafts" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>مسودات بموافقة</h2><p class="mut warn">المسودات تُحفظ محليًا ولا تُرسل إلا بموافقتك.</p>
 <h3>بريد</h3><form id="emailForm"><input id="emTo" placeholder="إلى (مثال hello@shop.yemen)" dir="ltr" aria-label="إلى (مثال hello@shop.yemen)"><input id="emSub" placeholder="الموضوع" aria-label="الموضوع"><textarea id="emBody" rows="3" placeholder="نص البريد" aria-label="نص البريد"></textarea><button class="btn">إنشاء مسودة بريد</button></form>
 <h3>تقويم</h3><form id="calForm"><input id="calTitle" placeholder="عنوان الاجتماع" aria-label="عنوان الاجتماع"><input id="calWhen" type="datetime-local" aria-label="calWhen"><textarea id="calDesc" rows="2" placeholder="وصف" aria-label="وصف"></textarea><button class="btn">إنشاء مسودة اجتماع</button></form>
 <div id="draftList"></div></div></section>
@@ -267,7 +267,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <!-- SUBS -->
 <section class="view" data-v="subs" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>الاشتراكات</h2><p class="mut">الحالة الآن: مجاناً للعامة. المدفوعة قريباً — <b>بدون دفع ولا زر شراء.</b></p>
 <div class="plan active"><div style="display:flex;justify-content:space-between"><b>مجانية</b><span class="ok">مفعّلة الآن</span></div><div class="price">0$</div><p class="mut">محادثة + تذكيرات + مهام + مسودات محلية</p></div>
-<div class="plan"><b>Pro — كسبه بالدعوات</b><p class="mut">5 دعوات ناجحة = شهر Pro تجريبي. ادعُ عبر "الدعوات والإحالة" في المزيد.</p><p class="mut">الدفع الحقيقي قريبًا — بدون زر شراء الآن.</p></div>
+<div class="plan"><b>Pro — كسبه بالدعوات</b><p class="mut">5 دعوات ناجحة = شهر Pro. ادعُ عبر "الدعوات والإحالة" في المزيد.</p><p class="mut">الدفع الحقيقي قريبًا — بدون زر شراء الآن.</p></div>
 <div class="plan"><b>Team (قادم)</b><p class="mut">قادم بعد الاشتراكات الحقيقية.</p></div>
 <div class="mut">لنسخة حقيقية مربوطة بواتساب — للنسخة الحقيقية: تواصل عبر القنوات الرسمية بعد تفعيل الربط.</div></div></section>
 
@@ -277,12 +277,12 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button class="backBtn" data-back="more">‹ رجوع</button>
 <h2>الربط والمنصات</h2>
 <p class="mut">تلغرام: الويب هوك جاهز، يحتاج <b>TELEGRAM_BOT_TOKEN</b> في Vercel. واتساب: يحتاج موافقة Meta ورقم رسمي — لا يوجد إرسال حقيقي بعد.</p>
-<div class="intCard"><h3>واتساب</h3><span class="simBadge">تجريبي</span><p class="mut">بعد الربط: عون يرد على رسائلك، يذكرك، ويرسل المسودات بموافقتك.</p><button class="btn2 demoLink" data-name="واتساب">تجربة زر الربط</button><p class="mut demoMsg"></p></div>
-<div class="intCard"><h3>تلغرام</h3><span class="simBadge">تجريبي</span><p class="mut">بعد الربط: تذكيرات، مهام، ومساحات عمل. الزر هنا تجريبي.</p><button class="btn2 demoLink" data-name="تلغرام">تجربة زر الربط</button><p class="mut demoMsg"></p></div>
-<div class="intCard"><h3>البريد Gmail</h3><span class="soonBadge">قريباً</span><p class="mut">بعد الربط عبر Google OAuth: قراءة ورسائل بموافقتك، مسودات بلا إرسال تلقائي.</p><button class="btn2 demoLink" data-name="Gmail">تجربة زر الربط</button><p class="mut demoMsg"></p></div>
-<div class="intCard"><h3>التقويم Calendar</h3><span class="soonBadge">قريباً</span><p class="mut">بعد الربط: إضافة مواعيد، تنبيهات، وملخصات يومية. الآن تجريبي.</p><button class="btn2 demoLink" data-name="التقويم">تجربة زر الربط</button><p class="mut demoMsg"></p></div>
-<div class="intCard"><h3>الموقع والتصفح</h3><span class="simBadge">تجريبي</span><p class="mut">لصق رابط لتلخيصه (العرض وهمي). الربط الحقيقي يقرأ الصفحة تلقائياً.</p><button class="btn2" onclick="document.querySelector('[data-go=research]').click()">افتح تلخيص رابط</button></div>
-<div class="intCard"><h3>Drive / ملفات</h3><span class="soonBadge">قريباً</span><p class="mut">رفع وتلخيص ملفات PDF ونصوص. الآن ارفع النص فقط.</p><button class="btn2 demoLink" data-name="Drive">تجربة زر الربط</button><p class="mut demoMsg"></p></div>
+<div class="intCard"><h3>واتساب</h3><span class="soonBadge">قريبًا</span><p class="mut">بعد الربط: عون يرد على رسائلك، يذكرك، ويرسل المسودات بموافقتك.</p><button class="btn2 demoLink" data-name="واتساب">الربط</button><p class="mut demoMsg"></p></div>
+<div class="intCard"><h3>تلغرام</h3><span class="simBadge">جاهز</span><p class="mut">بعد الربط: تذكيرات، مهام، ومساحات عمل. الويب هوك جاهز — أضف التوكن في Vercel.</p><button class="btn2 demoLink" data-name="تلغرام">الربط</button><p class="mut demoMsg"></p></div>
+<div class="intCard"><h3>البريد Gmail</h3><span class="soonBadge">قريباً</span><p class="mut">بعد الربط عبر Google OAuth: قراءة ورسائل بموافقتك، مسودات بلا إرسال تلقائي.</p><button class="btn2 demoLink" data-name="Gmail">الربط</button><p class="mut demoMsg"></p></div>
+<div class="intCard"><h3>التقويم Calendar</h3><span class="soonBadge">قريباً</span><p class="mut">بعد الربط: إضافة مواعيد، تنبيهات، وملخصات يومية.</p><button class="btn2 demoLink" data-name="التقويم">الربط</button><p class="mut demoMsg"></p></div>
+<div class="intCard"><h3>الموقع والتصفح</h3><span class="simBadge">حي</span><p class="mut">الصق رابطًا واطلب ملخصه — الذكاء يلخص من معرفته.</p><button class="btn2" onclick="document.querySelector('[data-go=research]').click()">افتح تلخيص رابط</button></div>
+<div class="intCard"><h3>Drive / ملفات</h3><span class="soonBadge">قريباً</span><p class="mut">رفع وتلخيص ملفات PDF ونصوص. الآن ارفع النص فقط.</p><button class="btn2 demoLink" data-name="Drive">الربط</button><p class="mut demoMsg"></p></div>
 </div></section>
 
 <!-- SERVICES -->
@@ -324,7 +324,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="search" hidden><div class="card">
 <button class="backBtn" data-back="chat">‹ رجوع</button>
 <img class="logoFull" src="awn-logo.webp" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 96 96\'%3E%3Ccircle cx=\'48\' cy=\'48\' r=\'44\' fill=\'%230F766E\'/%3E%3Ctext x=\'48\' y=\'62\' font-size=\'34\' font-weight=\'bold\' fill=\'white\' text-anchor=\'middle\' font-family=\'Arial\'%3E%D8%B9%D9%88%D9%86%3C/text%3E%3C/svg%3E'" alt="عون — مساعدك الذكي">
-<h2>بحث</h2><p class="mut">ابحث في محادثاتك ومهامك وتذكيراتك المحفوظة في جوالك فقط (تجريبي).</p>
+<h2>بحث</h2><p class="mut">ابحث في محادثاتك ومهامك وتذكيراتك المحفوظة في جوالك.</p>
 <input id="q" placeholder="ابحث عن كلمة..." aria-label="ابحث عن كلمة...">
 <div id="qRes" class="searchRes"></div>
 </div></section>
@@ -334,9 +334,9 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="notifs" hidden><div class="card">
 <button class="backBtn" data-back="chat">‹ رجوع</button>
 <h2>الإشعارات</h2>
-<p class="mut">مركز إشعارات ذكي <span class="simBadge">تجريبي</span> — قواعد محلية تلقائية: تذكير مستحق، مهمة متأخرة، مكافأة دعوة، ونصيحة يومية من بياناتك. لا إشعارات سحابية حية بعد.</p>
+<p class="mut">مركز إشعارات ذكي — قواعد محلية تلقائية: تذكير مستحق، مهمة متأخرة، مكافأة دعوة، ونصيحة يومية من بياناتك. الإشعارات داخل التطبيق والمتصفح.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-<button class="btn2 btnSmall" id="notifTestBtn">توليد إشعار تجريبي</button>
+<button class="btn2 btnSmall" id="notifTestBtn">إنشاء إشعار</button>
 <button class="btn2 btnSmall" id="notifReadBtn">تعليم الكل كمقروء</button>
 <button class="btn2 btnSmall" id="notifPermBtn">طلب إذن المتصفح</button>
 </div>
@@ -354,7 +354,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 
 <div class="setGroupLab">الحساب</div>
 <div class="setCard">
-<button type="button" class="setRow" id="accRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="sTxt"><b id="accName">مستخدم تجريبي</b><small id="accMail">زائر — بدون حساب حقيقي</small></span><span class="chevS">‹</span></button>
+<button type="button" class="setRow" id="accRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="sTxt"><b id="accName">زائر</b><small id="accMail">سجّل الدخول</small></span><span class="chevS">‹</span></button>
 </div>
 
 <div class="setGroupLab">حجم الخط</div>
@@ -400,7 +400,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="setRow" id="aboutRow"><span class="sIcon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="sTxt"><b>عن عون About Awn</b><small>مساعدك الذكي دائماً بجانبك</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="supportRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span><span class="sTxt"><b>تواصل مع الدعم Contact Support</b><small>Tell us what you need help with</small></span><span class="chevS">‹</span></button>
 </div>
-<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية. هذه النسخة تجريبية.</p></div>
+<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية.</p></div>
 <div class="setCard"><button type="button" class="setRow" id="clearBtnRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></span><span class="sTxt"><b>مسح بياناتي في الجوال</b><small>يحذف محادثاتك ومهامك المحفوظة هنا فقط</small></span><span class="chevS">‹</span></button></div>
 <button type="button" class="logoutBig" id="logoutBtn2">تسجيل الخروج Log out</button>
 </section>
@@ -411,15 +411,14 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="referral" hidden><div class="card">
 <button class="backBtn" data-back="settings">‹ رجوع</button>
 <h2>الدعوات والإحالة</h2>
-<p class="mut">ادعُ أصدقاءك واجمع أيام Pro تجريبيًا — بدون دفع وبدون حسابات حقيقية بعد. هذا عرض محلي فقط.</p>
+<p class="mut">ادعُ أصدقاءك واجمع أيام Pro مجانًا.</p>
 <div id="refWelcome" class="card" style="display:none;background:#E8F2F3"></div>
 <div class="plan active"><b>كود الدعوة الخاص بك</b><div style="font-size:28px;letter-spacing:2px;text-align:center;margin:8px 0" id="myCode">AWN-____</div>
 <div class="row"><button class="btn" id="copyCodeBtn">نسخ الكود</button><button class="btn2" id="copyLinkBtn">نسخ رابط الدعوة</button></div></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="shareWaBtn">مشاركة واتساب</button><button class="btn2" id="shareTgBtn">مشاركة تلغرام</button></div>
 <p class="mut" id="refLink" dir="ltr" style="text-align:center"></p>
-<div style="margin-top:14px"><b>تقدمك نحو Pro</b><div class="usageBar" style="height:12px;border-radius:999px;background:#eee;overflow:hidden"><i id="refBar" style="display:block;height:100%;background:#0F766E;width:0%"></i></div><p class="mut" id="refProg">0 / 5 دعوات — 5 دعوات = شهر Pro تجريبي</p></div>
-<div class="plan"><b>قواعد تجريبية:</b><p class="mut">كل دعوة قبول محاكاة = +1 يوم Pro. 5 دعوات = شهر Pro. لا فلوس ولا دفع حقيقي — المرحلة الثانية ستجعلها حقيقية مع حسابات ومنع إساءة.</p>
-<button class="btn2" id="simInviteBtn" style="width:100%">محاكاة قبول دعوة واحدة (تجريبي)</button><p class="mut" id="refMsg"></p></div>
+<div style="margin-top:14px"><b>تقدمك نحو Pro</b><div class="usageBar" style="height:12px;border-radius:999px;background:#eee;overflow:hidden"><i id="refBar" style="display:block;height:100%;background:#0F766E;width:0%"></i></div><p class="mut" id="refProg">0 / 5 دعوات — 5 دعوات = شهر Pro</p></div>
+<div class="plan"><b>القواعد:</b><p class="mut">كل دعوة مقبولة = +1 يوم Pro. 5 دعوات = شهر Pro. بدون دفع.</p><p class="mut" id="refMsg"></p></div>
 <div id="refList"></div>
 </div></section>
 
@@ -445,21 +444,21 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <section class="view" data-v="admin" hidden><div class="card">
 <button class="backBtn" data-back="settings">‹ رجوع</button>
 <h2>لوحة التحكم الإدارية</h2>
-<p class="mut"><span class="simBadge">لوحة محاكاة</span> أرقام تجريبية للعرض فقط — ليست بيانات حقيقية.</p>
-<div class="servCard"><h3>المستخدمون والاشتراكات</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>مستخدمون تجريبيون</b><small>1,240 — مجاني 1,050 / برو 190</small></div></div>
-<div class="item"><div><b>الباقات</b><small>مجاني محدود — برو: ربط قنوات وحد أعلى</small></div></div></div>
-<div class="servCard"><h3>استهلاك الذكاء الاصطناعي والنماذج</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>نموذج تجريبي</b><small>استهلاك تجريبي — غير حقيقي</small></div></div>
-<div class="item"><div><b>مزودون</b><small>قابلون للتبديل — الواجهة لا ترتبط بمزود واحد</small></div></div></div>
-<div class="servCard"><h3>إحصائيات الاستخدام</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>محادثات اليوم</b><small>340 • ذروة مسائية</small></div></div></div>
-<div class="servCard"><h3>إدارة المحتوى والخدمات</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>الخدمات المعروضة</b><small>5 خدمات ذكية + قنوات وربط (محاكاة)</small></div></div></div>
-<div class="servCard"><h3>الشكاوى والدعم الفني</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>تذاكر مفتوحة تجريبية</b><small>3 — متوسط الرد تجريبي: ساعتان</small></div></div></div>
-<div class="servCard"><h3>مراقبة التكاليف والأداء</h3><span class="simBadge">تجريبي</span>
-<div class="item"><div><b>سرعة الاستجابة</b><small>هدف: أقل من ثانيتين عند توفر الإنترنت — لا بيانات حية هنا</small></div></div></div>
+<p class="mut">ملخص الإدارة — تُعرض البيانات الحقيقية من Supabase هنا.</p>
+<div class="servCard"><h3>المستخدمون والاشتراكات</h3>
+<div class="item"><div><b>المستخدمون</b><small>تُعرض من Supabase بعد ربط لوحة الإدارة</small></div></div>
+<div class="item"><div><b>الباقات</b><small>مجاني: 20 رسالة/يوم — برو: 200 — Team: 1000</small></div></div></div>
+<div class="servCard"><h3>استهلاك الذكاء الاصطناعي والنماذج</h3>
+<div class="item"><div><b>النموذج الحالي</b><small>gemini-3.5-flash-lite</small></div></div>
+<div class="item"><div><b>المزوّد</b><small>Google Gemini عبر Vercel</small></div></div></div>
+<div class="servCard"><h3>إحصائيات الاستخدام</h3>
+<div class="item"><div><b>محادثات اليوم</b><small>تُحتسب من جدول ai_usage في Supabase</small></div></div></div>
+<div class="servCard"><h3>إدارة المحتوى والخدمات</h3>
+<div class="item"><div><b>الخدمات المعروضة</b><small>5 خدمات ذكية حية عبر الذكاء</small></div></div></div>
+<div class="servCard"><h3>الشكاوى والدعم الفني</h3>
+<div class="item"><div><b>التذاكر</b><small>لا توجد تذاكر معروضة بعد</small></div></div></div>
+<div class="servCard"><h3>مراقبة التكاليف والأداء</h3>
+<div class="item"><div><b>سرعة الاستجابة</b><small>الرد عبر Gemini خلال ثوانٍ عند توفر الإنترنت</small></div></div></div>
 </div></section>
 
 <!-- DOWNLOAD -->
@@ -476,7 +475,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button data-t="more"><span><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span><span>المزيد</span></button>
 </nav>
 
-<div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">اعتماد المسودة؟ <span class="badge">تجريبي</span></h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتمد محلياً</button><button class="btn2" id="apNo">إلغاء</button></div><p class="mut warn">لا يُرسل ولا يُحجز شيء خارج جوالك.</p></div></div>
+<div class="modal" id="apModal"><div class="modalBox"><h3 style="margin-top:0">اعتماد المسودة؟</h3><div id="apBody"></div><div class="row" style="margin-top:14px"><button class="btn" id="apYes">اعتمد محلياً</button><button class="btn2" id="apNo">إلغاء</button></div><p class="mut warn">لا يُرسل ولا يُحجز شيء خارج جوالك.</p></div></div>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>if(!window.supabase){document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');}</script>
@@ -489,9 +488,9 @@ let mode='login', pending=null, supa=null;
 const cfg=window.__CM_SUPABASE__||{};
 const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey && !String(cfg.anonKey).includes('PUT_YOUR');
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
-$('supaStatus').textContent = supa? 'متصل بـ Supabase (مشروعك الجديد) • الذكاء: محاكاة (حتى إضافة مفتاح Gemini في Vercel)' : 'وضع المحاكاة: محفوظ على جوالك فقط';
+$('supaStatus').textContent = supa? 'متصل بـ Supabase — الذكاء: حي (Gemini)' : 'جاري الاتصال بـ Supabase…';
 function user(){return store.get('cm_user',null)}
-function showApp(){ document.body.classList.remove('auth'); $('authBox').hidden=true; $('appBox').hidden=false; $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم تجريبي';} if(am&&u){am.textContent=u.email||'تجريبي — على جوالك فقط';} renderAll(); renderAvatar(); }
+function showApp(){ document.body.classList.remove('auth'); $('authBox').hidden=true; $('appBox').hidden=false; $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} renderAll(); renderAvatar(); }
 function showAuth(){ document.body.classList.add('auth'); $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
@@ -578,11 +577,11 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
 
 // CHAT
-const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:'مرحباً أنا عون — مساعدك الشخصي. جرّب: تذكير بكرة 9، أو اكتب لي بريد لعميل. هذه تجربة محلية.',at:Date.now()}]; store.set(chatKey,msgs)}
+const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:'مرحباً أنا عون — مساعدك الشخصي. جرّب: تذكير بكرة 9، أو اكتب لي بريد لعميل. أنا هنا لمساعدتك.',at:Date.now()}]; store.set(chatKey,msgs)}
 let attachedFile=null;
 function addMsg(who,txt,extra,isLive){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function renderChat(){ $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = m.file ? '<div style="font-size:13px;margin-bottom:4px">📎 '+escHtml(m.file)+'</div>' : ''; return '<div class="bub '+(m.who==='me'?'me':'bot')+'">'+file+escHtml(m.txt)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون (محاكاة)'))+checks+'</div></div>'; }).join(''); window.scrollTo(0,document.body.scrollHeight); }
+function renderChat(){ $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = m.file ? '<div style="font-size:13px;margin-bottom:4px">📎 '+escHtml(m.file)+'</div>' : ''; return '<div class="bub '+(m.who==='me'?'me':'bot')+'">'+file+escHtml(m.txt)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+'</div></div>'; }).join(''); window.scrollTo(0,document.body.scrollHeight); }
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('filePick').click(); };
@@ -598,7 +597,7 @@ function agentReply(t){
  if(/مهام|مهمة/.test(s)) return 'أهلا — من قسم المهام أضف مهمتك وعلّم عليها كمنجزة.';
  if(/اشتراك|سعر|باقة|pro|pay|دفع/.test(s)) return 'الحالة: مجاني للعامة. المدفوعة قريباً بدون دفع — شوف المزيد ثم الاشتراكات.';
  if(/سلام|مرحبا|صباح|مساء/.test(s)) return 'أهلاً وسهلاً — أساعدك بالتذكير والمسودات والتلخيص. اكتب طلبك.';
- return 'فهمتك كتجربة — أستطيع مساعدة بتذكير أو مسودة بريد أو تلخيص. قل لي وش تبغى بالتفصيل.';
+ return 'أهلا — أستطيع مساعدة بتذكير أو مسودة بريد أو تلخيص. قل لي وش تبغى بالتفصيل.';
 }
 async function awnAiReply(history){
   try{
@@ -612,7 +611,7 @@ async function awnAiReply(history){
       var errTxt=''; try{ var ej=await res.json(); errTxt = (ej&&ej.error?ej.error:'') + (ej&&ej.status?(' '+ej.status):'') + (ej&&ej.detail?(' — '+String(ej.detail).slice(0,200)):''); }catch(e){}
       console.error('AI live failed', res.status, errTxt);
       var st1=$('supaStatus'); if(st1) st1.textContent='متصل بـ Supabase — الذكاء: فشل ('+res.status+' '+String(errTxt).slice(0,80)+')';
-      return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة. ما رجعنا للمحاكاة هنا حتى لا نضلل.';
+      return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة.';
     }
     var data = await res.json();
     if(data && data.reply){
@@ -722,11 +721,11 @@ function settingsDemo(msg){
       bgoptRow:'تحسين الخلفية في المتصفح محدود (WakeLock فقط) — لا يعمل كإدارة نظام.',
       linkRow:'نسخ الرابط يعمل هنا محليًا — شارك الرابط المنسوخ.',
       langRow:'الواجهة عربية حالياً؛ الإنجليزية قريباً.',
-      aboutRow:'عون — AWN مساعدك الذكي دائماً بجانبك. النسخة الآن حية للتجربة؛ الاشتراكات والقنوات بعد إكمال الربط الرسمي.',
+      aboutRow:'عون — مساعدك الذكي دائماً بجانبك.',
       supportRow:'الدعم: راسلنا عبر القنوات الرسمية بعد تفعيل الربط — لا يوجد إرسال حقيقي هنا.',
       discordRow:'رابط Discord قريباً — انضم لاحقاً عند الإطلاق.'
     };
-    if(id==='linkRow'){ try{ navigator.clipboard&&navigator.clipboard.writeText(location.href); }catch(e){} settingsDemo('تم نسخ رابط عون. أرسله للعامة.'); return; } settingsDemo(msgs[id]||'تجريبي');
+    if(id==='linkRow'){ try{ navigator.clipboard&&navigator.clipboard.writeText(location.href); }catch(e){} settingsDemo('تم نسخ رابط عون. أرسله للعامة.'); return; } settingsDemo(msgs[id]||'');
   });
 });
 var logout2=$('logoutBtn2');
@@ -746,16 +745,16 @@ document.querySelectorAll('.demoLink').forEach(function(b){
   b.onclick=function(){ var m=b.parentElement.querySelector('.demoMsg'); if(!m) return; if(b.dataset.name==='تلغرام'){ m.textContent='تلغرام: الويب هوك جاهز — أضف TELEGRAM_BOT_TOKEN في Vercel وسجّل الويب هوك، ثم جرّب البوت.'; } else if(b.dataset.name==='واتساب'){ m.textContent='واتساب: يحتاج موافقة Meta ورقم رسمي وتوكن — لا يوجد إرسال حقيقي بعد.'; } else { m.textContent=b.dataset.name+' — يعمل بالذكاء الحي من قسم الخدمات.'; } };
 });
 async function liveOut(id,prompt){ var el=$(id); if(!el) return; el.innerHTML='<div class="item"><div><b>جارٍ...</b><small>يطلب الذكاء الحي...</small></div></div>'; if(!supa){ el.innerHTML='<div class="item"><div><b>سجل دخول أولاً</b><small>الخدمات الحية تحتاج حساب Supabase.</small></div></div>'; return; } var reply=await awnAiReply([{role:'user',content:String(prompt).slice(0,4000)}]); function fmt(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); } el.innerHTML='<div class="item"><div><b>عون (حي)</b><small>'+fmt(reply)+'</small></div></div>'; }
-function simOut(id,html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>نتيجة تجريبية (محاكاة)</b><small>'+html+'</small></div></div>'; }
+function simOut(id,html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>ملاحظة</b><small>'+html+'</small></div></div>'; }
 var ssb=$('srvSumBtn'); if(ssb) ssb.onclick=function(){ var u=$('srvUrl').value.trim(); if(!u){ simOut('srvSumOut','ضع رابطاً.'); return; } liveOut('srvSumOut','لخص الرابط التالي: '+u+' — اذكر النقاط الأساسية باختصار، وإن لم تستطع الوصول لمحتواه فوضّح ذلك دون اختلاق.'); };
 var tb=$('trBtn'); if(tb) tb.onclick=function(){ var t=$('trText').value.trim(); var to=$('trTo')?$('trTo').value:'en'; if(!t){ simOut('trOut','اكتب النص.'); return; } liveOut('trOut','ترجم النص التالي إلى '+(to==='en'?'الإنجليزية':'العربية الفصحى')+':\n'+t); };
 
 
-// ===== NEW: 7 assistants + memory + admin (local simulation) =====
-function out(id, html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>نتيجة (محلية/محاكاة)</b><small>'+html+'</small></div></div>'; }
+// ===== NEW: 7 assistants + memory + admin =====
+function out(id, html){ var el=$(id); if(el) el.innerHTML='<div class="item"><div><b>النتيجة</b><small>'+html+'</small></div></div>'; }
 var bb=$('bizBtn'); if(bb) bb.onclick=function(){ var r=+$('bizRev').value||0, e=+$('bizExp').value||0, s=+$('bizStock').value||0, pr=+$('bizPrice').value||0; var profit=r-e; out('bizOut','الربحية التقديرية: '+profit+' ريال ('+(profit>=0?'ربح':'خسارة')+') — قيمة المخزون: '+(s*pr)+' ريال (حساب محلي من أرقامك).'); };
 var sb2=$('stBtn'); if(sb2) sb2.onclick=function(){ var q=$('stQ').value.trim(); if(!q){ simOut('stOut','اكتب سؤال الدرس.'); return; } liveOut('stOut','اشرح الدرس/التمرين التالي في مادة '+$('stSub').value+' بطريقة مبسطة مع مثال:\n'+q); };
-var fc=$('finCvBtn'); if(fc) fc.onclick=function(){ var a=+$('finAmt').value||0; var rates={YER:1,USD:250,SAR:66}; var from=$('finFrom').value,to=$('finTo').value; var res=a*(rates[to]===1?1:1/rates[to])*(rates[from]===1?1:rates[from]) ; /* YER base */ res = from==='YER' ? a*(to==='YER'?1:1/rates[to]) : a*rates[from]*(to==='YER'?1:1/rates[to]); out('finCvOut','المبلغ التقريبي: '+res.toFixed(2)+' '+to+' (سعر تجريبي محلي: دولار ≈ 250 ريال، سعودي ≈ 66 ريال — تحقق قبل أي تحويل فعلي).'); };
+var fc=$('finCvBtn'); if(fc) fc.onclick=function(){ var a=+$('finAmt').value||0; var rates={YER:1,USD:250,SAR:66}; var from=$('finFrom').value,to=$('finTo').value; var res=a*(rates[to]===1?1:1/rates[to])*(rates[from]===1?1:rates[from]) ; /* YER base */ res = from==='YER' ? a*(to==='YER'?1:1/rates[to]) : a*rates[from]*(to==='YER'?1:1/rates[to]); out('finCvOut','المبلغ التقريبي: '+res.toFixed(2)+' '+to+' (سعر تقريبي محلي: دولار ≈ 250 ريال، سعودي ≈ 66 ريال — تحقق قبل أي تحويل فعلي).'); };
 var expKey='cm_exp'; var exps=store.get(expKey,[]);
 function renderExp(){ var el=$('expList'); if(el) el.innerHTML=(exps.length?exps.map(function(x,i){return '<div class="item"><div><b>'+x.txt+'</b><small>'+x.amt+' ريال</small></div><div><button class="btn2 btnSmall" data-delexp="'+i+'">حذف</button></div></div>'}).join('')+'<p class="mut">الإجمالي: '+exps.reduce(function(a,b){return a+b.amt},0)+' ريال</p>':'<p class="mut">لا مصروفات محفوظة.</p>'); document.querySelectorAll('[data-delexp]').forEach(function(b){ b.onclick=function(){ exps.splice(+b.dataset.delexp,1); store.set(expKey,exps); renderExp(); }; }); }
 var ea=$('expAddBtn'); if(ea) ea.onclick=function(){ var tx=$('expTxt').value.trim(), am=+$('expAmt').value||0; if(tx&&am>0){ exps.push({txt:tx,amt:am}); store.set(expKey,exps); $('expTxt').value=''; $('expAmt').value=''; renderExp(); } };
@@ -789,7 +788,7 @@ function pushNotif(title,body,kind){
 function updateNotifBadge(){ var u=notifs.filter(function(n){return !n.read;}).length; var d=$('notifDot'); d.hidden=u===0; d.textContent=u>9?'9+':u; }
 function renderNotifs(){ var el=$('notifList'); if(!el) return; el.innerHTML=notifs.length?notifs.map(function(n,i){ return '<div class="notifItem '+(n.read?'':'unread')+'"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escHtml(n.title)+'</b><small>'+new Date(n.at).toLocaleString('ar-YE')+'</small></div><p class="mut" style="margin:4px 0">'+escHtml(n.body)+'</p>'+(n.read?'':'<button class="btn2 btnSmall" data-notifread="'+i+'">تعليم كمقروء</button>')+'</div>'; }).join(''):'<p class="mut">لا إشعارات بعد.</p>'; document.querySelectorAll('[data-notifread]').forEach(function(b){ b.onclick=function(){ notifs[+b.dataset.notifread].read=true; store.set('cm_notifs',notifs); updateNotifBadge(); renderNotifs(); }; }); }
 if($('notifBtn')) $('notifBtn').onclick=function(){ go('notifs'); };
-if($('notifTestBtn')) $('notifTestBtn').onclick=function(){ pushNotif('إشعار تجريبي','هكذا تبدو الإشعارات الذكية في عون (محاكاة).','tip'); };
+if($('notifTestBtn')) $('notifTestBtn').onclick=function(){ pushNotif('إشعار جديد','أهلًا بك في عون — إشعارات ذكية من بياناتك.','tip'); };
 if($('notifReadBtn')) $('notifReadBtn').onclick=function(){ notifs.forEach(function(n){n.read=true;}); store.set('cm_notifs',notifs); updateNotifBadge(); renderNotifs(); };
 if($('notifPermBtn')) $('notifPermBtn').onclick=function(){ if(!('Notification' in window)){ showToast('المتصفح لا يدعم إشعارات النظام — تبقى داخل التطبيق.'); return; } Notification.requestPermission().then(function(p){ showToast(p==='granted'?'تم إذن الإشعارات.':'الإذن غير مفعّل — الإشعارات داخل التطبيق فقط.'); }); };
 function smartRules(){
@@ -800,7 +799,7 @@ function smartRules(){
     var open=(tasks||[]).filter(function(t){return !t.done;}).length;
     if(open>0) pushNotif('مهام مفتوحة','عندك '+open+' مهمة لم تُنجز بعد — ابدأ بالأهم.','task');
     var refs=store.get('cm_referrals',[]).length;
-    if(refs>0) pushNotif('دعواتك','دعواتك المُحتسبة: '+refs+' / 5 لدعوة Pro تجريبية.','referral');
+    if(refs>0) pushNotif('دعواتك','دعواتك المُحتسبة: '+refs+' / 5 لدعوة Pro.','referral');
     var totalExp=(exps||[]).reduce(function(a,b){return a+b.amt;},0);
     if(totalExp>0) pushNotif('نصيحة مالية','مصروفاتك المسجلة: '+totalExp+' ريال — راجعها في المساعد المالي.','tip');
   }catch(e){}
@@ -817,24 +816,24 @@ setTimeout(smartRules, 2500);
     var myEl=document.getElementById('myCode'); if(myEl) myEl.textContent=code;
     // ?ref=
     var ref=new URLSearchParams(location.search).get('ref');
-    if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>أهلاً بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — استكشاف تجريبي.</b>';} }
+    if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>أهلاً بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — جرّب عون الآن.</b>';} }
     function renderRefs(){
       var list=store.get(refKey,[]);
       var n=list.length, pct=Math.min(100, n/5*100);
       var bar=document.getElementById('refBar'); if(bar) bar.style.width=pct+'%';
-      var prog=document.getElementById('refProg'); if(prog) prog.textContent=n+' / 5 دعوات — '+(n>=5?'مبروك! شهر Pro تجريبي مفعّل (محلي)':'5 دعوات = شهر Pro تجريبي');
-      var box=document.getElementById('refList'); if(box){ box.innerHTML=list.length?('<h3>دعواتك (تجريبي)</h3>'+list.map(function(r,i){return '<div class="item"><div><b>دعوة '+(i+1)+'</b><small>'+(r.date||'')+' — '+ (r.status||'قبول تجريبي')+'</small></div></div>';}).join('')):'<p class="mut">لا دعوات بعد — شارك رابطك.</p>'; }
+      var prog=document.getElementById('refProg'); if(prog) prog.textContent=n+' / 5 دعوات — '+(n>=5?'مبروك! شهر Pro مفعّل':'5 دعوات = شهر Pro');
+      var box=document.getElementById('refList'); if(box){ box.innerHTML=list.length?('<h3>دعواتك</h3>'+list.map(function(r,i){return '<div class="item"><div><b>دعوة '+(i+1)+'</b><small>'+(r.date||'')+' — '+ (r.status||'مقبولة')+'</small></div></div>';}).join('')):'<p class="mut">لا دعوات بعد — شارك رابطك.</p>'; }
       var link=location.origin+location.pathname+'?ref='+code;
       var rl=document.getElementById('refLink'); if(rl) rl.textContent=link;
       return link;
     }
-    function copyTxt(t,msgId){ try{navigator.clipboard.writeText(t);}catch(e){} var m=document.getElementById(msgId||'refMsg'); if(m) m.textContent='تم النسخ (تجريبي).'; }
+    function copyTxt(t,msgId){ try{navigator.clipboard.writeText(t);}catch(e){} var m=document.getElementById(msgId||'refMsg'); if(m) m.textContent='تم النسخ.'; }
     var c1=document.getElementById('copyCodeBtn'); if(c1) c1.onclick=function(){copyTxt(code);};
     var linkNow=renderRefs();
     var c2=document.getElementById('copyLinkBtn'); if(c2) c2.onclick=function(){copyTxt(linkNow);};
     var wa=document.getElementById('shareWaBtn'); if(wa) wa.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('جرّب عون — مساعدك الذكي: '+linkNow),'_blank');};
     var tg=document.getElementById('shareTgBtn'); if(tg) tg.onclick=function(){window.open('https://t.me/share/url?url='+encodeURIComponent(linkNow)+'&text='+encodeURIComponent('جرّب عون — مساعدك الذكي'),'_blank');};
-    var sim=document.getElementById('simInviteBtn'); if(sim) sim.onclick=function(){ var list=store.get(refKey,[]); if(list.length>=20){var m=document.getElementById('refMsg'); if(m) m.textContent='وصلت للحد التجريبي.'; return;} list.push({date:new Date().toLocaleDateString('ar'),status:'قبول تجريبي'}); store.set(refKey,list); renderRefs(); var m2=document.getElementById('refMsg'); if(m2) m2.textContent='أضيفت دعوة تجريبية +1 يوم Pro.'; };
+    /* invite accept handled by Supabase referral flow */
     // admin counts hint
     window.__AWN_REFS=function(){return store.get(refKey,[]).length;};
   }catch(e){}

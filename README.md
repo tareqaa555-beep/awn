@@ -1,44 +1,32 @@
 # عون (AWN) — مساعدك الذكي
-نسخة تجريبية — تطبيق ويب عربي (RTL) خفيف يفتح على الجوال والمتصفح.
+تطبيق ويب عربي (RTL) خفيف يفتح على الجوال والمتصفح — مساعدك الذكي دائماً بجانبك.
 
 ## التشغيل الحالي
-افتح `index.html` أو الرابط المنشور على Vercel. بدون إعدادات Supabase يعمل التطبيق في **وضع المحاكاة المحلية** (حسابات وتذكيرات ودعوات محفوظة على الجهاز فقط) — وهذا مقصود حتى تُنهى خطوات الربط أدناه.
+افتح https://awn-ten.vercel.app — التطبيق حي: تسجيل بـ Supabase، دردشة Gemini حية بـ `/api/ai-chat`، وخدمات (تلخيص/ترجمة/شرح/بحث) تعمل بالذكاء الحي. المهام والتذكيرات والمسودات تُحفظ في جوالك.
 
 ## الملفات
-- `index.html` — التطبيق كاملاً بإضافات Supabase (مع fallback محلي عند غياب المفاتيح)
+- `index.html` — التطبيق كاملاً
+- `api/ai-chat.js` — دالة Vercel: Gemini عبر `GEMINI_API_KEY`، حد يومي (مجاني 20 / Pro 200 / Team 1000)، تسجيل في `ai_usage`
+- `api/telegram-webhook.js` — ويب هوك تلغرام: يرد بـ Gemini عبر `TELEGRAM_BOT_TOKEN`
 - `supabase-config.js` — مفاتيح المشروع (anon key فقط — لا تضع service_role أبداً)
-- `schema.sql` — جداول Supabase + RLS + دالة الدعوات
+- `schema.sql` — جداول Supabase + RLS + دالة الدعوات (الدالة المصححة: `raw_user_meta_data`)
 - `awn-logo.webp` / `manifest.webmanifest` / `awn-sw.js` — الشعار وPWA
 
-## خطوات ربط Supabase (5 خطوات — لصاحب المشروع)
-1. **إنشاء المشروع:** ادخل https://supabase.com وأنشئ مشروعاً جديداً مجانياً باسم awn.
-2. **تشغيل قاعدة البيانات:** في Supabase افتح **SQL Editor** والصق محتوى `schema.sql` كاملاً واضغط **Run** — سينشئ الجداول وفروض الأمان ودالة الدعوات.
-3. **نسخ المفاتيح:** من **Project Settings > API** انسخ `Project URL` و `anon public key` إلى `supabase-config.js` مكان `PUT_YOUR...`.
-4. **الرفع:** احفظ الملف وانفّذ `git add . && git commit -m "Supabase keys" && git push` — أو ارفع الملف عبر GitHub مباشرة.
-5. **النشر والاختبار:** Vercel يعيد النشر تلقائياً من GitHub. افتح الرابط وسجّل حساباً جديداً — سيُنشأ الملف الشخصي وكود إحالة حقيقي، وجرّب رابط `?ref=AWN-XXXXXX` من حساب ثانٍ.
+## متغيرات البيئة (Vercel > awn-ten > Settings > Environment Variables)
+- `GEMINI_API_KEY` — مفتاح Google Gemini (إجباري للذكاء الحي)
+- `AI_MODEL` — اختياري، الافتراضي `gemini-3.5-flash-lite`
+- `TELEGRAM_BOT_TOKEN` — تولكين بوت تلغرام (من BotFather)
+- `SUPABASE_URL` + `SUPABASE_ANON_KEY` — اختياريان (تُقرأ من `supabase-config.js` إن غابا)
+
+## خطوات ربط تلغرام
+1. BotFather: `/newbot` — احتفظ بالتوكن.
+2. أضف `TELEGRAM_BOT_TOKEN` في Vercel (Production + Preview + Development) ثم Redeploy.
+3. سجّل الويب هوك مرة واحدة: `https://api.telegram.org/bot<التوكن>/setWebhook?url=https://awn-ten.vercel.app/api/telegram-webhook`
+4. ابحث عن البوت داخل تلغرام وأرسل `/start` ثم رسالة.
 
 ## ملاحظات مهمة
-- **مزوّد الذكاء الاصطناعي يأتي بعد عمل التسجيل** — مفتاح الذكاء يبقى في الخادم (Edge Function) فقط، ولا يُكتب في الواجهة أبداً، ويُسجَّل الاستهلاك في جدول `ai_usage`.
-- الدعوات تُحتسب عبر دالة `accept_referral` في الخادم فقط (تمنع الإحالة الذاتية والتكرار)، والمكافأة +1 يوم Pro للداعي.
+- المفتاح لا يوضع في GitHub أبدًا — فقط في متغيرات بيئة Vercel.
 - كل مستخدم يقرأ/يكتب بياناته فقط (RLS)، و`service_role` لا يظهر في الواجهة إطلاقاً.
-- قبل لصق المفاتيح يبقى التطبيق تجريبياً محلياً — لا تَدّعِ حسابات حقيقية للزوار قبل هذه الخطوات.
-
-## النشر على Vercel
-المستودع: https://github.com/tareqaa555-beep/awn — الاستيراد من https://vercel.com/new (تسجيل بـ GitHub، اختيار awn، Deploy بدون تغيير الإعدادات).
-
-## المرحلة الثالثة — ربط مزوّد ذكاء اصطناعي (Google Gemini)
-
-الدردشة تحاول أولاً `/api/ai-chat` (دالة خادم في Vercel)، وعند أي خطأ ترجع للمحاكاة المحلية — فالتطبيق لا ينكسر أبدًا.
-
-خطواتك (من الجوال):
-1. **Gemini (مجاني للبداية):** افتح https://aistudio.google.com وسجّل دخولك بحساب جوجل، ثم اضغط **Get API key** > **Create API key** وانسخ المفتاح.
-2. **Vercel:** افتح مشروع awn-ten > **Settings > Environment Variables** وأضف `GEMINI_API_KEY` = مفتاحك (بيئة Production)، واختياريًا `AI_MODEL` (الافتراضي `gemini-2.5-flash`) و `SUPABASE_URL` + `SUPABASE_ANON_KEY`.
-3. **إعادة النشر:** من تبويب Deployments اضغط Redeploy (أو أي دفع جديد على GitHub يعيد النشر تلقائيًا).
-4. **الاختبار:** افتح التطبيق وسجّل دخولك وأرسل رسالة — سترى في «حسابي» أن الذكاء صار «حي (Gemini)»، وجدول `ai_usage` في Supabase يسجّل الرسائل.
-
-تنبيهات مهمة:
-- **المفتاح لا يوضع في GitHub أبدًا** — فقط في متغيرات بيئة Vercel.
-- التبديل بين النماذج: غيّر قيمة `AI_MODEL` في Vercel إلى أي نموذج Gemini آخر بدون أي تغيير في الكود.
-- الحدود اليومية: مجاني 20 رسالة، Pro ‏200، Team ‏1000 — عند تجاوزها يرجع التطبيق للمحاكاة مع إشعار بالحد.
-- حتى تضيف المفتاح في Vercel، تبقى الدردشة في **وضع المحاكاة** — لا يُدّعى أن الذكاء حي قبل ذلك.
-- OpenRouter لم يعد مطلوبًا — هذه المرحلة تستخدم Gemini مباشرة.
+- الدعوات تُحتسب عبر دالة `accept_referral` في الخادم فقط (تمنع الإحالة الذاتية والتكرار)، والمكافأة +1 يوم Pro للداعي.
+- واتساب يحتاج رقمًا رسميًا وموافقة Meta وتوكن — ليس مفعّلًا بعد. الإشعارات داخل التطبيق والمتصفح فقط.
+- النشر على Vercel تلقائي من GitHub (المستودع: https://github.com/tareqaa555-beep/awn).
