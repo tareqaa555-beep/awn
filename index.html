@@ -16,9 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#1E2A33; --slate:#334155; --mut:#64748B; --bg:#F8FAFC; --card:#FFFFFF;
-  --teal:#0F766E; --teal2:#115E59; --tealSoft:#E6F2F0;
-  --ok:#0F766E; --warn:#B45309; --line:#E2E8F0; --radius:18px;
+ --ink:#1E2A33; --slate:#334155; --mut:#64748B; --bg:#F8FAFC; --card:#FFFFFF;
+ --teal:#0F766E; --teal2:#115E59; --tealSoft:#E6F2F0;
+ --ok:#0F766E; --warn:#B45309; --line:#E2E8F0; --radius:18px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -220,9 +220,9 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <!-- CHAT -->
 <section class="view chatBg" data-v="chat"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0">المحادثة</h2><p class="mut" style="margin:2px 0 0">حيّا حيّا بك — اكتب طلبك هنا، وإيش تشتي؟ يرد عليك عون بالذكاء الحي.</p><p id="aiStatus" class="mut" style="margin:4px 0 0;font-size:13px">الذكاء: جارٍ التحقق...</p></div><div class="chatToolbar" aria-label="حجم الخط"><button type="button" class="fbtn" id="fsMinus" aria-label="تصغير الخط">A-</button><button type="button" class="fbtn" id="fsPlus" aria-label="تكبير الخط">A+</button></div></div>
 <div class="chips">
-<button class="chip" data-quick="ذكّرني باجر الساعة 9 صباحاً">تذكير</button>
+<button class="chip" data-quick="ذكّرني غدوة الساعة 9 صباحاً">تذكير</button>
 <button class="chip" data-quick="اكتب لي مسودة بريد لعميل">بريد</button>
-<button class="chip" data-quick="اجتماع باجر 4 عصراً فريق">اجتماع</button>
+<button class="chip" data-quick="اجتماع غدوة 4 عصراً فريق">اجتماع</button>
 </div><div id="chat"></div>
 <div id="attachChip" class="attachChip"><span>📎</span><span id="attachName">ملف جاهز</span><button type="button" class="btn2 btnSmall" id="attachClear">إزالة</button></div>
 <div class="composer" role="form" aria-label="شريط الدردشة">
@@ -400,7 +400,7 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <button type="button" class="setRow" id="aboutRow"><span class="sIcon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="sTxt"><b>عن عون About Awn</b><small>مساعدك الذكي دائماً بجانبك — حيّا حيّا بك</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="supportRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span><span class="sTxt"><b>تواصل مع الدعم Contact Support</b><small>Tell us what you need help with</small></span><span class="chevS">‹</span></button>
 </div>
-<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية خالصة. حيّا حيّا بك — إيش تشتي؟ سوّين؟</p></div>
+<div class="setCard" style="padding:16px"><h3 style="margin-top:0">من نحن — عن عون</h3><p class="mut" style="margin:0">عون (AWN) مساعدك الذكي — تطبيق مجاني للعامة يساعدك في المحادثة والتذكيرات والمهام والخدمات الذكية بلهجة يمنية خالصة. حيّا حيّا بك — إيش تشتي؟</p></div>
 <div class="setCard"><button type="button" class="setRow" id="clearBtnRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></span><span class="sTxt"><b>مسح بياناتي في الجوال</b><small>يحذف محادثاتك ومهامك المحفوظة هنا فقط</small></span><span class="chevS">‹</span></button></div>
 <button type="button" class="logoutBig" id="logoutBtn2">تسجيل الخروج Log out</button>
 </section>
@@ -501,65 +501,65 @@ $('authForm').onsubmit=async e=>{e.preventDefault(); const email=$('aEmail').val
 
 // === Supabase Phase 2: session restore + profile + referral + usage (fallback-safe) ===
 async function awnEnsureProfile(){
-  if(!supa) return null;
-  try{
-    const {data:{user:u}} = await supa.auth.getUser();
-    if(!u) return null;
-    const name = u.user_metadata && u.user_metadata.display_name ? u.user_metadata.display_name : (u.email||'').split('@')[0];
-    // create profile if trigger didn't (idempotent upsert of own row only)
-    const {data: existing} = await supa.from('profiles').select('*').eq('id', u.id).maybeSingle();
-    let prof = existing;
-    if(!prof){
-      const code = 'AWN-'+Math.random().toString(36).slice(2,8).toUpperCase();
-      const ref = new URLSearchParams(location.search).get('ref');
-      const row = {id:u.id, email:u.email||'', display_name:name, referral_code:code, plan:'free'};
-      if(ref) row.referred_by = ref;
-      const {data: ins, error} = await supa.from('profiles').insert(row).select('*').single();
-      if(!error) prof = ins;
-    }
-    if(prof){
-      // show real referral code in UI
-      var myEl=document.getElementById('myCode'); if(myEl && prof.referral_code) myEl.textContent=prof.referral_code;
-      var st=$('supaStatus'); if(st) st.textContent = 'متصل بـ Supabase — الخطة: '+(prof.plan||'free')+(prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' • الذكاء: بانتظار أول رسالة';
-      // accept referral via server function (no direct insert)
-      const ref2 = new URLSearchParams(location.search).get('ref');
-      if(ref2 && prof.referral_code && ref2 !== prof.referral_code && !prof.referred_by){
-        try{ await supa.rpc('accept_referral', {p_code: ref2}); }catch(e){}
-      }
-      // subscription expiry check
-      if(prof.plan_expires_at && new Date(prof.plan_expires_at) < new Date() && prof.plan==='pro'){
-        var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — انتهت خطة Pro، عدت إلى المجانية.';
-      }
-    }
-    awnLoadUsage(prof);
-    return prof;
-  }catch(e){ return null; }
+ if(!supa) return null;
+ try{
+ const {data:{user:u}} = await supa.auth.getUser();
+ if(!u) return null;
+ const name = u.user_metadata && u.user_metadata.display_name ? u.user_metadata.display_name : (u.email||'').split('@')[0];
+ // create profile if trigger didn't (idempotent upsert of own row only)
+ const {data: existing} = await supa.from('profiles').select('*').eq('id', u.id).maybeSingle();
+ let prof = existing;
+ if(!prof){
+ const code = 'AWN-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ const ref = new URLSearchParams(location.search).get('ref');
+ const row = {id:u.id, email:u.email||'', display_name:name, referral_code:code, plan:'free'};
+ if(ref) row.referred_by = ref;
+ const {data: ins, error} = await supa.from('profiles').insert(row).select('*').single();
+ if(!error) prof = ins;
+ }
+ if(prof){
+ // show real referral code in UI
+ var myEl=document.getElementById('myCode'); if(myEl && prof.referral_code) myEl.textContent=prof.referral_code;
+ var st=$('supaStatus'); if(st) st.textContent = 'متصل بـ Supabase — الخطة: '+(prof.plan||'free')+(prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' • الذكاء: بانتظار أول رسالة';
+ // accept referral via server function (no direct insert)
+ const ref2 = new URLSearchParams(location.search).get('ref');
+ if(ref2 && prof.referral_code && ref2 !== prof.referral_code && !prof.referred_by){
+ try{ await supa.rpc('accept_referral', {p_code: ref2}); }catch(e){}
+ }
+ // subscription expiry check
+ if(prof.plan_expires_at && new Date(prof.plan_expires_at) < new Date() && prof.plan==='pro'){
+ var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — انتهت خطة Pro، عدت إلى المجانية.';
+ }
+ }
+ awnLoadUsage(prof);
+ return prof;
+ }catch(e){ return null; }
 }
 async function awnLoadUsage(prof){ if(!supa) return; try{ var u=(await supa.auth.getUser()).data.user; if(!u) return; var today=new Date().toISOString().slice(0,10); var r=await supa.from('ai_usage').select('messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle(); var used=(r.data&&r.data.messages)||0; var plan=(prof&&prof.plan)||'free'; var limit=plan==='pro'?200:(plan==='team'?1000:20); var pct=Math.min(100,Math.round(used/limit*100)); var sm=$('usageSmall'); if(sm) sm.textContent=used+' / '+limit+' رسالة اليوم — '+plan; var fill=$('usageBarFill'); if(fill) fill.style.width=pct+'%'; var pr=$('proSmall'); if(pr) pr.textContent='الخطة: '+plan+(prof&&prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' — الترقية قريبًا'; }catch(e){} }
 async function awnLogAiUsage(){
-  if(!supa) return;
-  try{
-    const {data:{user:u}} = await supa.auth.getUser();
-    if(!u) return;
-    const today = new Date().toISOString().slice(0,10);
-    const {data: row} = await supa.from('ai_usage').select('id,messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle();
-    if(row){ await supa.from('ai_usage').update({messages:(row.messages||0)+1}).eq('id',row.id); }
-    else { await supa.from('ai_usage').insert({user_id:u.id, usage_date:today, messages:1, provider:'stub'}); }
-  }catch(e){}
+ if(!supa) return;
+ try{
+ const {data:{user:u}} = await supa.auth.getUser();
+ if(!u) return;
+ const today = new Date().toISOString().slice(0,10);
+ const {data: row} = await supa.from('ai_usage').select('id,messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle();
+ if(row){ await supa.from('ai_usage').update({messages:(row.messages||0)+1}).eq('id',row.id); }
+ else { await supa.from('ai_usage').insert({user_id:u.id, usage_date:today, messages:1, provider:'stub'}); }
+ }catch(e){}
 }
 (async function awnRestore(){
-  if(!supa) return;
-  try{
-    const {data:{session}} = await supa.auth.getSession();
-    if(session && session.user){
-      const em = session.user.email||'';
-      store.set('cm_user',{name:(session.user.user_metadata&&session.user.user_metadata.display_name)||em.split('@')[0], email:em, mode:'supabase'});
-      showApp(); await awnEnsureProfile();
-    }
-  }catch(e){}
-  supa.auth.onAuthStateChange(async function(ev, sess){
-    if(sess && sess.user){ await awnEnsureProfile(); }
-  });
+ if(!supa) return;
+ try{
+ const {data:{session}} = await supa.auth.getSession();
+ if(session && session.user){
+ const em = session.user.email||'';
+ store.set('cm_user',{name:(session.user.user_metadata&&session.user.user_metadata.display_name)||em.split('@')[0], email:em, mode:'supabase'});
+ showApp(); await awnEnsureProfile();
+ }
+ }catch(e){}
+ supa.auth.onAuthStateChange(async function(ev, sess){
+ if(sess && sess.user){ await awnEnsureProfile(); }
+ });
 })();
 
 var _lb=$('logoutBtn'); if(_lb) _lb.onclick=async()=>{ if(supa) await supa.auth.signOut(); localStorage.removeItem('cm_user'); showAuth();};
@@ -577,7 +577,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
 
 // CHAT
-const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:(user()&&user().name?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك')+' — أنا عون، مساعدك الشخصي. إيش تشتي؟ جرّب: ذكّرني باجر الساعة 9، أو اكتب لي مسودة بريد لعميل. أنا هنا أساعدك.',at:Date.now()}]; store.set(chatKey,msgs)}
+const chatKey='cm_chat'; let msgs=store.get(chatKey,[]); if(!msgs.length){msgs=[{who:'bot',txt:(user()&&user().name?'حيّا حيّا بك يا '+user().name:'حيّا حيّا بك')+' — أنا عون، مساعدك الشخصي. إيش تشتي؟ جرّب: ذكّرني غدوة الساعة 9، أو اكتب لي مسودة بريد لعميل. أنا هنا أساعدك.',at:Date.now()}]; store.set(chatKey,msgs)}
 let attachedFile=null;
 function addMsg(who,txt,extra,isLive){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; msgs.push(m); store.set(chatKey,msgs.slice(-80)); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -601,30 +601,30 @@ function agentReply(t){
  return hi+' — أستطيع أساعدك بتذكير أو مسودة بريد أو تلخيص. قلّي إيش تشتي بالتفصيل.';
 }
 async function awnAiReply(history){
-  try{
-    var sessRes = await supa.auth.getSession();
-    var tok = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
-    if(!tok){ var st0=$('supaStatus'); if(st0) st0.textContent='متصل بـ Supabase — الذكاء: لا توجد جلسة (سجل دخول من جديد)'; return '⚠️ لا توجد جلسة دخول — سجل دخول من جديد ثم أعد إرسال رسالتك. (الرد الحي يحتاج جلسة Supabase)'; }
-    var ctrl = new AbortController(); var to = setTimeout(function(){ ctrl.abort(); }, 30000);
-    var res = await fetch('/api/ai-chat', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok }, body:JSON.stringify({ messages: history }), signal: ctrl.signal });
-    clearTimeout(to);
-    if(!res.ok){
-      var errTxt=''; try{ var ej=await res.json(); errTxt = (ej&&ej.error?ej.error:'') + (ej&&ej.status?(' '+ej.status):'') + (ej&&ej.detail?(' — '+String(ej.detail).slice(0,200)):''); }catch(e){}
-      console.error('AI live failed', res.status, errTxt);
-      var st1=$('supaStatus'); if(st1) st1.textContent='متصل بـ Supabase — الذكاء: فشل ('+res.status+' '+String(errTxt).slice(0,80)+')';
-      return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة.';
-    }
-    var data = await res.json();
-    if(data && data.reply){
-      var st = $('supaStatus'); if(st) st.textContent='متصل بـ Supabase — الذكاء: حي (Gemini)';
-      return data.reply;
-    }
-    return '⚠️ رد فارغ من الخدمة — أعد المحاولة.';
-  }catch(e){
-    console.error('AI live exception', e);
-    var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — الذكاء: فشل شبكة ('+(e&&e.name?e.name:'error')+')';
-    return '⚠️ فشل الشبكة/انتهت المهلة ('+(e&&e.name?e.name:'error')+') — تحقق من الاتصال وأعد المحاولة.';
-  }
+ try{
+ var sessRes = await supa.auth.getSession();
+ var tok = sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.access_token;
+ if(!tok){ var st0=$('supaStatus'); if(st0) st0.textContent='متصل بـ Supabase — الذكاء: لا توجد جلسة (سجل دخول من جديد)'; return '⚠️ لا توجد جلسة دخول — سجل دخول من جديد ثم أعد إرسال رسالتك. (الرد الحي يحتاج جلسة Supabase)'; }
+ var ctrl = new AbortController(); var to = setTimeout(function(){ ctrl.abort(); }, 30000);
+ var res = await fetch('/api/ai-chat', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+tok }, body:JSON.stringify({ messages: history }), signal: ctrl.signal });
+ clearTimeout(to);
+ if(!res.ok){
+ var errTxt=''; try{ var ej=await res.json(); errTxt = (ej&&ej.error?ej.error:'') + (ej&&ej.status?(' '+ej.status):'') + (ej&&ej.detail?(' — '+String(ej.detail).slice(0,200)):''); }catch(e){}
+ console.error('AI live failed', res.status, errTxt);
+ var st1=$('supaStatus'); if(st1) st1.textContent='متصل بـ Supabase — الذكاء: فشل ('+res.status+' '+String(errTxt).slice(0,80)+')';
+ return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة.';
+ }
+ var data = await res.json();
+ if(data && data.reply){
+ var st = $('supaStatus'); if(st) st.textContent='متصل بـ Supabase — الذكاء: حي (Gemini)';
+ return data.reply;
+ }
+ return '⚠️ رد فارغ من الخدمة — أعد المحاولة.';
+ }catch(e){
+ console.error('AI live exception', e);
+ var st2=$('supaStatus'); if(st2) st2.textContent='متصل بـ Supabase — الذكاء: فشل شبكة ('+(e&&e.name?e.name:'error')+')';
+ return '⚠️ فشل الشبكة/انتهت المهلة ('+(e&&e.name?e.name:'error')+') — تحقق من الاتصال وأعد المحاولة.';
+ }
 }
 async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var m=addMsg('me',v||'ملف مرفق',f); $('msg').value=''; attachedFile=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; store.set(chatKey,msgs.slice(-80)); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return x.txt; }).slice(-8).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt }; }); var live = null; if(supa && v){ live = await awnAiReply(hist); } addMsg('bot', live || agentReply(v||'ملف'), null, !!(live && live.indexOf('⚠️')!==0)); }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
@@ -664,12 +664,12 @@ $('copyBtn').onclick=()=>{ navigator.clipboard?.writeText(location.href); $('sha
 // Font size control (small/medium/large) stored cm_fsize
 var FS_LEVELS=['small','medium','large'];
 function applyFs(level,save){
-  if(!FS_LEVELS.includes(level)) level='medium';
-  document.body.classList.remove('fs-small','fs-medium','fs-large');
-  document.body.classList.add('fs-'+level);
-  document.querySelectorAll('[data-fs]').forEach(function(b){b.classList.toggle('on',b.dataset.fs===level);});
-  if(save) store.set('cm_fsize',level);
-  return level;
+ if(!FS_LEVELS.includes(level)) level='medium';
+ document.body.classList.remove('fs-small','fs-medium','fs-large');
+ document.body.classList.add('fs-'+level);
+ document.querySelectorAll('[data-fs]').forEach(function(b){b.classList.toggle('on',b.dataset.fs===level);});
+ if(save) store.set('cm_fsize',level);
+ return level;
 }
 applyFs(store.get('cm_fsize','medium'),false);
 document.querySelectorAll('[data-fs]').forEach(function(b){ b.onclick=function(){ applyFs(b.dataset.fs,true); showToast('حجم الخط: '+b.dataset.fs); }; });
@@ -682,69 +682,69 @@ var $searchBtn=$('searchBtn');
 if($searchBtn) $searchBtn.onclick=function(){go('search')};
 // Avatar: tap -> Settings, change photo stored cm_avatar
 function renderAvatar(){
-  var av=store.get('cm_avatar',null);
-  var img=$('avatarImg'), ini=$('avInitial');
-  if(!img||!ini) return;
-  if(av){ img.src=av; img.hidden=false; ini.hidden=true; }
-  else { img.hidden=true; ini.hidden=false; var u=user(); ini.textContent=(u&&u.name?String(u.name).trim().charAt(0):'ع'); }
+ var av=store.get('cm_avatar',null);
+ var img=$('avatarImg'), ini=$('avInitial');
+ if(!img||!ini) return;
+ if(av){ img.src=av; img.hidden=false; ini.hidden=true; }
+ else { img.hidden=true; ini.hidden=false; var u=user(); ini.textContent=(u&&u.name?String(u.name).trim().charAt(0):'ع'); }
 }
 if($('avatarBtn')) $('avatarBtn').onclick=function(){ go('settings'); renderAvatar(); };
 if($('avatarChangeBtn')) $('avatarChangeBtn').onclick=function(){ $('avatarPick').click(); };
 if($('avatarPick')) $('avatarPick').addEventListener('change',function(){
-  var f=this.files&&this.files[0]; if(!f) return;
-  var r=new FileReader();
-  r.onload=function(){ try{ store.set('cm_avatar',r.result); renderAvatar(); showToast('تم تحديث صورتك.'); }catch(e){ showToast('الصورة كبيرة — اختر أصغر.'); } };
-  r.readAsDataURL(f);
+ var f=this.files&&this.files[0]; if(!f) return;
+ var r=new FileReader();
+ r.onload=function(){ try{ store.set('cm_avatar',r.result); renderAvatar(); showToast('تم تحديث صورتك.'); }catch(e){ showToast('الصورة كبيرة — اختر أصغر.'); } };
+ r.readAsDataURL(f);
 });
 renderAvatar();
 try{
-  var savedSettings=store.get('cm_settings',{notif:true,msgnotif:true,meet:true,bg:true,dark:false});
-  document.querySelectorAll('input[data-set]').forEach(function(el){
-    var k=el.dataset.set; el.checked=!!savedSettings[k];
-    el.onchange=function(){ savedSettings[k]=el.checked; store.set('cm_settings',savedSettings); };
-  });
-  if(savedSettings.dark){ document.body.classList.add('dark'); var an=$('appearNow'); if(an) an.textContent='داكن'; }
+ var savedSettings=store.get('cm_settings',{notif:true,msgnotif:true,meet:true,bg:true,dark:false});
+ document.querySelectorAll('input[data-set]').forEach(function(el){
+ var k=el.dataset.set; el.checked=!!savedSettings[k];
+ el.onchange=function(){ savedSettings[k]=el.checked; store.set('cm_settings',savedSettings); };
+ });
+ if(savedSettings.dark){ document.body.classList.add('dark'); var an=$('appearNow'); if(an) an.textContent='داكن'; }
 }catch(e){}
 var appearRow=$('appearRow');
 if(appearRow) appearRow.onclick=function(){ document.body.classList.toggle('dark'); var d=document.body.classList.contains('dark'); savedSettings.dark=d; store.set('cm_settings',savedSettings); var an=$('appearNow'); if(an) an.textContent=d?'داكن':'فاتح'; };
 function settingsDemo(msg){
-  var note=document.createElement('p'); note.className='mut'; note.style.cssText='text-align:center;margin:8px 0'; note.textContent=msg;
-  var sec=document.querySelector('[data-v="settings"]'); if(sec){ sec.appendChild(note); setTimeout(function(){note.remove()},3500); }
+ var note=document.createElement('p'); note.className='mut'; note.style.cssText='text-align:center;margin:8px 0'; note.textContent=msg;
+ var sec=document.querySelector('[data-v="settings"]'); if(sec){ sec.appendChild(note); setTimeout(function(){note.remove()},3500); }
 }
 ['accRow','proRow','modelRow','usageRow','devRow','bgoptRow','linkRow','langRow','aboutRow','supportRow','discordRow'].forEach(function(id){
-  var el=$(id); if(!el) return;
-  el.addEventListener('click',function(){
-    var msgs={
-      accRow:'الحساب هنا عرض بصري فقط — لا يغيّر بيانات حسابك.',
-      proRow:'الاشتراك مجاني حاليًا؛ الترقية قريبًا — بدون دفع، تابع الخطة في الأعلى.',
-      modelRow:'النموذج الحالي: gemini-3.5-flash-lite عبر Gemini API (Vercel).',
-      usageRow:'الاستخدام حقيقي من Supabase — حد اليوم 20 رسالة للمجاني، 200 لـ Pro، 1000 لـ Team.',
-      devRow:'ربط الأجهزة قريباً — يحتاج سيرفر وتطبيق مضيف.',
-      bgoptRow:'تحسين الخلفية في المتصفح محدود (WakeLock فقط) — لا يعمل كإدارة نظام.',
-      linkRow:'نسخ الرابط يعمل هنا محليًا — شارك الرابط المنسوخ.',
-      langRow:'الواجهة عربية حالياً؛ الإنجليزية قريباً.',
-      aboutRow:'عون — مساعدك الذكي دائماً بجانبك.',
-      supportRow:'الدعم: راسلنا عبر القنوات الرسمية بعد تفعيل الربط — لا يوجد إرسال حقيقي هنا.',
-      discordRow:'رابط Discord قريباً — انضم لاحقاً عند الإطلاق.'
-    };
-    if(id==='linkRow'){ try{ navigator.clipboard&&navigator.clipboard.writeText(location.href); }catch(e){} settingsDemo('تم نسخ رابط عون. أرسله للعامة.'); return; } settingsDemo(msgs[id]||'');
-  });
+ var el=$(id); if(!el) return;
+ el.addEventListener('click',function(){
+ var msgs={
+ accRow:'الحساب هنا عرض بصري فقط — لا يغيّر بيانات حسابك.',
+ proRow:'الاشتراك مجاني حاليًا؛ الترقية قريبًا — بدون دفع، تابع الخطة في الأعلى.',
+ modelRow:'النموذج الحالي: gemini-3.5-flash-lite عبر Gemini API (Vercel).',
+ usageRow:'الاستخدام حقيقي من Supabase — حد اليوم 20 رسالة للمجاني، 200 لـ Pro، 1000 لـ Team.',
+ devRow:'ربط الأجهزة قريباً — يحتاج سيرفر وتطبيق مضيف.',
+ bgoptRow:'تحسين الخلفية في المتصفح محدود (WakeLock فقط) — لا يعمل كإدارة نظام.',
+ linkRow:'نسخ الرابط يعمل هنا محليًا — شارك الرابط المنسوخ.',
+ langRow:'الواجهة عربية حالياً؛ الإنجليزية قريباً.',
+ aboutRow:'عون — مساعدك الذكي دائماً بجانبك.',
+ supportRow:'الدعم: راسلنا عبر القنوات الرسمية بعد تفعيل الربط — لا يوجد إرسال حقيقي هنا.',
+ discordRow:'رابط Discord قريباً — انضم لاحقاً عند الإطلاق.'
+ };
+ if(id==='linkRow'){ try{ navigator.clipboard&&navigator.clipboard.writeText(location.href); }catch(e){} settingsDemo('تم نسخ رابط عون. أرسله للعامة.'); return; } settingsDemo(msgs[id]||'');
+ });
 });
 var logout2=$('logoutBtn2');
 if(logout2) logout2.onclick=function(){ if(supa) supa.auth.signOut(); localStorage.removeItem('cm_user'); showAuth(); };
 function doSearch(){
-  var q=(($('q')||{}).value||'').trim().toLowerCase(); var box=$('qRes'); if(!box) return;
-  if(!q){ box.innerHTML='<p class="mut">اكتب كلمة للبحث في محادثاتك ومهامك وتذكيراتك.</p>'; return; }
-  var hits=[];
-  try{ (msgs||[]).forEach(function(m){ if((m.txt||'').toLowerCase().includes(q)) hits.push({t:'محادثة',x:m.txt}); }); }catch(e){}
-  try{ (tasks||[]).forEach(function(t){ var tx=(t.txt||t||''); if(String(tx).toLowerCase().includes(q)) hits.push({t:'مهمة',x:String(tx)}); }); }catch(e){}
-  try{ (rems||[]).forEach(function(r){ if((r.txt||'').toLowerCase().includes(q)) hits.push({t:'تذكير',x:r.txt}); }); }catch(e){}
-  try{ (drafts||[]).forEach(function(d){ if(((d.title||'')+(d.body||'')).toLowerCase().includes(q)) hits.push({t:'مسودة',x:(d.title||'')}); }); }catch(e){}
-  box.innerHTML = hits.length ? hits.map(function(h){return '<div class="item"><div><b>'+h.t+'</b><small>'+h.x+'</small></div></div>'}).join('') : '<p class="mut">لا نتائج — جرّب كلمة أخرى.</p>';
+ var q=(($('q')||{}).value||'').trim().toLowerCase(); var box=$('qRes'); if(!box) return;
+ if(!q){ box.innerHTML='<p class="mut">اكتب كلمة للبحث في محادثاتك ومهامك وتذكيراتك.</p>'; return; }
+ var hits=[];
+ try{ (msgs||[]).forEach(function(m){ if((m.txt||'').toLowerCase().includes(q)) hits.push({t:'محادثة',x:m.txt}); }); }catch(e){}
+ try{ (tasks||[]).forEach(function(t){ var tx=(t.txt||t||''); if(String(tx).toLowerCase().includes(q)) hits.push({t:'مهمة',x:String(tx)}); }); }catch(e){}
+ try{ (rems||[]).forEach(function(r){ if((r.txt||'').toLowerCase().includes(q)) hits.push({t:'تذكير',x:r.txt}); }); }catch(e){}
+ try{ (drafts||[]).forEach(function(d){ if(((d.title||'')+(d.body||'')).toLowerCase().includes(q)) hits.push({t:'مسودة',x:(d.title||'')}); }); }catch(e){}
+ box.innerHTML = hits.length ? hits.map(function(h){return '<div class="item"><div><b>'+h.t+'</b><small>'+h.x+'</small></div></div>'}).join('') : '<p class="mut">لا نتائج — جرّب كلمة أخرى.</p>';
 }
 if($('q')){ $('q').addEventListener('input',doSearch); }
 document.querySelectorAll('.demoLink').forEach(function(b){
-  b.onclick=function(){ if(b.dataset.name==='Gmail'||b.dataset.name==='التقويم'){ awnGoogleConnect(); return; } var m=b.parentElement.querySelector('.demoMsg'); if(!m) return; if(b.dataset.name==='تلغرام'){ m.textContent='تلغرام: الويب هوك جاهز — أضف TELEGRAM_BOT_TOKEN في Vercel وسجّل الويب هوك، ثم جرّب البوت.'; } else if(b.dataset.name==='واتساب'){ m.textContent='واتساب: يحتاج موافقة Meta ورقم رسمي وتوكن — لا يوجد إرسال حقيقي بعد.'; } else { m.textContent=b.dataset.name+' — يعمل بالذكاء الحي من قسم الخدمات.'; } };
+ b.onclick=function(){ if(b.dataset.name==='Gmail'||b.dataset.name==='التقويم'){ awnGoogleConnect(); return; } var m=b.parentElement.querySelector('.demoMsg'); if(!m) return; if(b.dataset.name==='تلغرام'){ m.textContent='تلغرام: الويب هوك جاهز — أضف TELEGRAM_BOT_TOKEN في Vercel وسجّل الويب هوك، ثم جرّب البوت.'; } else if(b.dataset.name==='واتساب'){ m.textContent='واتساب: يحتاج موافقة Meta ورقم رسمي وتوكن — لا يوجد إرسال حقيقي بعد.'; } else { m.textContent=b.dataset.name+' — يعمل بالذكاء الحي من قسم الخدمات.'; } };
 });
 async function liveOut(id,prompt){ var el=$(id); if(!el) return; el.innerHTML='<div class="item"><div><b>جارٍ...</b><small>يطلب الذكاء الحي...</small></div></div>'; if(!supa){ el.innerHTML='<div class="item"><div><b>سجل دخول أولاً</b><small>الخدمات الحية تحتاج حساب Supabase.</small></div></div>'; return; } var reply=await awnAiReply([{role:'user',content:String(prompt).slice(0,4000)}]); function fmt(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); } el.innerHTML='<div class="item"><div><b>عون (حي)</b><small>'+fmt(reply)+'</small></div></div>'; }
 // ===== Google (Gmail + Calendar) =====
@@ -791,15 +791,15 @@ if(user()) showApp(); else showAuth();
 let notifs=store.get('cm_notifs',[]);
 function showToast(t){ var el=$('toast'); el.textContent=t; el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},2600); }
 function pushNotif(title,body,kind){
-  var s=store.get('cm_settings',{notif:true,msgnotif:true,meet:true,bg:true});
-  if(s.notif===false) return;
-  var now=new Date(), h=now.getHours();
-  if(h>=22||h<7){ if(kind==='tip'){ /* quiet hours: save only, no toast */ } }
-  notifs.unshift({title:title,body:body,kind:kind||'info',at:Date.now(),read:false});
-  notifs=notifs.slice(0,40); store.set('cm_notifs',notifs);
-  updateNotifBadge(); renderNotifs();
-  if(!(h>=22||h<7)) showToast(title+' — '+body);
-  try{ if('Notification' in window && Notification.permission==='granted' && !(h>=22||h<7)) new Notification(title,{body:body}); }catch(e){}
+ var s=store.get('cm_settings',{notif:true,msgnotif:true,meet:true,bg:true});
+ if(s.notif===false) return;
+ var now=new Date(), h=now.getHours();
+ if(h>=22||h<7){ if(kind==='tip'){ /* quiet hours: save only, no toast */ } }
+ notifs.unshift({title:title,body:body,kind:kind||'info',at:Date.now(),read:false});
+ notifs=notifs.slice(0,40); store.set('cm_notifs',notifs);
+ updateNotifBadge(); renderNotifs();
+ if(!(h>=22||h<7)) showToast(title+' — '+body);
+ try{ if('Notification' in window && Notification.permission==='granted' && !(h>=22||h<7)) new Notification(title,{body:body}); }catch(e){}
 }
 function updateNotifBadge(){ var u=notifs.filter(function(n){return !n.read;}).length; var d=$('notifDot'); d.hidden=u===0; d.textContent=u>9?'9+':u; }
 function renderNotifs(){ var el=$('notifList'); if(!el) return; el.innerHTML=notifs.length?notifs.map(function(n,i){ return '<div class="notifItem '+(n.read?'':'unread')+'"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escHtml(n.title)+'</b><small>'+new Date(n.at).toLocaleString('ar-YE')+'</small></div><p class="mut" style="margin:4px 0">'+escHtml(n.body)+'</p>'+(n.read?'':'<button class="btn2 btnSmall" data-notifread="'+i+'">تعليم كمقروء</button>')+'</div>'; }).join(''):'<p class="mut">لا إشعارات بعد.</p>'; document.querySelectorAll('[data-notifread]').forEach(function(b){ b.onclick=function(){ notifs[+b.dataset.notifread].read=true; store.set('cm_notifs',notifs); updateNotifBadge(); renderNotifs(); }; }); }
@@ -808,51 +808,51 @@ if($('notifTestBtn')) $('notifTestBtn').onclick=function(){ pushNotif('إشعا�
 if($('notifReadBtn')) $('notifReadBtn').onclick=function(){ notifs.forEach(function(n){n.read=true;}); store.set('cm_notifs',notifs); updateNotifBadge(); renderNotifs(); };
 if($('notifPermBtn')) $('notifPermBtn').onclick=function(){ if(!('Notification' in window)){ showToast('المتصفح لا يدعم إشعارات النظام — تبقى داخل التطبيق.'); return; } Notification.requestPermission().then(function(p){ showToast(p==='granted'?'تم إذن الإشعارات.':'الإذن غير مفعّل — الإشعارات داخل التطبيق فقط.'); }); };
 function smartRules(){
-  try{
-    var now=Date.now();
-    (rems||[]).forEach(function(r){ if(!r._notified && r.when && r.when<=now){ r._notified=true; pushNotif('تذكير مستحق', r.txt||'تذكيرك حان وقتها.','reminder'); } });
-    store.set('cm_rems',rems);
-    var open=(tasks||[]).filter(function(t){return !t.done;}).length;
-    if(open>0) pushNotif('مهام مفتوحة','عندك '+open+' مهمة لم تُنجز بعد — ابدأ بالأهم.','task');
-    var refs=store.get('cm_referrals',[]).length;
-    if(refs>0) pushNotif('دعواتك','دعواتك المُحتسبة: '+refs+' / 5 لدعوة Pro.','referral');
-    var totalExp=(exps||[]).reduce(function(a,b){return a+b.amt;},0);
-    if(totalExp>0) pushNotif('نصيحة مالية','مصروفاتك المسجلة: '+totalExp+' ريال — راجعها في المساعد المالي.','tip');
-  }catch(e){}
+ try{
+ var now=Date.now();
+ (rems||[]).forEach(function(r){ if(!r._notified && r.when && r.when<=now){ r._notified=true; pushNotif('تذكير مستحق', r.txt||'تذكيرك حان وقتها.','reminder'); } });
+ store.set('cm_rems',rems);
+ var open=(tasks||[]).filter(function(t){return !t.done;}).length;
+ if(open>0) pushNotif('مهام مفتوحة','عندك '+open+' مهمة لم تُنجز بعد — ابدأ بالأهم.','task');
+ var refs=store.get('cm_referrals',[]).length;
+ if(refs>0) pushNotif('دعواتك','دعواتك المُحتسبة: '+refs+' / 5 لدعوة Pro.','referral');
+ var totalExp=(exps||[]).reduce(function(a,b){return a+b.amt;},0);
+ if(totalExp>0) pushNotif('نصيحة مالية','مصروفاتك المسجلة: '+totalExp+' ريال — راجعها في المساعد المالي.','tip');
+ }catch(e){}
 }
 updateNotifBadge(); renderNotifs();
 setTimeout(smartRules, 2500);
 
 // === Referral (local demo) ===
 (function(){
-  try{
-    var codeKey='cm_code', refKey='cm_referrals', referrerKey='cm_referrer';
-    var code=store.get(codeKey,null);
-    if(!code){ code='AWN-'+Math.random().toString(36).slice(2,6).toUpperCase(); store.set(codeKey,code); }
-    var myEl=document.getElementById('myCode'); if(myEl) myEl.textContent=code;
-    // ?ref=
-    var ref=new URLSearchParams(location.search).get('ref');
-    if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>حيّا حيّا بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — إيش تشتي؟ سوّين؟ جرّب عون الآن.</b>';} }
-    function renderRefs(){
-      var list=store.get(refKey,[]);
-      var n=list.length, pct=Math.min(100, n/5*100);
-      var bar=document.getElementById('refBar'); if(bar) bar.style.width=pct+'%';
-      var prog=document.getElementById('refProg'); if(prog) prog.textContent=n+' / 5 دعوات — '+(n>=5?'مبروك! شهر Pro مفعّل':'5 دعوات = شهر Pro');
-      var box=document.getElementById('refList'); if(box){ box.innerHTML=list.length?('<h3>دعواتك</h3>'+list.map(function(r,i){return '<div class="item"><div><b>دعوة '+(i+1)+'</b><small>'+(r.date||'')+' — '+ (r.status||'مقبولة')+'</small></div></div>';}).join('')):'<p class="mut">لا دعوات بعد — شارك رابطك.</p>'; }
-      var link=location.origin+location.pathname+'?ref='+code;
-      var rl=document.getElementById('refLink'); if(rl) rl.textContent=link;
-      return link;
-    }
-    function copyTxt(t,msgId){ try{navigator.clipboard.writeText(t);}catch(e){} var m=document.getElementById(msgId||'refMsg'); if(m) m.textContent='تم النسخ.'; }
-    var c1=document.getElementById('copyCodeBtn'); if(c1) c1.onclick=function(){copyTxt(code);};
-    var linkNow=renderRefs();
-    var c2=document.getElementById('copyLinkBtn'); if(c2) c2.onclick=function(){copyTxt(linkNow);};
-    var wa=document.getElementById('shareWaBtn'); if(wa) wa.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('جرّب عون — مساعدك الذكي: '+linkNow),'_blank');};
-    var tg=document.getElementById('shareTgBtn'); if(tg) tg.onclick=function(){window.open('https://t.me/share/url?url='+encodeURIComponent(linkNow)+'&text='+encodeURIComponent('جرّب عون — مساعدك الذكي'),'_blank');};
-    /* invite accept handled by Supabase referral flow */
-    // admin counts hint
-    window.__AWN_REFS=function(){return store.get(refKey,[]).length;};
-  }catch(e){}
+ try{
+ var codeKey='cm_code', refKey='cm_referrals', referrerKey='cm_referrer';
+ var code=store.get(codeKey,null);
+ if(!code){ code='AWN-'+Math.random().toString(36).slice(2,6).toUpperCase(); store.set(codeKey,code); }
+ var myEl=document.getElementById('myCode'); if(myEl) myEl.textContent=code;
+ // ?ref=
+ var ref=new URLSearchParams(location.search).get('ref');
+ if(ref && ref!==code){ store.set(referrerKey,ref); var w=document.getElementById('refWelcome'); if(w){w.style.display='block'; w.innerHTML='<b>حيّا حيّا بك!</b> دعاك صديقك بكود <b>'+ref+'</b> — إيش تشتي؟ جرّب عون الآن.</b>';} }
+ function renderRefs(){
+ var list=store.get(refKey,[]);
+ var n=list.length, pct=Math.min(100, n/5*100);
+ var bar=document.getElementById('refBar'); if(bar) bar.style.width=pct+'%';
+ var prog=document.getElementById('refProg'); if(prog) prog.textContent=n+' / 5 دعوات — '+(n>=5?'مبروك! شهر Pro مفعّل':'5 دعوات = شهر Pro');
+ var box=document.getElementById('refList'); if(box){ box.innerHTML=list.length?('<h3>دعواتك</h3>'+list.map(function(r,i){return '<div class="item"><div><b>دعوة '+(i+1)+'</b><small>'+(r.date||'')+' — '+ (r.status||'مقبولة')+'</small></div></div>';}).join('')):'<p class="mut">لا دعوات بعد — شارك رابطك.</p>'; }
+ var link=location.origin+location.pathname+'?ref='+code;
+ var rl=document.getElementById('refLink'); if(rl) rl.textContent=link;
+ return link;
+ }
+ function copyTxt(t,msgId){ try{navigator.clipboard.writeText(t);}catch(e){} var m=document.getElementById(msgId||'refMsg'); if(m) m.textContent='تم النسخ.'; }
+ var c1=document.getElementById('copyCodeBtn'); if(c1) c1.onclick=function(){copyTxt(code);};
+ var linkNow=renderRefs();
+ var c2=document.getElementById('copyLinkBtn'); if(c2) c2.onclick=function(){copyTxt(linkNow);};
+ var wa=document.getElementById('shareWaBtn'); if(wa) wa.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('جرّب عون — مساعدك الذكي: '+linkNow),'_blank');};
+ var tg=document.getElementById('shareTgBtn'); if(tg) tg.onclick=function(){window.open('https://t.me/share/url?url='+encodeURIComponent(linkNow)+'&text='+encodeURIComponent('جرّب عون — مساعدك الذكي'),'_blank');};
+ /* invite accept handled by Supabase referral flow */
+ // admin counts hint
+ window.__AWN_REFS=function(){return store.get(refKey,[]).length;};
+ }catch(e){}
 })();
 
 </script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("awn-sw.js").catch(function(){});});}</script>
