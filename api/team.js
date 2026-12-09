@@ -19,10 +19,21 @@ async function db(cfg, path, method, body) {
   });
   let data = null;
   try { data = await res.json(); } catch (e) {}
+  if (!res.ok) { try { console.error("[team] db http", res.status, path.split("?")[0], JSON.stringify(data).slice(0,400)); } catch (e2) {} }
   return { ok: res.ok, status: res.status, data };
 }
 function arr(d){ return Array.isArray(d) ? d : []; }
-function dbMsg(s){ return (s && s.data && s.data.code) ? String(s.data.code) : "unknown"; }
+// awnSearchFix-20261209: diagnostics — include status/code/message so auth-key errors are recognizable, not "unknown"
+function dbDiag(s){
+  const d = (s && s.data) || {};
+  const code = d.code ? String(d.code) : "nocode";
+  const msg = d.message ? String(d.message).replace(/\s+/g," ").slice(0,120) : "no_message";
+  let mapped = code;
+  if (s && s.status === 401 && /invalid authentication credentials/i.test(msg)) mapped = "bad_service_key";
+  if (s && s.status === 401 && /no api key/i.test(msg)) mapped = "no_api_key";
+  return ((s && s.status) || "?") + ":" + mapped + ":" + msg;
+}
+function dbMsg(s){ return dbDiag(s); }
 function isUuid(v){ return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "")); }
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -135,6 +146,7 @@ module.exports = async (req, res) => {
     }
     return res.status(400).json({ error: "unknown_action" });
   } catch (e) {
-    return res.status(500).json({ error: "server_error" });
+    console.error("[team] exception", e && e.message);
+    return res.status(500).json({ error: "server_error: " + String((e && e.message) || "exception").slice(0,120) });
   }
 };
