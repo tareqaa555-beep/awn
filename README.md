@@ -19,7 +19,7 @@
 - `AI_MODEL` — اختياري، الافتراضي `gemini-3.5-flash-lite`
 - `TELEGRAM_BOT_TOKEN` — تولكين بوت تلغرام (من BotFather)
 - `WHATSAPP_VERIFY_TOKEN` — توكن تحقق ويب هوك واتساب (تختاره أنت، يُدخل في لوحة Meta)
-- `WHATSAPP_APP_SECRET` — سرّ التطبيق من لوحة Meta (يتحقق من توقيع كل رسالة — إجباري). ملاحظة: Vercel لا يمرّر بايتات Meta الخام، فالتحقق يتم على أشكال إعادة التسلسل القياسية — يُثبَت الشكل المطابق بأول رسالة حقيقية موقّعة في اختبار التفعيل.
+- `WHATSAPP_APP_SECRET` — سرّ التطبيق من لوحة Meta (يتحقق من توقيع كل رسالة — إجباري). التحقق من HMAC يتم على بايتات الطلب الأصلية من تدفق الطلب (مع أشكال قياسية كاحتياط) — يُختبر بقبول/رفض التوقيعات محليًا، والتأكيد النهائي بأول رسالة حقيقية من Meta في اختبار التفعيل.
 - `WHATSAPP_ACCESS_TOKEN` — توكن وصول WhatsApp Cloud API (من لوحة Meta — دائم أفضل)
 - `WHATSAPP_PHONE_NUMBER_ID` — معرّف رقم الهاتف في WhatsApp Business Platform
 - `SUPABASE_URL` + `SUPABASE_ANON_KEY` — اختياريان (تُقرأ من `supabase-config.js` إن غابا)

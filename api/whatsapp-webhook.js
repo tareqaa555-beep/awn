@@ -17,14 +17,30 @@ function hmacHex(secret, data) {
   return "sha256=" + crypto.createHmac("sha256", secret).update(data).digest("hex");
 }
 
-// Vercel لا يمرّر بايتات Meta الخام هنا، لذا نتحقق من التوقيع على أشكال
-// إعادة التسلسل القياسية للجسم (compact / unicode-escaped / pretty).
-// الشكل الذي يطابق توقيع Meta يُثبَت في اختبار التفعيل الحي — وأي شكل
-// يقبله التحقق ده ما يقدرش حد يزوّره بدون سرّ التطبيق.
+// Vercel يقرأ جسم الطلب بنفسه ويُعيد البايتات الخام إلى تدفق الطلب
+// (restoreBody) حتى يقرأها الكود — فنقرأ بايتات Meta الأصلية من التدفق
+// ونوقّع HMAC عليها تمامًا كما وقّعتها Meta. إن تعذّرت القراءة (بيئة
+// غير Vercel) نرجع لأشكال إعادة التسلسل القياسية كاحتياط.
+function readRawBody(req) {
+  return new Promise(function (resolve) {
+    let chunks = [];
+    let done = false;
+    const finish = function () {
+      if (!done) { done = true; resolve(Buffer.concat(chunks).toString("utf8")); }
+    };
+    const timer = setTimeout(finish, 2000);
+    try {
+      req.on("data", function (c) { chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c))); });
+      req.on("end", function () { clearTimeout(timer); finish(); });
+      req.on("error", function () { clearTimeout(timer); finish(); });
+    } catch (e) { clearTimeout(timer); finish(); }
+  });
+}
+
+// احتياط فقط: إن لم تُقرأ البايتات الخام، نعيد تسلسل الجسم المحلَّل
+// بالأشكال القياسية (compact / unicode-escaped / pretty).
 function signatureCandidates(req) {
   const list = [];
-  if (typeof req.rawBody === "string") list.push(req.rawBody);
-  else if (Buffer.isBuffer(req.body)) list.push(req.body.toString("utf8"));
   if (typeof req.body === "object" && req.body !== null) {
     try {
       const compact = JSON.stringify(req.body);
@@ -65,13 +81,15 @@ module.exports = async (req, res) => {
     res.status(503).json({ ok: false, error: "not_configured" });
     return;
   }
-  const got = String(req.headers["x-hub-signature-256"] || "");
+  const gotSig = String(req.headers["x-hub-signature-256"] || "");
+  const rawBody = await readRawBody(req);
+  const candidates = rawBody ? [rawBody].concat(signatureCandidates(req)) : signatureCandidates(req);
   let sigOk = false;
-  for (const cand of signatureCandidates(req)) {
+  for (const cand of candidates) {
     const expected = hmacHex(appSecret, cand || "");
-    if (got.length === expected.length) {
+    if (gotSig.length === expected.length) {
       try {
-        if (crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected))) { sigOk = true; break; }
+        if (crypto.timingSafeEqual(Buffer.from(gotSig), Buffer.from(expected))) { sigOk = true; break; }
       } catch (e) {}
     }
   }
