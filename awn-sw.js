@@ -1,5 +1,5 @@
 // Awn service worker v9 - network-first HTML/API, notifications
-const CACHE='awn-v10';
+const CACHE='awn-v11';
 const FILES=['index.html','awn-logo.webp','awn-splash.webp','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>k!==CACHE?caches.delete(k):null))).then(()=>self.clients&&self.clients.claim()));});

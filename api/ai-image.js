@@ -57,17 +57,19 @@ async function supaFetch(url, anonKey, token, options) {
 // Pollinations: مزود مجاني بلا مفتاح. النجاح → {image, mime}.
 // إرجاعه {error} مع السبب عند الفشل. يدعم إعادة محاولة واحدة
 // عند حد الاستخدام المجاني (402) بعد الانتظار المقترح.
-async function tryPollinations(prompt, attempts) {
-  const seed1 = randomSeed();
-  const url1 = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
-    "?width=1024&height=1024&seed=" + seed1;
-  for (let round = 0; round < 2; round++) {
-    const url = round === 0 ? url1 :
-      "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
-      "?width=1024&height=1024&seed=" + randomSeed();
+async function tryPollinations(prompt, attempts, deadline) {
+  for (let round = 0; round < 4; round++) {
+    const now = Date.now();
+    if (deadline && now > deadline - 5000) {
+      attempts.push({ model: "pollinations", status: 0, message: "budget_exhausted" });
+      break;
+    }
+    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+      "?width=1024&height=1024&seed=" + randomSeed() + "&nologo=true&enhance=false";
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 45000);
+      const fetchMs = Math.min(40000, Math.max(8000, (deadline ? deadline - Date.now() : 40000) - 3000));
+      const timer = setTimeout(() => ctrl.abort(), fetchMs);
       let pRes;
       try {
         pRes = await fetch(url, { signal: ctrl.signal });
@@ -88,17 +90,20 @@ async function tryPollinations(prompt, attempts) {
           if (txt) msg = txt;
         } catch (e) { /* بلا تفاصيل */ }
         attempts.push({ model: "pollinations", status: pRes.status, message: msg.slice(0, 220) });
-        if ((pRes.status === 402 || pRes.status === 429) && round === 0) {
+        if ((pRes.status === 402 || pRes.status === 429) && round < 3) {
           let waitSec = 46;
-          const m = /Retry after (\\d+)s/i.exec(msg);
-          if (m && parseInt(m[1], 10) > 0) waitSec = Math.min(parseInt(m[1], 10) + 2, 90);
-          await sleep(waitSec * 1000);
+          const m = /Retry after (\d+)s/i.exec(msg);
+          if (m && parseInt(m[1], 10) > 0) waitSec = Math.min(parseInt(m[1], 10) + 1, 60);
+          const remainSec = deadline ? Math.floor((deadline - Date.now()) / 1000) - 4 : waitSec;
+          if (remainSec <= 4) break;
+          await sleep(Math.min(waitSec, Math.max(5, remainSec)) * 1000);
           continue;
         }
+        if (round < 3) await sleep(3000);
       }
     } catch (e) {
       attempts.push({ model: "pollinations", status: 0, message: "network_error" });
-      if (round === 0) await sleep(1500);
+      if (round < 3) await sleep(2000);
     }
   }
   return null;
@@ -187,7 +192,8 @@ module.exports = async (req, res) => {
   let image = null, mime = "", usedModel = "";
   const attempts = [];
 
-  const pGot = await tryPollinations(prompt, attempts);
+  const genDeadline = Date.now() + 100000; // ميزانية Pollinations داخل maxDuration 120
+  const pGot = await tryPollinations(prompt, attempts, genDeadline);
   if (pGot) { image = pGot.image; mime = pGot.mime; usedModel = "pollinations"; }
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
@@ -278,7 +284,15 @@ module.exports = async (req, res) => {
   }
 
   if (!image) {
-    const detail = attempts.slice(-3).map(a => a.model + " " + (a.status || "network") + ": " + (a.message || "no_image")).join(" | ").slice(0, 650);
+    // detail يعرض آخر خطأ لكل مزوّد مع Pollinations أولًا دائمًا (لا يُخفى سببه)
+    const lastByModel = {};
+    const order = [];
+    for (const a of attempts) {
+      if (!lastByModel[a.model]) order.push(a.model);
+      lastByModel[a.model] = a;
+    }
+    order.sort((x, y) => (x === "pollinations" ? -1 : (y === "pollinations" ? 1 : order.indexOf(x) - order.indexOf(y))));
+    const detail = order.map(mo => { const a = lastByModel[mo]; return mo + " " + (a.status || "network") + ": " + (a.message || "no_image"); }).join(" | ").slice(0, 650);
     res.status(502).json({ error: "image_failed", detail });
     return;
   }
