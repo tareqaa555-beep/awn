@@ -241,10 +241,11 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 .termsBody ul{margin:4px 0 8px;padding-inline-start:22px}
 .termsBody li{margin:2px 0}
 
-/* awnSplashImg-20261210: صورة فتح متحركة (روبوت عون) */
-#awnSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 100% at 50% 30%,#12224A 0%,#08122B 70%);transition:opacity .6s ease,visibility .6s ease}
+/* awnSplashImg-20261210: صورة فتح متحركة (روبوت عون) — تغطية كاملة للشاشة في كل الاتجاهات */
+html,body{overflow-x:hidden}
+#awnSplash{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 100% at 50% 30%,#12224A 0%,#08122B 70%);transition:opacity .6s ease,visibility .6s ease}
 #awnSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
-#awnSplash img{width:min(220px,60vw);height:auto;animation:awnSplashFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 18px 34px rgba(0,0,0,.45))}
+#awnSplash img{width:min(220px,60vw);max-width:70vw;max-height:70dvh;height:auto;object-fit:contain;animation:awnSplashFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 18px 34px rgba(0,0,0,.45))}
 @keyframes awnSplashFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.03)}}
 </style>
 </head><body class="auth">
@@ -1418,12 +1419,7 @@ function exportPdf(){
   var rows=msgs.filter(function(m){return m.txt&&!m.typing;}).map(function(m){
    return '<p style="margin:10px 0"><b>'+(m.who==='me'?'أنت':'عون')+'</b> • '+new Date(m.at).toLocaleString('ar-YE')+'<br>'+escHtml(m.txt).replace(/\n/g,'<br>')+'</p>';
   }).join('<hr>');
-  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>محادثة عون</title><style>body{font-family:Tahoma,Arial;max-width:700px;margin:30px auto;padding:0 20px;line-height:1.9}h1{color:#0F766E}hr{border:0;border-top:1px solid #ddd}</style></head><body><h1>عون — سكرتيرك الخاص ومدير أعمالك</h1><p>محادثة بتاريخ '+new Date().toLocaleString('ar-YE')+'</p><hr>'+rows+'
-<script>
-/* awnSplashImg-20261210: إخفاء صورة الفتح بعد مهلة قصيرة أو عند الضغط */
-(function(){var sp=document.getElementById('awnSplash');if(!sp)return;var done=false;function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},700);}sp.addEventListener('click',hide);setTimeout(hide,2200);window.addEventListener('load',function(){setTimeout(hide,1400);});})();
-</script>
-</body></html>');
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>محادثة عون</title><style>body{font-family:Tahoma,Arial;max-width:700px;margin:30px auto;padding:0 20px;line-height:1.9}h1{color:#0F766E}hr{border:0;border-top:1px solid #ddd}</style></head><body><h1>عون — سكرتيرك الخاص ومدير أعمالك</h1><p>محادثة بتاريخ '+new Date().toLocaleString('ar-YE')+'</p><hr>'+rows+'</body></html>');
   w.document.close();
   setTimeout(function(){ w.print(); },600);
  }catch(e){ toast('تعذر التصدير — جرّب ثانية.'); }
@@ -1679,4 +1675,9 @@ if(typeof supa!=="undefined"&&supa){ setTimeout(function(){ loadDm(); loadTeams(
 })();
 
 </script>
-</body></html>
+<script>
+/* awnSplashImg-20261210: إخفاء صورة الفتح بعد مهلة قصيرة أو عند الضغط — كتلة مستقلة حقيقية */
+(function(){var sp=document.getElementById('awnSplash');if(!sp)return;var done=false;function hide(){if(done)return;done=true;sp.classList.add('hide');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},700);}sp.addEventListener('click',hide);setTimeout(hide,2200);window.addEventListener('load',function(){setTimeout(hide,1400);});})();
+</script>
+</body>
+</html>
