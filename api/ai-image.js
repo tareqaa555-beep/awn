@@ -1,10 +1,13 @@
 // ============================================================
 // عون — توليد الصور والتصاميم (Vercel Serverless Function)
-// المزوّد: Google Gemini مباشرة (نفس مفتاح GEMINI_API_KEY في
-// بيئة Vercel — لا يُكتب أبدًا في الكود أو GitHub).
+// المزوّدان (بالترتيب):
+//   1) Pollinations (مجاني، بلا مفتاح/فوترة) — الأساسي، لأن
+//      نماذج توليد الصور في Google ترجع 404 لهذا المفتاح.
+//   2) Google Gemini/Imagen (نفس مفتاح GEMINI_API_KEY في
+//      بيئة Vercel — لا يُكتب أبدًا في الكود أو GitHub).
 // POST {prompt} + Bearer <Supabase JWT>  →  {image, mime, model}
-// سلسلة نماذج احتياطية لأخطاء النموذج (404/403/429) لأن الأسماء
-// والتوفر قد تختلف بحسب المفتاح؛ أخطاء النموذج القيّدة لا توقف الرحلة.
+// سلسلة احتياطية للنماذج لأن الأسماء والتوفر قد تختلف بحسب
+// المفتاح؛ أخطاء نموذج واحد لا توقف الرحلة.
 // Google endpoint versions: v1beta and v1
 // ============================================================
 
@@ -34,6 +37,12 @@ function supaConfig() {
   return { url: url.replace(/\/$/, ""), anonKey };
 }
 
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function randomSeed() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
 async function supaFetch(url, anonKey, token, options) {
   const res = await fetch(url, Object.assign({}, options || {}, {
     headers: Object.assign({
@@ -45,16 +54,60 @@ async function supaFetch(url, anonKey, token, options) {
   return res;
 }
 
+// Pollinations: مزود مجاني بلا مفتاح. النجاح → {image, mime}.
+// إرجاعه {error} مع السبب عند الفشل. يدعم إعادة محاولة واحدة
+// عند حد الاستخدام المجاني (402) بعد الانتظار المقترح.
+async function tryPollinations(prompt, attempts) {
+  const seed1 = randomSeed();
+  const url1 = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+    "?width=1024&height=1024&seed=" + seed1;
+  for (let round = 0; round < 2; round++) {
+    const url = round === 0 ? url1 :
+      "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+      "?width=1024&height=1024&seed=" + randomSeed();
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 45000);
+      let pRes;
+      try {
+        pRes = await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      const ctype = (pRes.headers.get("content-type") || "").toLowerCase();
+      if (pRes.ok && ctype.indexOf("image/") !== -1) {
+        const buf = Buffer.from(await pRes.arrayBuffer());
+        if (buf.length > 1024) {
+          return { image: buf.toString("base64"), mime: ctype.split(";")[0].trim() || "image/jpeg" };
+        }
+        attempts.push({ model: "pollinations", status: pRes.status, message: "oversmall_response" });
+      } else {
+        let msg = "HTTP " + pRes.status;
+        try {
+          const txt = (await pRes.text()).slice(0, 220);
+          if (txt) msg = txt;
+        } catch (e) { /* بلا تفاصيل */ }
+        attempts.push({ model: "pollinations", status: pRes.status, message: msg.slice(0, 220) });
+        if ((pRes.status === 402 || pRes.status === 429) && round === 0) {
+          let waitSec = 46;
+          const m = /Retry after (\\d+)s/i.exec(msg);
+          if (m && parseInt(m[1], 10) > 0) waitSec = Math.min(parseInt(m[1], 10) + 2, 90);
+          await sleep(waitSec * 1000);
+          continue;
+        }
+      }
+    } catch (e) {
+      attempts.push({ model: "pollinations", status: 0, message: "network_error" });
+      if (round === 0) await sleep(1500);
+    }
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") {
     res.status(405).json({ error: "method_not_allowed" });
-    return;
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-  if (!apiKey) {
-    res.status(503).json({ error: "ai_not_configured" });
     return;
   }
 
@@ -130,50 +183,83 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // 4) التوليد عبر Gemini مع نماذج احتياطية بالترتيب
-  // الأسباب الشائعة للفشل المحلي-السابق: عدم إرجاع خطأ Google الحقيقي،
-  // والتوقف عند 403/429 بدل المحاولة في النموذج أو النسخة التالية،
-  // وتغيير أولوية/توفر أسماء النماذج. لذلك نجرّب كل نموذج × كل نسخة،
-  // ونحتفظ برسالة الخطأ الحقيقية (آمنة، بلا مفتاح) بعد كل محاولة.
+  // 4) التوليد: Pollinations أولًا (أسسر وموثوق لهذا المفتاح)، ثم سلسلة Gemini.
   let image = null, mime = "", usedModel = "";
   const attempts = [];
-  function safeErrText(x) {
-    let t = "";
-    try { t = String(x && x.error && x.error.message ? x.error.message : (x && x.message ? x.message : "")); } catch (e) { t = ""; }
-    t = t.replace(/key=[^\s&"']+/gi, "key=[REDACTED]").replace(/AIza[^\s"'&]+/g, "[REDACTED]").trim();
-    return t.slice(0, 220);
-  }
-  function imageFromGoogleData(data, model, status, attempt) {
-    const cands = data && Array.isArray(data.candidates) ? data.candidates : [];
-    const cand = cands[0] || null;
-    const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
-    for (const p of parts) {
-      const id = p && (p.inlineData || p.inline_data);
-      if (id && id.data) return { image: id.data, mime: id.mimeType || id.mime_type || "image/png" };
-      if (p && p.imageData && p.imageData.data) return { image: p.imageData.data, mime: p.imageData.mimeType || "image/png" };
+
+  const pGot = await tryPollinations(prompt, attempts);
+  if (pGot) { image = pGot.image; mime = pGot.mime; usedModel = "pollinations"; }
+
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+  if (!image && apiKey) {
+    function safeErrText(x) {
+      let t = "";
+      try { t = String(x && x.error && x.error.message ? x.error.message : (x && x.message ? x.message : "")); } catch (e) { t = ""; }
+      t = t.replace(/key=[^\s&"']+/gi, "key=[REDACTED]").replace(/AIza[^\s"'&]+/g, "[REDACTED]").trim();
+      return t.slice(0, 220);
     }
-    if (cand && cand.content && cand.content.inlineData && cand.content.inlineData.data) {
-      return { image: cand.content.inlineData.data, mime: cand.content.inlineData.mimeType || "image/png" };
+    function imageFromGoogleData(data, model, status, attempt) {
+      const cands = data && Array.isArray(data.candidates) ? data.candidates : [];
+      const cand = cands[0] || null;
+      const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+      for (const p of parts) {
+        const id = p && (p.inlineData || p.inline_data);
+        if (id && id.data) return { image: id.data, mime: id.mimeType || id.mime_type || "image/png" };
+        if (p && p.imageData && p.imageData.data) return { image: p.imageData.data, mime: p.imageData.mimeType || "image/png" };
+      }
+      if (cand && cand.content && cand.content.inlineData && cand.content.inlineData.data) {
+        return { image: cand.content.inlineData.data, mime: cand.content.inlineData.mimeType || "image/png" };
+      }
+      const finish = cand && cand.finishReason ? cand.finishReason : (data && data.finishReason ? data.finishReason : "empty_response");
+      const msg = safeErrText(data) || (cand && cand.finishMessage ? String(cand.finishMessage).slice(0, 220) : finish);
+      attempts.push({ model, status: status || 200, message: msg });
+      return null;
     }
-    const finish = cand && cand.finishReason ? cand.finishReason : (data && data.finishReason ? data.finishReason : "empty_response");
-    const msg = safeErrText(data) || (cand && cand.finishMessage ? String(cand.finishMessage).slice(0, 220) : finish);
-    attempts.push({ model, status: status || 200, message: msg });
-    return null;
-  }
-  for (const model of IMAGE_MODELS) {
-    for (const version of GOOGLE_API_BASES) {
-      // بعض الموديلات/النسخ تقبل [IMAGE] فقط، وبعضها [TEXT, IMAGE].
-      for (const modalities of [["IMAGE"], ["TEXT", "IMAGE"]]) {
+    for (const model of IMAGE_MODELS) {
+      for (const version of GOOGLE_API_BASES) {
+        // بعض الموديلات/النسخ تقبل [IMAGE] فقط، وبعضها [TEXT, IMAGE].
+        for (const modalities of [["IMAGE"], ["TEXT", "IMAGE"]]) {
+          try {
+            const gRes = await fetch(
+              "https://generativelanguage.googleapis.com/" + version + "/models/" +
+                encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                body: JSON.stringify({
+                  contents: [{ role: "user", parts: [{ text: prompt }] }],
+                  generationConfig: { responseModalities: modalities }
+                })
+              }
+            );
+            const data = await gRes.json().catch(() => ({}));
+            if (!gRes.ok) {
+              attempts.push({ model, status: gRes.status, message: safeErrText(data) || ("HTTP " + gRes.status) });
+              continue;
+            }
+            const got = imageFromGoogleData(data, model, 200);
+            if (got) { image = got.image; mime = got.mime; usedModel = model; break; }
+          } catch (e) {
+            attempts.push({ model, status: 0, message: "network_error" });
+          }
+        }
+        if (image) break;
+      }
+      if (image) break;
+    }
+    // Imagen API الاحتياطي على نفس المفتاح إذا لم تتوفر نماذج Gemini المصورة.
+    for (const model of (!image ? IMAGEN_MODELS : [])) {
+      for (const version of GOOGLE_API_BASES) {
         try {
           const gRes = await fetch(
             "https://generativelanguage.googleapis.com/" + version + "/models/" +
-              encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+              encodeURIComponent(model) + ":predict?key=" + encodeURIComponent(apiKey),
             {
               method: "POST",
               headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
               body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: prompt }] }],
-                generationConfig: { responseModalities: modalities }
+                instances: [{ prompt: prompt }],
+                parameters: { numberOfImages: 1, outputOptions: { mimeType: "image/png" } }
               })
             }
           );
@@ -182,43 +268,13 @@ module.exports = async (req, res) => {
             attempts.push({ model, status: gRes.status, message: safeErrText(data) || ("HTTP " + gRes.status) });
             continue;
           }
-          const got = imageFromGoogleData(data, model, 200);
-          if (got) { image = got.image; mime = got.mime; usedModel = model; break; }
-        } catch (e) {
-          attempts.push({ model, status: 0, message: "network_error" });
-        }
+          const pred = data && Array.isArray(data.predictions) ? data.predictions[0] : null;
+          if (pred && pred.bytesBase64Encoded) { image = pred.bytesBase64Encoded; mime = "image/png"; usedModel = model; break; }
+          attempts.push({ model, status: 200, message: "no_prediction" });
+        } catch (e) { attempts.push({ model, status: 0, message: "network_error" }); }
       }
       if (image) break;
     }
-    if (image) break;
-  }
-  // Imagen API الاحتياطي على نفس المفتاح إذا لم تتوفر نماذج Gemini المصورة.
-  for (const model of (!image ? IMAGEN_MODELS : [])) {
-    for (const version of GOOGLE_API_BASES) {
-      try {
-        const gRes = await fetch(
-          "https://generativelanguage.googleapis.com/" + version + "/models/" +
-            encodeURIComponent(model) + ":predict?key=" + encodeURIComponent(apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify({
-              instances: [{ prompt: prompt }],
-              parameters: { numberOfImages: 1, outputOptions: { mimeType: "image/png" } }
-            })
-          }
-        );
-        const data = await gRes.json().catch(() => ({}));
-        if (!gRes.ok) {
-          attempts.push({ model, status: gRes.status, message: safeErrText(data) || ("HTTP " + gRes.status) });
-          continue;
-        }
-        const pred = data && Array.isArray(data.predictions) ? data.predictions[0] : null;
-        if (pred && pred.bytesBase64Encoded) { image = pred.bytesBase64Encoded; mime = "image/png"; usedModel = model; break; }
-        attempts.push({ model, status: 200, message: "no_prediction" });
-      } catch (e) { attempts.push({ model, status: 0, message: "network_error" }); }
-    }
-    if (image) break;
   }
 
   if (!image) {

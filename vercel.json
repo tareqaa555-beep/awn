@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/ai-image.js": { "maxDuration": 120 }
+  }
+}
