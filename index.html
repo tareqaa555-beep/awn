@@ -1063,7 +1063,7 @@ async function awnAiReply(history){
 let sendBusy=false;
 var awnEnsureSupaTimeoutMs=4000;
 async function awnEnsureSupaBounded(){
- try{ return await Promise.race([awnEnsureSupa(), new Promise(function(res){ setTimeout(function(){ res(supa||null); }, awnEnsureSupaTimeoutMs); })]); }catch(e){ return supa||null; }
+ try{ return await Promise.race([awnEnsureSupa(), new Promise(function(res){ setTimeout(function(){ res(null); }, awnEnsureSupaTimeoutMs); })]); }catch(e){ return supa||null; }
 }
 async function send(){
  if(sendBusy) return;
