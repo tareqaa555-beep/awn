@@ -1,5 +1,5 @@
 // ============================================================
-// عون — ويب هوك تلغرام (marker: telegramPreviewOpts-20261210) (Vercel Serverless)
+// عون — ويب هوك تلغرام (marker: telegramEmoji-20261210) (Vercel Serverless)
 // يستقبل تحديثات تلغرام: ربط حساب ( /start awn_<code> ) + رد شخصي عبر Gemini
 // لمن ربط حسابه، ورد عام للغرباء.
 // جديد: معاينة كود برابط حقيقي (preview_pages + /preview/<id>)،
@@ -126,8 +126,9 @@ async function tgApi(token, method, payload) {
 function pickReactionEmoji(text) {
   const s = String(text || "").trim();
   if (!s) return null;
-  if (/(مرحب|سلام|ارحب|هلا|حياك|صباح|مساء|السلام)/.test(s)) return "👋";
-  if (/(شكرا|اشكرك|مبارك|احسنت|ممتاز|رائع|جميل|سعيد|فرح|ضحك|نجاح|ناجح)/.test(s)) return "🎉";
+  if (/(مرحب|سلام|ارحب|هلا|حياك|صباح|مساء|السلام|هاي)/.test(s)) return "👋";
+  if (/(شكرا|اشكرك|ممنون|يعطيك|تسلم)/.test(s)) return "🙏";
+  if (/(مبارك|احسنت|ممتاز|رائع|جميل|سعيد|فرح|ضحك|نجاح|ناجح|مبروك)/.test(s)) return "🎉";
   if (/(احب|حب|قلبي|عشق|😍|❤️|اعجبني)/.test(s)) return "❤️";
   if (/(اسف|اعتذر|خطأ|مشكلة|فشل)/.test(s)) return "😢";
   if (/(؟|\?|كيف|ماذا|متى|وين|من|ايش|هل|ليش|لماذا|اذا|إذا)/.test(s)) return "🤔";
@@ -486,7 +487,7 @@ module.exports = async (req, res) => {
   if (linkMatch) {
     const r = await linkFromCode(cfg, linkMatch[1], chatId);
     if (r === "linked") {
-      reply = "تمام، تم ربط تلغرام بحسابك في عون. من ذلحين أقدر أخدمك هنا باسمك وأذكّرك بمهامك وتذكيراتك. حياك!";
+      reply = "تمام، تم ربط تلغرام بحسابك في عون. من ذلحين أقدر أخدمك هنا باسمك وأذكّرك بمهامك وتذكيراتك. حياك! 🎉";
     } else if (r === "already") {
       reply = "حسابك مرتبط أصلًا بهذا الشات — كل شيء تمام، أقدر أخدمك من هنا.";
     } else if (r === "expired") {
@@ -502,7 +503,7 @@ module.exports = async (req, res) => {
     res.status(200).json({ ok: true, sent: sent });
     return;
   } else if (userText.trim() === "/start") {
-    reply = "ارحب يا غالي، حياك وابقاك! أنا عون، سكرتيرك الخاص ومدير أعمالك. بايش أقدر أخدمك؟ أي خدمات آمر أنا تحت الخدمة وسأرد عليك.";
+    reply = "ارحب يا غالي، حياك وابقاك! 👋 أنا عون، سكرتيرك الخاص ومدير أعمالك. بايش أقدر أخدمك؟ أي خدمات آمر أنا تحت الخدمة وسأرد عليك.";
     const sent = await sendBuilt(token, chatId, { text: reply, markup: null });
     res.status(200).json({ ok: true, sent: sent });
     return;
