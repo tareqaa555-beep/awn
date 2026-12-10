@@ -109,7 +109,51 @@ async function tryPollinations(prompt, attempts, deadline) {
   return null;
 }
 
+// ---- عرض صفحة معاينة HTML مولّدة (public — معرّف عشوائي لا يُخمَّن) ----
+// GET /api/ai-image?preview=<uuid> أو https://awn-ten.vercel.app/preview/<id>
+// (عبر rewrite في vercel.json) — مدمجة هنا لأن الخطة تسمح بـ12 دالة فقط.
+async function servePreview(req, res) {
+  const q = req.query || {};
+  const id = String(q.preview || "").trim();
+  if (!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id)) {
+    res.status(400).json({ error: "bad_id" });
+    return;
+  }
+  const sbUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const svc = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  if (!sbUrl || !svc) { res.status(503).json({ error: "not_configured" }); return; }
+  const headers = { apikey: svc, "Content-Type": "application/json" };
+  if (/^eyJ/.test(svc)) headers.Authorization = "Bearer " + svc;
+  let r;
+  try {
+    r = await fetch(sbUrl + "/rest/v1/preview_pages?select=id,html&id=eq." + encodeURIComponent(id) + "&limit=1", { method: "GET", headers: headers });
+  } catch (e) { res.status(502).json({ error: "preview_db_error" }); return; }
+  if (!r.ok) {
+    let code = "";
+    try { const d = await r.json(); code = d && d.code ? String(d.code) : ""; } catch (e) {}
+    if (r.status === 404 && (code === "42P01" || code === "PGRST205")) { res.status(503).json({ error: "preview_not_configured" }); return; }
+    if (r.status === 401) { res.status(503).json({ error: "preview_not_configured" }); return; }
+    res.status(502).json({ error: "preview_db_error" });
+    return;
+  }
+  let rows = [];
+  try { rows = await r.json(); } catch (e) {}
+  if (!Array.isArray(rows) || !rows.length || !rows[0].html) { res.status(404).json({ error: "not_found" }); return; }
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; media-src data: https:; font-src data: https:; connect-src https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  if (q.dl === "1" || q.dl === "true") res.setHeader("Content-Disposition", "attachment; filename=\"awn-preview.html\"");
+  res.status(200).send(String(rows[0].html));
+}
+
 module.exports = async (req, res) => {
+  // صفحة معاينة عامة (GET فقط، معرّف uuid لا يُخمَّن) — قبل أي فحص تسجيل دخول
+  if (req.method === "GET" && req.query && req.query.preview) {
+    await servePreview(req, res);
+    return;
+  }
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") {
     res.status(405).json({ error: "method_not_allowed" });
