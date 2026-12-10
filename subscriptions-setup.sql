@@ -22,12 +22,22 @@ alter table public.plan_limits enable row level security;
 drop policy if exists "plan_limits public read" on public.plan_limits;
 create policy "plan_limits public read" on public.plan_limits for select using (true);
 
--- 3) طلبات الاشتراك: أعمدة المراجعة
+-- 3) طلبات الاشتراك: إنشاء الجدول إن غاب (كان في sync-setup.sql) + أعمدة المراجعة
+create table if not exists public.subscription_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles(id) on delete set null,
+  plan text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
 alter table public.subscription_requests add column if not exists user_email text;
 alter table public.subscription_requests add column if not exists note text;
 alter table public.subscription_requests add column if not exists reviewed_at timestamptz;
 
 -- RLS: المستخدم يقرأ طلباته فقط ويُدخل طلب باسم نفسه فقط
+alter table public.subscription_requests enable row level security;
+drop policy if exists "subreq own read" on public.subscription_requests;
+create policy "subreq own read" on public.subscription_requests for select using (auth.uid() = user_id);
 drop policy if exists "subreq own insert" on public.subscription_requests;
 create policy "subreq own insert" on public.subscription_requests
   for insert with check (auth.uid() = user_id);
