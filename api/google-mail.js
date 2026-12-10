@@ -1,6 +1,7 @@
 // ============================================================
 // عون — إدارة Gmail عبر Google API (للمستخدم المربوط فقط)
-// POST /api/google-mail  { action: "list"|"get"|"draft"|"send-draft", ... }
+// POST /api/google-mail  { action: "list"|"get"|"draft"|"send"|"send-draft", ... }
+// action "send"/"send-draft" تشترط confirm:true من الواجهة بعد موافقة المستخدم — لا إرسال صامت أبدًا.
 // يتطلب: Authorization: Bearer <توكن Supabase للمستخدم>
 // الإرسال يتم فقط بعد موافقة المستخدم داخل التطبيق — لا إرسال تلقائي.
 // ============================================================
@@ -131,7 +132,9 @@ module.exports = async (req, res) => {
 
     if (action === "send") {
       // إنشاء مسودة ثم إرسالها — يُستدعى فقط بعد موافقة صريحة داخل التطبيق
+      if (body.confirm !== true) { res.status(400).json({ error: "approval_required" }); return; }
       const to = String(body.to || "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { res.status(400).json({ error: "invalid_to" }); return; }
       const subject = String(body.subject || "");
       const text = String(body.body || "");
       if (!to) { res.status(400).json({ error: "missing_to" }); return; }
@@ -152,6 +155,21 @@ module.exports = async (req, res) => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: cj.id })
+      });
+      if (!sr.ok) { res.status(502).json({ error: "gmail_send_failed", status: sr.status }); return; }
+      res.status(200).json({ sent: true });
+      return;
+    }
+
+    if (action === "send-draft") {
+      // إرسال مسودة Gmail موجودة — فقط بعد موافقة صريحة داخل التطبيق
+      if (body.confirm !== true) { res.status(400).json({ error: "approval_required" }); return; }
+      const did = String(body.draft_id || "").trim();
+      if (!did) { res.status(400).json({ error: "missing_draft_id" }); return; }
+      const sr = await gmailFetch("drafts/send", token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: did })
       });
       if (!sr.ok) { res.status(502).json({ error: "gmail_send_failed", status: sr.status }); return; }
       res.status(200).json({ sent: true });

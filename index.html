@@ -59,6 +59,14 @@ body.fs-large{--fs:18px}
 .me{margin-right:auto;background:var(--teal);color:#fff}
 .bot{margin-left:auto;background:#F1F5F9;border:1px solid var(--line);color:var(--ink)}
 .time{font-size:12px;color:var(--mut);margin-top:6px}
+.optList{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.optBtn{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 13px;font-size:14.5px;font-weight:700;min-height:46px;text-align:right;width:100%}
+.optBtn:active{transform:scale(.98)}
+.optBtn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.optBtn.danger{color:#B91C1C;border-color:#FECACA}
+.sendCard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:#FBFDFF;font-size:14px}
+.sendCard b{display:block;margin-bottom:2px}
+.sendCard .sdBody{white-space:pre-wrap;color:var(--slate);margin-top:6px;line-height:1.8}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}
 .chip{background:#fff;border:1px solid var(--line);color:var(--slate);border-radius:999px;padding:8px 13px;font-size:14px;white-space:nowrap;min-height:40px;font-weight:600}
 .item{background:#FBFDFF;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -662,7 +670,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.b
 // CHAT
 /* chatFix-20261210: per-user chat persistence — localStorage per account + Supabase conversations/messages (tables in schema.sql); welcome only for new users with no history */
 function awnChatKey(){ var u=user(); return 'cm_chat_'+(u&&u.email?String(u.email).toLowerCase():'guest'); }
-function saveChat(){ try{ store.set(awnChatKey(), msgs.map(function(x){ var c={who:x.who,txt:x.txt,at:x.at,status:x.status,live:x.live}; if(x.file)c.file=x.file; return c; }).slice(-80)); }catch(e){} }
+function saveChat(){ try{ store.set(awnChatKey(), msgs.map(function(x){ var c={who:x.who,txt:x.txt,at:x.at,status:x.status,live:x.live}; if(x.file)c.file=x.file; if(x.opts&&x.opts.length)c.opts=x.opts; if(x.sendDraft)c.sendDraft=x.sendDraft; if(x.sendDone)c.sendDone=x.sendDone; return c; }).slice(-80)); }catch(e){} }
 function loadChatLocal(){ var k=awnChatKey(); var m=store.get(k,[]); if((!m||!m.length)){ var legacy=store.get('cm_chat',[]); if(legacy&&legacy.length){ try{ store.set(k,legacy); localStorage.removeItem('cm_chat'); }catch(e){} m=legacy; } } msgs=(m&&m.length)?m:[]; return msgs; }
 function awnWelcome(){ return {who:'bot',txt:(user()&&user().name?'ارحب يا غالي يا '+user().name:'ارحب يا غالي')+' — حياك وابقاك! أنا عون، خدامك. بايش أقدر أخدمك؟ قول لي: ذكّرني غدوة الساعة 9، أو اكتب لي مسودة بريد لعميل.',at:Date.now()}; }
 let msgs=loadChatLocal();
@@ -670,14 +678,101 @@ if(!msgs.length){ msgs=[awnWelcome()]; saveChat(); }
 var awnChatConvId=null;
 async function awnChatConv(uidv){ try{ var r=await supa.from('conversations').select('id').eq('user_id',uidv).order('created_at').limit(1); if(r.data&&r.data.length) return r.data[0].id; var ins=await supa.from('conversations').insert({user_id:uidv,title:'محادثة عون'}).select('id').single(); if(ins.data) return ins.data.id; }catch(e){} return null; }
 async function awnChatPush(m){ if(!supa||!m||!m.txt) return; try{ var uidv=await supaUid(); if(!uidv) return; var cid=awnChatConvId||await awnChatConv(uidv); if(!cid) return; awnChatConvId=cid; await supa.from('messages').insert({conversation_id:cid,user_id:uidv,role:m.who==='me'?'user':'assistant',body:m.txt,created_at:new Date(m.at||Date.now()).toISOString()}); }catch(e){} }
-async function awnChatPull(){ if(!supa) return; try{ var uidv=await supaUid(); if(!uidv) return; loadChatLocal(); var cid=await awnChatConv(uidv); if(!cid) return; awnChatConvId=cid; var r=await supa.from('messages').select('role,body,created_at').eq('conversation_id',cid).order('created_at').limit(80); var server=(r.data||[]).map(function(x){ return {who:x.role==='user'?'me':'bot',txt:x.body||'',at:x.created_at?new Date(x.created_at).getTime():Date.now(),status:'delivered',live:x.role!=='user'}; }).filter(function(x){return x.txt;}); var seen={}; server.forEach(function(x){ seen[x.at+'|'+x.who+'|'+x.txt]=1; }); var backfill=msgs.filter(function(x){ return x.txt&&!x.typing&&!seen[x.at+'|'+x.who+'|'+x.txt]; }); var merged=server.concat(backfill).sort(function(a,b){return a.at-b.at;}).slice(-80); if(merged.length){ msgs=merged; saveChat(); renderChat(); } if(backfill.length){ try{ await supa.from('messages').insert(backfill.map(function(x){ return {conversation_id:cid,user_id:uidv,role:x.who==='me'?'user':'assistant',body:x.txt,created_at:new Date(x.at||Date.now()).toISOString()}; })); }catch(e){} } if(!msgs.length){ msgs=[awnWelcome()]; saveChat(); renderChat(); } }catch(e){} }
+async function awnChatPull(){ if(!supa) return; try{ var uidv=await supaUid(); if(!uidv) return; loadChatLocal(); var cid=await awnChatConv(uidv); if(!cid) return; awnChatConvId=cid; var r=await supa.from('messages').select('role,body,created_at').eq('conversation_id',cid).order('created_at').limit(80); var localByKey={}; msgs.forEach(function(x){ if(x.txt) localByKey[x.at+'|'+x.who+'|'+x.txt]=x; });
+var server=(r.data||[]).map(function(x){ var sm={who:x.role==='user'?'me':'bot',txt:x.body||'',at:x.created_at?new Date(x.created_at).getTime():Date.now(),status:'delivered',live:x.role!=='user'}; var loc=localByKey[sm.at+'|'+sm.who+'|'+sm.txt]; if(loc){ if(loc.opts)sm.opts=loc.opts; if(loc.sendDraft)sm.sendDraft=loc.sendDraft; if(loc.sendDone)sm.sendDone=loc.sendDone; } return sm; }).filter(function(x){return x.txt;}); var seen={}; server.forEach(function(x){ seen[x.at+'|'+x.who+'|'+x.txt]=1; }); var backfill=msgs.filter(function(x){ return x.txt&&!x.typing&&!seen[x.at+'|'+x.who+'|'+x.txt]; }); var merged=server.concat(backfill).sort(function(a,b){return a.at-b.at;}).slice(-80); if(merged.length){ msgs=merged; saveChat(); renderChat(); } if(backfill.length){ try{ await supa.from('messages').insert(backfill.map(function(x){ return {conversation_id:cid,user_id:uidv,role:x.who==='me'?'user':'assistant',body:x.txt,created_at:new Date(x.at||Date.now()).toISOString()}; })); }catch(e){} } if(!msgs.length){ msgs=[awnWelcome()]; saveChat(); renderChat(); } }catch(e){} }
 let attachedFile=null;
 let attachedImg=null; // {mime,data,preview,name} — الصورة تُرسل للذكاء فعلًا
 function addMsg(who,txt,extra,isLive,img){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; if(img) m.img=img; msgs.push(m); saveChat(); awnChatPush(m); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function awnLinkPhones(h){ return h.replace(/(\+?[0-9][0-9\s\-]{6,}[0-9])/g, function(m){ var d=m.replace(/[^0-9+]/g,''); return '<a href="tel:'+d+'" style="color:inherit;text-decoration:underline;font-weight:700">📞 '+m+'</a>'; }); }
-function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnLinkPhones(escHtml(m.txt)); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
+function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks = m.who==='me' ? (m.status==='delivered' ? ' <span class="checks">✓✓</span>' : ' <span class="checks" style="opacity:.7">✓</span>') : ''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnLinkPhones(escHtml(m.txt)); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+awnOptsHtml(m)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
 if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
+/* awnSendFix-20261210: approval send (email+telegram) + tappable options list */
+/* awnSendParse:start */
+function awnParseSendBlocks(txt){
+ var out={clean:String(txt||''),drafts:[],opts:[]};
+ var t=out.clean;
+ function grab(tag,channel){
+  var re=new RegExp('\\['+tag+'([^\\]]*)\\]([\\s\\S]*?)\\[\\/'+tag+'\\]','g');
+  var m;
+  while((m=re.exec(t))){
+   var head=m[1]||'',body=(m[2]||'').trim();
+   var toM=head.match(/to=(\S+)/); var to=toM?toM[1]:'';
+   var subM=head.match(/subject=(.*)$/); var subject=subM?subM[1].trim():'';
+   if(body||to) out.drafts.push({channel:channel,to:to,subject:subject,body:body});
+  }
+  t=t.replace(re,'');
+ }
+ grab('SEND_EMAIL','email'); grab('SEND_TG','telegram');
+ var optRe=/\[OPTIONS\]([\s\S]*?)\[\/OPTIONS\]/; var om=t.match(optRe);
+ if(om){ om[1].split('\n').forEach(function(line){ line=line.trim(); if(!line) return; var parts=line.split('=>'); if(parts.length<2) return; var label=parts[0].trim(); var msg=parts.slice(1).join('=>').trim(); if(label&&msg&&out.opts.length<4) out.opts.push({label:label,msg:msg,act:'msg'}); }); t=t.replace(optRe,''); }
+ out.clean=t.replace(/\n{3,}/g,'\n\n').trim();
+ return out;
+}
+function awnAutoOpts(txt){
+ if(!txt) return [];
+ if(/[؟?]/.test(txt)) return [{label:'نعم، أكمل',msg:'نعم، أكمل',act:'msg'},{label:'لا، ألغي',msg:'ألغِ',act:'msg'}];
+ return [];
+}
+/* awnSendParse:end */
+function awnApprovalOpts(){ return [{label:'اعتماد وإرسال',act:'approve'},{label:'تعديل الصياغة',act:'edit'},{label:'إلغاء',act:'cancel'}]; }
+function awnOptsHtml(m){
+ var i=msgs.indexOf(m); var html='';
+ if(m.sendDone){ html+='<div class="mut" style="margin-top:8px">'+escHtml(m.sendDone)+'</div>'; }
+ if(m.sendDraft){
+  var d=m.sendDraft;
+  html+='<div class="sendCard"><b>'+(d.channel==='email'?'بريد للإرسال':'رسالة تلغرام للإرسال')+'</b><div>إلى: '+escHtml(d.to||'—')+'</div>';
+  if(d.subject) html+='<div>الموضوع: '+escHtml(d.subject)+'</div>';
+  html+='<div class="sdBody">'+escHtml(d.body||'')+'</div></div>';
+ }
+ if(m.opts&&m.opts.length){
+  html+='<div class="optList">'+m.opts.map(function(o,oi){ var cls=o.act==='approve'?'primary':(o.act==='cancel'?'danger':''); return '<button type="button" class="optBtn '+cls+'" data-i="'+i+'" data-opt="'+oi+'">'+escHtml(o.label)+'</button>'; }).join('')+'</div>';
+ }
+ return html;
+}
+function addBotReply(txt,isLive){
+ var parsed=awnParseSendBlocks(txt||'');
+ var clean=parsed.clean;
+ var m;
+ if(parsed.drafts.length){
+  var d=parsed.drafts[0];
+  m=addMsg('bot', clean||('جهّزت لك مسودة '+(d.channel==='email'?'بريد':'رسالة تلغرام')+' — راجعها واعتمدها أو عدّلها:'), null, !!isLive);
+  m.sendDraft=d; m.opts=awnApprovalOpts();
+ } else {
+  m=addMsg('bot', clean, null, !!isLive);
+  var opts=parsed.opts.length?parsed.opts:awnAutoOpts(clean);
+  if(opts.length) m.opts=opts;
+ }
+ saveChat(); renderChat();
+ return m;
+}
+async function awnApproveSend(idx){
+ var m=msgs[idx]; if(!m||!m.sendDraft) return;
+ var d=m.sendDraft; m.opts=[]; saveChat(); renderChat();
+ try{
+  if(d.channel==='email'){
+   var on=await awnGoogleStatus();
+   if(!on){
+    m.sendDraft=d; m.opts=awnApprovalOpts(); saveChat(); renderChat();
+    var mm=addMsg('bot','لازم تربط Google أولًا عشان أرسل البريد — خلّص الربط وبعدها أرسل المسودة.',null,false);
+    mm.opts=[{label:'ربط Google',act:'google'},{label:'إلغاء الإرسال',act:'cancel'}]; saveChat(); renderChat();
+    return;
+   }
+   await awnGooglePost('/api/google-mail',{action:'send',confirm:true,to:d.to,subject:d.subject||'',body:d.body});
+   m.sendDraft=null; m.sendDone='تم إرسال البريد إلى '+d.to+' ✓';
+   try{ drafts.push({type:'email',title:d.subject||('بريد إلى '+d.to),body:d.body,to:d.to,subject:d.subject||'',bodyText:d.body,when:null,status:'مُرسل عبر Gmail ✓'}); store.set('cm_drafts',drafts); renderD(); }catch(e){}
+   addMsg('bot','تم إرسال البريد إلى '+d.to+' ✓',null,true);
+  } else {
+   await awnGooglePost('/api/telegram-send',{confirm:true,to:d.to||'self',text:d.body});
+   m.sendDraft=null; m.sendDone='تم إرسال رسالة تلغرام ✓';
+   addMsg('bot','تم إرسال رسالة تلغرام ✓',null,true);
+  }
+ }catch(e){
+  m.sendDraft=d; m.opts=awnApprovalOpts();
+  addMsg('bot','تعذّر الإرسال: '+e.message+' — ما انرسل شي. عدّل الصياغة وحاول ثانية أو ألغِ.',null,false);
+ }
+ saveChat(); renderChat();
+}
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('attachMenu').classList.toggle('show'); };
@@ -723,7 +818,7 @@ async function awnAiReply(history){
  return '⚠️ فشل الشبكة/انتهت المهلة ('+(e&&e.name?e.name:'error')+') — تحقق من الاتصال وأعد المحاولة.';
  }
 }
-async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var imgData=attachedImg; var m=addMsg('me',v||'ملف مرفق',f,false,imgData?imgData.preview:null); $('msg').value=''; attachedFile=null; attachedImg=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; saveChat(); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return (x.txt||x.img) && !x.typing; }).slice(-6).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt||'صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية' }; }); if(imgData && hist.length){ hist[hist.length-1].images=[{mime_type:imgData.mime,data:imgData.data}]; } var live = null; var typingRef = null; if(supa && (v||imgData)){ typingRef = addMsg('bot','',null,false); typingRef.typing = true; renderChat(); saveChat(); var st0 = $('aiStatus'); if(st0) st0.textContent = 'الذكاء: جاري الكتابة...'; live = await awnAiReply(hist); var idx = msgs.indexOf(typingRef); if(idx>-1) msgs.splice(idx,1); saveChat(); } addMsg('bot', live || agentReply(v||'صورة'), null, !!(live && live.indexOf('⚠️')!==0)); }
+async function send(){ var v=$('msg').value.trim(); if(!v&&!attachedFile)return; var f=attachedFile; var imgData=attachedImg; var m=addMsg('me',v||'ملف مرفق',f,false,imgData?imgData.preview:null); $('msg').value=''; attachedFile=null; attachedImg=null; $('attachChip').classList.remove('show'); toggleComposer(); setTimeout(function(){ m.status='delivered'; saveChat(); renderChat(); },700); if(supa){ awnLogAiUsage(); } var hist = msgs.filter(function(x){ return (x.txt||x.img) && !x.typing; }).slice(-6).map(function(x){ return { role: x.who==='me' ? 'user' : 'assistant', content: x.txt||'صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية' }; }); if(imgData && hist.length){ hist[hist.length-1].images=[{mime_type:imgData.mime,data:imgData.data}]; } var live = null; var typingRef = null; if(supa && (v||imgData)){ typingRef = addMsg('bot','',null,false); typingRef.typing = true; renderChat(); saveChat(); var st0 = $('aiStatus'); if(st0) st0.textContent = 'الذكاء: جاري الكتابة...'; live = await awnAiReply(hist); var idx = msgs.indexOf(typingRef); if(idx>-1) msgs.splice(idx,1); saveChat(); } addBotReply(live || agentReply(v||'صورة'), !!(live && live.indexOf('⚠️')!==0)); }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 $('scrollDown').onclick=function(){ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); };
 $('scrollUp').onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); };
@@ -739,6 +834,14 @@ function renderPin(){ var p=store.get('cm_pinned',null); var bar=$('pinBar'); if
 $('unpinBtn').onclick=function(){ store.set('cm_pinned',null); renderPin(); showToast('تم إلغاء التثبيت'); };
 document.querySelectorAll('#msgMenu button').forEach(function(b){ b.onclick=function(){ var m=msgs[menuIdx]; var act=b.dataset.act; closeMsgMenu(); if(!m) return; if(act==='copy'){ copyTxt(m.txt||'','تم النسخ ✓'); } else if(act==='fwd'){ copyTxt('مُعاد توجيهه: '+(m.txt||''),'تم نسخ النص — الصقه في رسالة جديدة'); } else if(act==='reply'){ $('msg').value='رد على «'+(m.txt||'').slice(0,80)+'»:\n'; toggleComposer(); $('msg').focus(); } else if(act==='select'){ var bub=$('chat').querySelector('.bub[data-i="'+menuIdx+'"]'); var done=false; try{ if(bub){ var sel2=window.getSelection(); var rng=document.createRange(); rng.selectNodeContents(bub); sel2.removeAllRanges(); sel2.addRange(rng); done=true; } }catch(e){} if(!done){ var ta=document.createElement('textarea'); ta.value=m.txt||''; ta.style.position='fixed'; ta.style.top='-100px'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); } showToast('تم تحديد النص ✓'); } else if(act==='link'){ copyTxt(location.href.split('#')[0]+'#msg-'+(m.at||menuIdx),'تم نسخ الرابط ✓'); } else if(act==='pin'){ store.set('cm_pinned',{txt:m.txt||'',at:m.at||Date.now()}); renderPin(); showToast('تم التثبيت ✓'); } }; });
 $('chat').addEventListener('click',function(e){ var d=e.target.closest('.msgDots'); if(d){ openMsgMenu(+d.dataset.i); } });
+$('chat').addEventListener('click',function(e){ var b=e.target.closest('[data-opt]'); if(!b) return; var idx=+b.dataset.i, oi=+b.dataset.opt; var m=msgs[idx]; if(!m||!m.opts||!m.opts[oi]) return; var opt=m.opts[oi];
+ if(opt.act==='approve'){ awnApproveSend(idx); return; }
+ if(opt.act==='cancel'){ var had=!!m.sendDraft; m.opts=[]; m.sendDraft=null; saveChat(); renderChat(); addMsg('bot', had?'تمام، أُلغيت الإرسال — ما أرسلت شي.':'تمام، ما أرسلت شي.',null,false); return; }
+ if(opt.act==='edit'){ var d=m.sendDraft; m.opts=[]; m.sendDraft=null; saveChat(); renderChat(); if(d){ $('msg').value=d.body||''; toggleComposer(); $('msg').focus(); showToast('عدّل النص واضغط إرسال وأعيد صياغته لك'); } return; }
+ if(opt.act==='google'){ awnGoogleConnect(); return; }
+ if(opt.act==='drafts'){ go('drafts'); return; }
+ $('msg').value=opt.msg||opt.label||''; toggleComposer(); send();
+});
 $('chat').addEventListener('contextmenu',function(e){ var bub=e.target.closest('.bub'); if(bub){ e.preventDefault(); openMsgMenu(+bub.dataset.i); } });
 var pressT=null; $('chat').addEventListener('touchstart',function(e){ var bub=e.target.closest('.bub'); if(!bub) return; pressT=setTimeout(function(){ openMsgMenu(+bub.dataset.i); },550); },{passive:true});
 $('chat').addEventListener('touchend',function(){ if(pressT) clearTimeout(pressT); });
@@ -757,11 +860,11 @@ $('taskForm').onsubmit=e=>{e.preventDefault(); tasks.push({txt:$('taskText').val
 
 // DRAFTS
 let drafts=store.get('cm_drafts',[]);
-function renderD(){ $('draftList').innerHTML=drafts.map((d,i)=>`<div class="item"><div><b>${d.type==='email'?'بريد':'اجتماع'}: ${d.title}</b><small>${d.body||'—'} • ${d.status}</small></div><div><button class="btn2 btnSmall" data-dd="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا مسودات بعد — سوّي مسودة بريد من فوق.</p>'; document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{drafts.splice(+b.dataset.dd,1);store.set('cm_drafts',drafts);renderD()}); }
-function openApprove(d){ pending=d; $('apBody').innerHTML=`<div class="kv"><span>النوع</span><b>${d.type==='email'?'بريد':'تقويم'}</b></div><div class="kv"><span>العنوان</span><b>${d.title}</b></div><div class="kv"><span>التفاصيل</span><b>${d.body||'—'}</b></div><div class="kv"><span>الوقت</span><b>${d.when?new Date(d.when).toLocaleString('ar-YE'):'—'}</b></div>`; $('apModal').classList.add('open'); }
+function renderD(){ $('draftList').innerHTML=drafts.map((d,i)=>`<div class="item"><div><b>${d.type==='email'?'بريد':(d.type==='telegram'?'تلغرام':'اجتماع')}: ${d.title}</b><small>${d.body||'—'} • ${d.status}</small></div><div><button class="btn2 btnSmall" data-dd="${i}">حذف</button></div></div>`).join('')||'<p class="mut">لا مسودات بعد — سوّي مسودة بريد من فوق.</p>'; document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{drafts.splice(+b.dataset.dd,1);store.set('cm_drafts',drafts);renderD()}); }
+function openApprove(d){ pending=d; var typeLbl=d.type==='email'?'بريد':(d.type==='telegram'?'تلغرام':'تقويم'); var rows=`<div class="kv"><span>النوع</span><b>${typeLbl}</b></div>`; if(d.to) rows+=`<div class="kv"><span>إلى</span><b>${d.to}</b></div>`; if(d.subject) rows+=`<div class="kv"><span>الموضوع</span><b>${d.subject}</b></div>`; rows+=`<div class="kv"><span>النص</span><b>${d.bodyText||d.body||'—'}</b></div>`; if(d.when) rows+=`<div class="kv"><span>الوقت</span><b>${new Date(d.when).toLocaleString('ar-YE')}</b></div>`; var hint=(d.type==='telegram')?'بالضغط على «اعتماد» سيتم إرسال الرسالة عبر تلغرام إلى المستلم المربوط بالبوت.':'بالضغط على «اعتماد» سيتم إرسالها فورًا عبر Gmail.'; rows+=`<p class="mut" style="margin-top:8px">${hint}</p>`; $('apBody').innerHTML=rows; $('apModal').classList.add('open'); }
 $('emailForm').onsubmit=e=>{e.preventDefault(); const d={type:'email',title:$('emSub').value||('بريد إلى '+($('emTo').value||'؟')),body:($('emTo').value?('إلى: '+$('emTo').value+' • '):'')+($('emBody').value||''),to:$('emTo').value.trim(),subject:$('emSub').value||'',bodyText:$('emBody').value||'',when:null,status:'بانتظار موافقة'}; drafts.push(d); store.set('cm_drafts',drafts); renderD(); openApprove(d);};
 $('calForm').onsubmit=e=>{e.preventDefault(); const w=$('calWhen').value; const d={type:'cal',title:$('calTitle').value||'اجتماع',body:$('calDesc').value,when:w?new Date(w).getTime():null,startISO:w?new Date(w).toISOString():'',endISO:'',description:$('calDesc').value,status:'بانتظار موافقة'}; drafts.push(d); store.set('cm_drafts',drafts); renderD(); openApprove(d);};
-var _doApprove=async function(){ var d=pending; $('apModal').classList.remove('open'); pending=null; if(!d) return; try{ var on=await awnGoogleStatus(); if(d.type==='email'&&on){ await awnGooglePost('/api/google-mail',{action:'send',to:d.to||'',subject:d.subject||d.title||'',body:d.bodyText||''}); d.status='مُرسل عبر Gmail ✓'; } else if(d.type==='cal'&&on&&d.startISO){ await awnGooglePost('/api/google-cal',{action:'create',title:d.title,start:d.startISO,end:d.endISO||'',description:d.description||d.body||''}); d.status='أُضيف إلى تقويم Google ✓'; } else { d.status='معتمد محلي — لم يُرسل'; } }catch(e){ d.status='تعذّر التنفيذ: '+e.message; } store.set('cm_drafts',drafts); renderD(); };
+var _doApprove=async function(){ var d=pending; $('apModal').classList.remove('open'); pending=null; if(!d) return; try{ if(d.type==='telegram'){ await awnGooglePost('/api/telegram-send',{confirm:true,to:d.to||'self',text:d.bodyText||d.body||''}); d.status='مُرسل عبر تلغرام ✓'; } else { var on=await awnGoogleStatus(); if(d.type==='email'){ if(on){ await awnGooglePost('/api/google-mail',{action:'send',confirm:true,to:d.to||'',subject:d.subject||d.title||'',body:d.bodyText||''}); d.status='مُرسل عبر Gmail ✓'; } else { d.status='لم يُرسل — اربط Google أولًا ثم اعتمد من جديد'; } } else if(d.type==='cal'){ if(on&&d.startISO){ await awnGooglePost('/api/google-cal',{action:'create',title:d.title,start:d.startISO,end:d.endISO||'',description:d.description||d.body||''}); d.status='أُضيف إلى تقويم Google ✓'; } else { d.status='لم يُضف — تحقق من ربط Google والوقت'; } } } }catch(e){ d.status='تعذّر التنفيذ: '+e.message; } store.set('cm_drafts',drafts); renderD(); };
 $('apYes').onclick=_doApprove;
 $('apNo').onclick=()=>{ if(pending){ pending.status='ملغى'; store.set('cm_drafts',drafts); renderD(); } $('apModal').classList.remove('open'); pending=null; };
 
