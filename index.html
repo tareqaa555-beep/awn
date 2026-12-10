@@ -157,6 +157,22 @@ body.dark .bub.bot{background:#1E344F;color:var(--ink);border-color:#243A5A}
 .scrollNav{position:fixed;left:10px;bottom:150px;display:flex;flex-direction:column;gap:8px;z-index:18}
 .scrollNav button{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:20px;color:var(--slate);box-shadow:0 4px 14px rgba(30,42,51,.14);display:none;place-items:center}
 .msgDots{border:0;background:transparent;color:inherit;font-size:18px;padding:2px 6px;border-radius:8px;line-height:1}
+/* awnCodePreview-20261210: كتل الكود — معاينة داخل الفقاعة + فتح برابط + نسخ */
+.codeWrap{margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0B1220;white-space:normal}
+.codeBar{display:flex;gap:6px;flex-wrap:wrap;background:#111A2B;padding:8px;align-items:center}
+.cpBtn{border:0;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer;background:#1E293B;color:#E2E8F0;min-height:34px;font-family:inherit}
+.cpBtn.primary{background:var(--teal);color:#fff}
+.prevWrap{background:#fff}
+.prevFrame{width:100%;height:430px;border:0;background:#fff;display:block}
+.codePre{max-height:260px;overflow:auto;padding:10px;margin:0;font-size:12px;line-height:1.7;color:#CBD5E1;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
+/* awnImgGen-20261210: الصور المولّدة وأزرار التنزيل وشريط التوليد */
+.genPending{display:flex;align-items:center;gap:8px;color:#5B6B7C;padding:6px 2px}
+.imgDlRow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.imgGenBar{display:none;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin:0 0 8px;box-shadow:0 6px 20px rgba(47,74,98,.10);align-items:center}
+.imgGenBar.show{display:flex}
+.imgGenBar input{flex:1;margin:0;min-height:44px}
+.imgBtn{font-size:19px;line-height:1}
+body.dark .imgGenBar{background:#0F1B2D}
 .msgMenu{display:none;position:fixed;right:50%;left:auto;transform:translateX(50%);bottom:96px;width:280px;max-width:86vw;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(30,42,51,.20);z-index:60;padding:6px}
 .msgMenu.show{display:block}
 .msgMenu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 12px;background:none;border:0;font-size:15px;color:var(--ink);text-align:right;min-height:42px;border-radius:12px}
@@ -289,9 +305,10 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="scrollNav" aria-label="التنقل في المحادثة"><button type="button" id="scrollDown" aria-label="النزول لأسفل المحادثة" title="لأسفل المحادثة">↓</button><button type="button" id="scrollUp" aria-label="الصعود لأعلى المحادثة" title="لأعلى المحادثة">↑</button></div>
 <div id="attachMenu" class="attachMenu"><button type="button" data-kind="image">🖼️ صورة</button><button type="button" data-kind="file">📄 ملف</button><button type="button" data-kind="camera">📷 كاميرا</button></div>
 <div id="attachChip" class="attachChip"><img id="attachThumb" class="attachThumb" alt="" hidden><span id="attachIco">📎</span><span id="attachName">ملف جاهز</span><button type="button" class="btn2 btnSmall" id="attachClear">إزالة</button></div>
+<div id="imgGenBar" class="imgGenBar"><input id="imgPrompt" placeholder="اوصف الصورة أو التصميم اللي تريده..." aria-label="وصف الصورة"><button type="button" class="btn2" id="imgGenGo">توليد</button><button type="button" class="btn2 btnSmall" id="imgGenClose">إغلاق</button></div>
 <div class="composer" role="form" aria-label="شريط الدردشة">
 <input type="file" id="filePick" hidden aria-label="اختيار ملف">
-<button type="button" class="plusBtn" id="plusBtn" aria-label="إضافة ملف"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" class="plusBtn" id="plusBtn" aria-label="إضافة ملف"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="plusBtn imgBtn" id="imgBtn" aria-label="توليد صورة">🖼️</button>
 <input id="msg" placeholder="أي خدمات آمر، أنا تحت الخدمة" aria-label="أي خدمات آمر، أنا تحت الخدمة" autocomplete="off">
 <button type="button" class="micBtn" id="micBtn" aria-label="تسجيل صوتي"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
 <button type="button" class="sendBtn" id="sendBtn" aria-label="إرسال" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -760,12 +777,89 @@ let attachedImg=null; // {mime,data,preview,name} — الصورة تُرسل ل
 function addMsg(who,txt,extra,isLive,img){var m={who,txt,at:Date.now(),status:who==='me'?'sending':'delivered',live:!!isLive}; if(extra) m.file=extra; if(img) m.img=img; msgs.push(m); saveChat(); awnChatPush(m); renderChat(); return m;}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function awnLinkPhones(h){ return h.replace(/(\+?[0-9][0-9\s\-]{6,}[0-9])/g, function(m){ var d=m.replace(/[^0-9+]/g,''); return '<a href="tel:'+d+'" style="color:inherit;text-decoration:underline;font-weight:700">📞 '+m+'</a>'; }); }
-function renderChat(){ var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks=m.who==='me'?(m.status==='delivered'?' <span class="checks">✓✓</span>':(m.status==='failed'?' <span class="checks" style="color:#B91C1C">⚠️ تعذّر الرد</span>':' <span class="checks" style="opacity:.7">✓</span>')):''; var file = (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnLinkPhones(escHtml(m.txt)); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+awnOptsHtml(m)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
+/* awnCodePreview-20261210: كتل الكود في ردود عون — معاينة HTML داخل الفقاعة + فتح برابط + نسخ */
+var AWN_CODES={}, AWN_CODE_N=0;
+function awnCodePanel(id,code,isHtml){
+ var bars='<div class="codeBar">';
+ if(isHtml) bars+='<button type="button" class="cpBtn primary cpPrev" data-code="'+id+'">▶ معاينة</button><button type="button" class="cpBtn cpOpen" data-code="'+id+'">فتح المعاينة ↗</button>';
+ bars+='<button type="button" class="cpBtn cpCopy" data-code="'+id+'">نسخ الكود</button></div>';
+ var fr=isHtml?'<div class="prevWrap" hidden><iframe class="prevFrame" sandbox="allow-scripts" title="معاينة التطبيق"></iframe></div>':'';
+ var pre=isHtml?'':'<pre class="codePre">'+escHtml(code)+'</pre>';
+ return '<div class="codeWrap" dir="ltr">'+bars+fr+pre+'</div>';
+}
+function awnMsgBody(txt){
+ var parts=String(txt||'').split(/```(\w*)\n?([\s\S]*?)```/g);
+ var out='',i;
+ for(i=0;i<parts.length;i++){
+  if(i%3===0){ if(parts[i]) out+=awnLinkPhones(escHtml(parts[i])); }
+  else if(i%3===2){ var code=parts[i]; var isHtml=/<html[\s>]|<!doctype/i.test(code); var id='c'+(AWN_CODE_N++); AWN_CODES[id]=code; out+=awnCodePanel(id,code,isHtml); }
+ }
+ return out;
+}
+/* awnImgGen-20261210: توليد الصور + تنزيل JPG/PNG/PDF */
+async function awnGenImage(promptText,target){
+ if(!target) return;
+ target.genPending=true; saveChat(); renderChat();
+ try{
+  if(!supa||!supa.auth) throw new Error('no_session');
+  var sessRes=await supa.auth.getSession();
+  var tok=sessRes&&sessRes.data&&sessRes.data.session&&sessRes.data.session.access_token;
+  if(!tok) throw new Error('no_session');
+  var ctrl=new AbortController(); var to=setTimeout(function(){ctrl.abort();},120000);
+  var res=await fetch('/api/ai-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({prompt:promptText}),signal:ctrl.signal});
+  clearTimeout(to);
+  var d=await res.json().catch(function(){return {};});
+  if(!res.ok||!d.image) throw new Error(d.error||('خطأ '+res.status));
+  target.genPending=false; target.genImg='data:'+(d.mime||'image/png')+';base64,'+d.image; target.genMime=d.mime||'image/png'; if(!target.txt) target.txt='صورة مولّدة ✓'; saveChat(); renderChat();
+ }catch(e){
+  target.genPending=false;
+  var why=(e&&e.message&&e.message!=='no_session')?e.message:'تعذّر توليد الصورة — سجل دخول وأعد المحاولة';
+  target.txt=(target.txt?target.txt+'\n\n':'')+'⚠️ '+why;
+  saveChat(); renderChat(); showToast('تعذّر توليد الصورة — أعد المحاولة.');
+ }
+}
+function awnGenImgHtml(m){
+ if(m.genPending) return '<div class="genPending">جاري توليد الصورة<span class="typingDots"><span></span><span></span><span></span></span></div>';
+ if(!m.genImg) return '';
+ var i=msgs.indexOf(m);
+ return '<img class="chatImg genImg" src="'+m.genImg+'" alt="صورة مولّدة"><div class="imgDlRow"><button type="button" class="cpBtn imgDl" data-imgdl="jpg" data-i="'+i+'">تنزيل JPG</button><button type="button" class="cpBtn imgDl" data-imgdl="png" data-i="'+i+'">تنزيل PNG</button><button type="button" class="cpBtn imgDl" data-imgdl="pdf" data-i="'+i+'">تنزيل PDF</button></div>';
+}
+function awnB64Bytes(b64){ var bin=atob(b64); var a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return a; }
+function awnJpegSize(b){ for(var i=2;i<b.length-8;i++){ if(b[i]!==0xFF) continue; var mk=b[i+1]; if(mk===0xC0||mk===0xC1||mk===0xC2){ return {h:(b[i+5]<<8)|b[i+6],w:(b[i+7]<<8)|b[i+8]}; } if(mk===0xDA) break; var len=(b[i+2]<<8)|b[i+3]; i+=len+1; } return {w:1024,h:1024}; }
+function awnMakePdf(jpeg,w,h){
+ function enc(str){ var a=new Uint8Array(str.length); for(var i=0;i<str.length;i++) a[i]=str.charCodeAt(i)&255; return a; }
+ function cat(parts){ var n=0,i; for(i=0;i<parts.length;i++) n+=parts[i].length; var out=new Uint8Array(n),o=0; for(i=0;i<parts.length;i++){ out.set(parts[i],o); o+=parts[i].length; } return out; }
+ var pw=595.28,ph=841.89; var sc=Math.min((pw-40)/w,(ph-40)/h); var dw=Math.max(1,w*sc),dh=Math.max(1,h*sc); var x=(pw-dw)/2,y=(ph-dh)/2;
+ var content='q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /Im1 Do Q';
+ var dict='<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>';
+ var chunks=[enc('%PDF-1.4\n')],offs=[0],pos=chunks[0].length;
+ function obj(n,body){ offs[n]=pos; var head=enc(n+' 0 obj\n'); chunks.push(head); pos+=head.length; var b2=enc(body+'\nendobj\n'); chunks.push(b2); pos+=b2.length; }
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw.toFixed(2)+' '+ph.toFixed(2)+'] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>');
+ obj(4,'<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+ offs[5]=pos; var h5=enc('5 0 obj\n'+dict+'\nstream\n'); chunks.push(h5); pos+=h5.length; chunks.push(jpeg); pos+=jpeg.length; var e5=enc('\nendstream\nendobj\n'); chunks.push(e5); pos+=e5.length;
+ var xr='xref\n0 6\n0000000000 65535 f \n';
+ for(var n2=1;n2<=5;n2++){ xr+=String(offs[n2]).padStart(10,'0')+' 00000 n \n'; }
+ xr+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n';
+ chunks.push(enc(xr));
+ return cat(chunks);
+}
+function awnDlBlob(blob,name){ var u=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ try{URL.revokeObjectURL(u);}catch(x){} },30000); }
+function awnImgDownload(fmt,dataUrl){
+ if(fmt==='pdf'){
+  var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'); var sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)); cv.width=Math.max(1,Math.round(im.naturalWidth*sc)); cv.height=Math.max(1,Math.round(im.naturalHeight*sc)); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); var b64=cv.toDataURL('image/jpeg',0.92).split(',')[1]||''; var jb=awnB64Bytes(b64); var pdf=awnMakePdf(jb,cv.width,cv.height); awnDlBlob(new Blob([pdf],{type:'application/pdf'}),'awn-image.pdf'); showToast('تم تنزيل PDF ✓'); }; im.onerror=function(){ showToast('تعذّر تجهيز PDF'); }; im.src=dataUrl; return;
+ }
+ if(fmt==='jpg'&&/^data:image\/jpeg;base64,/.test(dataUrl)){ awnDlBlob(new Blob([awnB64Bytes(dataUrl.split(',')[1])],{type:'image/jpeg'}),'awn-image.jpg'); showToast('تم تنزيل JPG ✓'); return; }
+ if(fmt==='png'&&/^data:image\/png;base64,/.test(dataUrl)){ awnDlBlob(new Blob([awnB64Bytes(dataUrl.split(',')[1])],{type:'image/png'}),'awn-image.png'); showToast('تم تنزيل PNG ✓'); return; }
+ var im2=new Image(); im2.onload=function(){ var cv2=document.createElement('canvas'); cv2.width=im2.naturalWidth; cv2.height=im2.naturalHeight; cv2.getContext('2d').drawImage(im2,0,0); cv2.toBlob(function(bl){ if(bl){ awnDlBlob(bl,'awn-image.'+(fmt==='png'?'png':'jpg')); showToast('تم التنزيل ✓'); } },fmt==='png'?'image/png':'image/jpeg',0.92); }; im2.onerror=function(){ showToast('تعذّر التنزيل'); }; im2.src=dataUrl;
+}
+function renderChat(){ AWN_CODES={}; AWN_CODE_N=0; var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks=m.who==='me'?(m.status==='delivered'?' <span class="checks">✓✓</span>':(m.status==='failed'?' <span class="checks" style="color:#B91C1C">⚠️ تعذّر الرد</span>':' <span class="checks" style="opacity:.7">✓</span>')):''; var file = awnGenImgHtml(m) + (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnMsgBody(m.txt); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+awnOptsHtml(m)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
 if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
 /* awnSendFix-20261210: approval send (email+telegram) + tappable options list */
 /* awnSendParse:start */
 function awnParseSendBlocks(txt){
- var out={clean:String(txt||''),drafts:[],opts:[]};
+ var out={clean:String(txt||''),drafts:[],opts:[],gen:[]};
  var t=out.clean;
  function grab(tag,channel){
   var re=new RegExp('\\['+tag+'([^\\]]*)\\]([\\s\\S]*?)\\[\\/'+tag+'\\]','g');
@@ -779,6 +873,9 @@ function awnParseSendBlocks(txt){
   t=t.replace(re,'');
  }
  grab('SEND_EMAIL','email'); grab('SEND_TG','telegram');
+ var giRe=/\[GEN_IMAGE\]([\s\S]*?)\[\/GEN_IMAGE\]/g; var gm;
+ while((gm=giRe.exec(t))){ var gdesc=(gm[1]||'').trim(); if(gdesc) out.gen.push(gdesc); }
+ t=t.replace(giRe,'');
  var optRe=/\[OPTIONS\]([\s\S]*?)\[\/OPTIONS\]/; var om=t.match(optRe);
  if(om){ om[1].split('\n').forEach(function(line){ line=line.trim(); if(!line) return; var parts=line.split('=>'); if(parts.length<2) return; var label=parts[0].trim(); var msg=parts.slice(1).join('=>').trim(); if(label&&msg&&out.opts.length<4) out.opts.push({label:label,msg:msg,act:'msg'}); }); t=t.replace(optRe,''); }
  out.clean=t.replace(/\n{3,}/g,'\n\n').trim();
@@ -819,6 +916,7 @@ function addBotReply(txt,isLive){
   if(opts.length) m.opts=opts;
  }
  saveChat(); renderChat();
+ if(parsed.gen&&parsed.gen.length&&m){ m.genPrompt=parsed.gen[0]; awnGenImage(m.genPrompt,m); }
  return m;
 }
 async function awnApproveSend(idx){
@@ -851,6 +949,11 @@ async function awnApproveSend(idx){
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('attachMenu').classList.toggle('show'); };
+/* awnImgGen-20261210: زر توليد الصورة في شريط الإدخال */
+if($('imgBtn')) $('imgBtn').onclick=function(){ $('imgGenBar').classList.toggle('show'); if($('imgGenBar').classList.contains('show')) $('imgPrompt').focus(); };
+if($('imgGenClose')) $('imgGenClose').onclick=function(){ $('imgGenBar').classList.remove('show'); };
+if($('imgGenGo')) $('imgGenGo').onclick=function(){ var pr=String($('imgPrompt').value||'').trim(); if(!pr){ showToast('اوصف الصورة أولاً'); return; } $('imgGenBar').classList.remove('show'); $('imgPrompt').value=''; addMsg('me',pr,null,true); var bm=addMsg('bot','',null,true); awnGenImage(pr,bm); };
+if($('imgPrompt')) $('imgPrompt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('imgGenGo').click(); } });
 document.querySelectorAll('#attachMenu button').forEach(function(b){ b.onclick=function(){ var kind=b.dataset.kind; var fp=$('filePick'); if(kind==='camera'){ fp.setAttribute('accept','image/*'); fp.setAttribute('capture','environment'); } else if(kind==='image'){ fp.setAttribute('accept','image/*'); fp.removeAttribute('capture'); } else { fp.removeAttribute('accept'); fp.removeAttribute('capture'); } $('attachMenu').classList.remove('show'); fp.click(); }; });
 $('filePick').addEventListener('change',function(){ if(this.files&&this.files[0]){ var f=this.files[0]; attachedFile=f.name; attachedImg=null; var th=$('attachThumb'), ic=$('attachIco'); if(th){th.hidden=true;} if(ic){ic.textContent='📎';} if(f.type&&f.type.indexOf('image/')===0){ var rd=new FileReader(); rd.onload=function(){ var img=new Image(); img.onload=function(){ var max=1024; var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,max/Math.max(w,h)); var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc)); var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cw,ch); var out=cv.toDataURL('image/jpeg',0.85); var base=out.split(',')[1]||''; attachedImg={mime:'image/jpeg',data:base,preview:out,name:f.name}; $('attachName').textContent='صورة: '+f.name; if(ic){ic.textContent='🖼️';} if(th){th.src=out; th.hidden=false;} $('attachChip').classList.add('show'); toggleComposer(); }; img.onerror=function(){ showToast('تعذرت قراءة الصورة — جرّب صورة ثانية.'); }; img.src=rd.result; }; rd.onerror=function(){ showToast('تعذرت قراءة الصورة.'); }; rd.readAsDataURL(f); } else { $('attachName').textContent=f.name; $('attachChip').classList.add('show'); toggleComposer(); } } });
 $('attachClear').onclick=function(){ attachedFile=null; attachedImg=null; $('filePick').value=''; $('attachChip').classList.remove('show'); var th=$('attachThumb'); if(th){th.hidden=true; th.src='';} toggleComposer(); };
@@ -929,6 +1032,14 @@ function renderPin(){ var p=store.get('cm_pinned',null); var bar=$('pinBar'); if
 $('unpinBtn').onclick=function(){ store.set('cm_pinned',null); renderPin(); showToast('تم إلغاء التثبيت'); };
 document.querySelectorAll('#msgMenu button').forEach(function(b){ b.onclick=function(){ var m=msgs[menuIdx]; var act=b.dataset.act; closeMsgMenu(); if(!m) return; if(act==='copy'){ copyTxt(m.txt||'','تم النسخ ✓'); } else if(act==='fwd'){ copyTxt('مُعاد توجيهه: '+(m.txt||''),'تم نسخ النص — الصقه في رسالة جديدة'); } else if(act==='reply'){ $('msg').value='رد على «'+(m.txt||'').slice(0,80)+'»:\n'; toggleComposer(); $('msg').focus(); } else if(act==='select'){ var bub=$('chat').querySelector('.bub[data-i="'+menuIdx+'"]'); var done=false; try{ if(bub){ var sel2=window.getSelection(); var rng=document.createRange(); rng.selectNodeContents(bub); sel2.removeAllRanges(); sel2.addRange(rng); done=true; } }catch(e){} if(!done){ var ta=document.createElement('textarea'); ta.value=m.txt||''; ta.style.position='fixed'; ta.style.top='-100px'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); } showToast('تم تحديد النص ✓'); } else if(act==='link'){ copyTxt(location.href.split('#')[0]+'#msg-'+(m.at||menuIdx),'تم نسخ الرابط ✓'); } else if(act==='pin'){ store.set('cm_pinned',{txt:m.txt||'',at:m.at||Date.now()}); renderPin(); showToast('تم التثبيت ✓'); } }; });
 $('chat').addEventListener('click',function(e){ var d=e.target.closest('.msgDots'); if(d){ openMsgMenu(+d.dataset.i); } });
+/* awnCodePreview-20261210: أزرار كتل الكود — معاينة مدمجة sandbox + فتح برابط Blob + نسخ */
+$('chat').addEventListener('click',function(e){ var b=e.target.closest('[data-code]'); if(!b) return; var code=AWN_CODES[b.dataset.code]||'';
+ if(b.classList.contains('cpCopy')){ copyTxt(code,'تم نسخ الكود ✓'); return; }
+ if(b.classList.contains('cpOpen')){ try{ var u=URL.createObjectURL(new Blob([code],{type:'text/html;charset=utf-8'})); window.open(u,'_blank'); setTimeout(function(){ try{URL.revokeObjectURL(u);}catch(x){} },30000); }catch(x){} return; }
+ if(b.classList.contains('cpPrev')){ var wrap=b.closest('.codeWrap'); if(!wrap) return; var pw=wrap.querySelector('.prevWrap'); var fr=pw&&pw.querySelector('.prevFrame'); if(!pw||!fr) return; if(pw.hidden){ pw.hidden=false; if(!fr.getAttribute('srcdoc')) fr.srcdoc=code; b.textContent='إخفاء المعاينة'; } else { pw.hidden=true; b.textContent='▶ معاينة'; } }
+});
+/* awnImgGen-20261210: أزرار تنزيل الصور المولّدة */
+$('chat').addEventListener('click',function(e){ var b=e.target.closest('[data-imgdl]'); if(!b) return; var m=msgs[+b.dataset.i]; if(m&&m.genImg) awnImgDownload(b.dataset.imgdl,m.genImg); });
 $('chat').addEventListener('click',function(e){ var b=e.target.closest('[data-opt]'); if(!b) return; var idx=+b.dataset.i, oi=+b.dataset.opt; var m=msgs[idx]; if(!m||!m.opts||!m.opts[oi]) return; var opt=m.opts[oi];
  if(opt.act==='approve'){ awnApproveSend(idx); return; }
  if(opt.act==='cancel'){ var had=!!m.sendDraft; m.opts=[]; m.sendDraft=null; saveChat(); renderChat(); addMsg('bot', had?'تمام، أُلغيت الإرسال — ما أرسلت شي.':'تمام، ما أرسلت شي.',null,false); return; }
