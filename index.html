@@ -811,7 +811,7 @@ async function awnGenImage(promptText,target){
   var res=await fetch('/api/ai-image',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({prompt:promptText}),signal:ctrl.signal});
   clearTimeout(to);
   var d=await res.json().catch(function(){return {};});
-  if(!res.ok||!d.image) throw new Error(d.error||('خطأ '+res.status));
+  if(!res.ok||!d.image) throw new Error((d&&d.detail)||d.error||('خطأ '+res.status));
   target.genPending=false; target.genImg='data:'+(d.mime||'image/png')+';base64,'+d.image; target.genMime=d.mime||'image/png'; if(!target.txt) target.txt='صورة مولّدة ✓'; saveChat(); renderChat();
  }catch(e){
   target.genPending=false;

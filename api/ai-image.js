@@ -3,18 +3,23 @@
 // المزوّد: Google Gemini مباشرة (نفس مفتاح GEMINI_API_KEY في
 // بيئة Vercel — لا يُكتب أبدًا في الكود أو GitHub).
 // POST {prompt} + Bearer <Supabase JWT>  →  {image, mime, model}
-// سلسلة نماذج احتياطية: gemini-2.5-flash-image ثم
-// gemini-3-pro-image-preview ثم gemini-2.0-flash-preview-image-generation
+// سلسلة نماذج احتياطية لأخطاء النموذج (404/403/429) لأن الأسماء
+// والتوفر قد تختلف بحسب المفتاح؛ أخطاء النموذج القيّدة لا توقف الرحلة.
+// Google endpoint versions: v1beta and v1
 // ============================================================
 
 const FREE_LIMIT = 20;
 const PRO_LIMIT = 200;
 const TEAM_LIMIT = 1000;
 const IMAGE_MODELS = [
+  "gemini-3.1-flash-image",
+  "gemini-3-pro-image",
   "gemini-2.5-flash-image",
   "gemini-3-pro-image-preview",
   "gemini-2.0-flash-preview-image-generation"
 ];
+const IMAGEN_MODELS = ["imagen-4.0-generate-001", "imagen-4.0-fast-generate-001"];
+const GOOGLE_API_BASES = ["v1beta", "v1"];
 
 function supaConfig() {
   let url = process.env.SUPABASE_URL || "";
@@ -126,46 +131,99 @@ module.exports = async (req, res) => {
   }
 
   // 4) التوليد عبر Gemini مع نماذج احتياطية بالترتيب
-  let image = null, mime = "", usedModel = "", lastErr = "";
-  for (const model of IMAGE_MODELS) {
-    try {
-      const gRes = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
-          })
-        }
-      );
-      if (!gRes.ok) {
-        if (gRes.status === 401 || gRes.status === 403) { lastErr = "key_rejected"; break; }
-        if (gRes.status === 429) { lastErr = "quota"; break; }
-        lastErr = "status_" + gRes.status;
-        continue;
-      }
-      const data = await gRes.json();
-      const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content
-        ? (data.candidates[0].content.parts || [])
-        : [];
-      const imgPart = parts.find(p => p && p.inlineData && p.inlineData.data);
-      if (imgPart) {
-        image = imgPart.inlineData.data;
-        mime = imgPart.inlineData.mimeType || "image/png";
-        usedModel = model;
-        break;
-      }
-      lastErr = "no_image";
-    } catch (e) {
-      lastErr = "network";
+  // الأسباب الشائعة للفشل المحلي-السابق: عدم إرجاع خطأ Google الحقيقي،
+  // والتوقف عند 403/429 بدل المحاولة في النموذج أو النسخة التالية،
+  // وتغيير أولوية/توفر أسماء النماذج. لذلك نجرّب كل نموذج × كل نسخة،
+  // ونحتفظ برسالة الخطأ الحقيقية (آمنة، بلا مفتاح) بعد كل محاولة.
+  let image = null, mime = "", usedModel = "";
+  const attempts = [];
+  function safeErrText(x) {
+    let t = "";
+    try { t = String(x && x.error && x.error.message ? x.error.message : (x && x.message ? x.message : "")); } catch (e) { t = ""; }
+    t = t.replace(/key=[^\s&"']+/gi, "key=[REDACTED]").replace(/AIza[^\s"'&]+/g, "[REDACTED]").trim();
+    return t.slice(0, 220);
+  }
+  function imageFromGoogleData(data, model, status, attempt) {
+    const cands = data && Array.isArray(data.candidates) ? data.candidates : [];
+    const cand = cands[0] || null;
+    const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+    for (const p of parts) {
+      const id = p && (p.inlineData || p.inline_data);
+      if (id && id.data) return { image: id.data, mime: id.mimeType || id.mime_type || "image/png" };
+      if (p && p.imageData && p.imageData.data) return { image: p.imageData.data, mime: p.imageData.mimeType || "image/png" };
     }
+    if (cand && cand.content && cand.content.inlineData && cand.content.inlineData.data) {
+      return { image: cand.content.inlineData.data, mime: cand.content.inlineData.mimeType || "image/png" };
+    }
+    const finish = cand && cand.finishReason ? cand.finishReason : (data && data.finishReason ? data.finishReason : "empty_response");
+    const msg = safeErrText(data) || (cand && cand.finishMessage ? String(cand.finishMessage).slice(0, 220) : finish);
+    attempts.push({ model, status: status || 200, message: msg });
+    return null;
+  }
+  for (const model of IMAGE_MODELS) {
+    for (const version of GOOGLE_API_BASES) {
+      // بعض الموديلات/النسخ تقبل [IMAGE] فقط، وبعضها [TEXT, IMAGE].
+      for (const modalities of [["IMAGE"], ["TEXT", "IMAGE"]]) {
+        try {
+          const gRes = await fetch(
+            "https://generativelanguage.googleapis.com/" + version + "/models/" +
+              encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: { responseModalities: modalities }
+              })
+            }
+          );
+          const data = await gRes.json().catch(() => ({}));
+          if (!gRes.ok) {
+            attempts.push({ model, status: gRes.status, message: safeErrText(data) || ("HTTP " + gRes.status) });
+            continue;
+          }
+          const got = imageFromGoogleData(data, model, 200);
+          if (got) { image = got.image; mime = got.mime; usedModel = model; break; }
+        } catch (e) {
+          attempts.push({ model, status: 0, message: "network_error" });
+        }
+      }
+      if (image) break;
+    }
+    if (image) break;
+  }
+  // Imagen API الاحتياطي على نفس المفتاح إذا لم تتوفر نماذج Gemini المصورة.
+  for (const model of (!image ? IMAGEN_MODELS : [])) {
+    for (const version of GOOGLE_API_BASES) {
+      try {
+        const gRes = await fetch(
+          "https://generativelanguage.googleapis.com/" + version + "/models/" +
+            encodeURIComponent(model) + ":predict?key=" + encodeURIComponent(apiKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({
+              instances: [{ prompt: prompt }],
+              parameters: { numberOfImages: 1, outputOptions: { mimeType: "image/png" } }
+            })
+          }
+        );
+        const data = await gRes.json().catch(() => ({}));
+        if (!gRes.ok) {
+          attempts.push({ model, status: gRes.status, message: safeErrText(data) || ("HTTP " + gRes.status) });
+          continue;
+        }
+        const pred = data && Array.isArray(data.predictions) ? data.predictions[0] : null;
+        if (pred && pred.bytesBase64Encoded) { image = pred.bytesBase64Encoded; mime = "image/png"; usedModel = model; break; }
+        attempts.push({ model, status: 200, message: "no_prediction" });
+      } catch (e) { attempts.push({ model, status: 0, message: "network_error" }); }
+    }
+    if (image) break;
   }
 
   if (!image) {
-    res.status(502).json({ error: "image_failed", detail: lastErr });
+    const detail = attempts.slice(-3).map(a => a.model + " " + (a.status || "network") + ": " + (a.message || "no_image")).join(" | ").slice(0, 650);
+    res.status(502).json({ error: "image_failed", detail });
     return;
   }
 
