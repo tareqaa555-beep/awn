@@ -1,8 +1,5 @@
 {
   "functions": {
     "api/ai-image.js": { "maxDuration": 120 }
-  },
-  "rewrites": [
-    { "source": "/preview/:id", "destination": "/api/preview?id=:id" }
-  ]
+  }
 }
