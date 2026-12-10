@@ -642,6 +642,35 @@ let mode='login', pending=null, supa=null;
 const cfg=window.__CM_SUPABASE__||{};
 const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey && !String(cfg.anonKey).includes('PUT_YOUR');
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
+let awnSupaPromise=null;
+function awnLoadScript(src, ms){ return new Promise(function(resolve){ var done=false; function finish(ok){ if(done) return; done=true; try{ s.remove(); }catch(e){} resolve(ok); } var s=document.createElement('script'); s.src=src; s.onload=function(){ finish(true); }; s.onerror=function(){ finish(false); }; document.head.appendChild(s); setTimeout(function(){ finish(false); }, ms||9000); }); }
+async function awnEnsureSupa(){
+ if(supa) return supa;
+ if(awnSupaPromise) return awnSupaPromise;
+ awnSupaPromise=(async function(){
+  if(!liveSupa) return null;
+  if(!window.supabase){
+   var ok=await awnLoadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',9000);
+   if(!ok) await awnLoadScript('https://unpkg.com/@supabase/supabase-js@2',9000);
+  }
+  if(window.supabase){ try{ supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){ supa=null; } }
+  if(supa){ var st=$('supaStatus'); if(st) st.textContent='متصل بـ Supabase — الذكاء: حي (Gemini)'; }
+  return supa;
+ })();
+ return awnSupaPromise;
+}
+async function awnRepairLocalSession(){
+ if(!supa) return false;
+ try{
+  var g=await supa.auth.getSession();
+  if(g&&g.data&&g.data.session&&g.data.session.user){
+   var u=g.data.session.user; var em=u.email||'';
+   store.set('cm_user',{name:(u.user_metadata&&u.user_metadata.display_name)||em.split('@')[0], email:em, mode:'supabase'});
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
 $('supaStatus').textContent = supa? 'متصل بـ Supabase — الذكاء: حي (Gemini)' : 'جاري الاتصال بـ Supabase…';
 function user(){return store.get('cm_user',null)}
 function showApp(){ document.body.classList.remove('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=true; $('appBox').hidden=false; if(window.awnSyncPull) window.awnSyncPull(); if(typeof loadChatLocal==='function') msgs=loadChatLocal(); $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} awnForceBottom=true; renderAll(); renderAvatar(); requestAnimationFrame(function(){ window.scrollTo(0,document.body.scrollHeight); }); }
@@ -649,7 +678,10 @@ function showAuth(){ document.body.classList.add('auth'); var _lb=$('landingBox'
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
 $('authForm').onsubmit=async e=>{e.preventDefault(); const email=$('aEmail').value.trim(), pass=$('aPass').value, name=$('aName').value.trim()||email.split('@')[0];
+ try{ await awnEnsureSupa(); }catch(e){}
+ if(supa && user() && user().mode!=='supabase'){ await awnRepairLocalSession(); }
  if(supa){ try{ const {data,error}= mode==='reg'? await supa.auth.signUp({email,password:pass}) : await supa.auth.signInWithPassword({email,password:pass}); if(error) throw error; if(mode==='reg'&&!data.session){ $('authMsg').textContent='تم إنشاء الحساب — أكّد بريدك من رسالة الإيميل ثم سجّل دخول.'; return;} store.set('cm_user',{name,email,mode:'supabase'}); showApp(); await awnEnsureProfile(); return;}catch(err){ $('authMsg').textContent='خطأ: '+err.message; return;} }
+ if(liveSupa && !supa){ $('authMsg').textContent='تعذّر الاتصال بخدمة الدخول — تحقق من الإنترنت وأعد المحاولة.'; return; }
  if(!email.includes('@')||pass.length<6){$('authMsg').textContent='أدخل بريد صحيح وكلمة 6 حروف فأكثر.';return;}
  store.set('cm_user',{name,email,mode:'local'}); $('authMsg').textContent=''; showApp(); };
 
@@ -702,6 +734,7 @@ async function awnLogAiUsage(){
  }catch(e){}
 }
 (async function awnRestore(){
+ try{ await awnEnsureSupa(); }catch(e){}
  if(!supa) return;
  try{
  const {data:{session}} = await supa.auth.getSession();
@@ -1010,7 +1043,9 @@ async function send(){
  var f=attachedFile, imgData=attachedImg;
  var m=addMsg('me',v||'ملف مرفق',f,false,imgData?imgData.preview:null);
  $('msg').value=''; attachedFile=null; attachedImg=null; $('attachChip').classList.remove('show'); toggleComposer();
- if(!supa){ m.status='failed'; saveChat(); renderChat(); addBotReply('⚠️ المحادثة الحية تحتاج اتصال الحساب. سجّل الدخول ثم أعد إرسال رسالتك.',false); sendBusy=false; if(sendButton)sendButton.disabled=false; return; }
+ try{ await awnEnsureSupa(); }catch(e){}
+ if(supa && user() && user().mode!=='supabase'){ await awnRepairLocalSession(); }
+ if(!supa){ m.status='failed'; saveChat(); renderChat(); addBotReply('⚠️ تعذّر الاتصال بخدمة الحساب — لم تصل مكتبة الدخول. تحقق من الإنترنت وأعد تحميل الصفحة ثم أعد الإرسال.',false); sendBusy=false; if(sendButton)sendButton.disabled=false; return; }
  if(supa){ awnLogAiUsage(); }
  var hist=msgs.filter(function(x){ return (x.txt||x.img)&&!x.typing&&!x.w; }).slice(-6).map(function(x){ return {role:x.who==='me'?'user':'assistant',content:x.txt||'صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية'}; });
  if(imgData&&hist.length) hist[hist.length-1].images=[{mime_type:imgData.mime,data:imgData.data}];
