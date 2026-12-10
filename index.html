@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عون">
-<meta name="description" content="عون — Awn مساعدك الذكي مجاناً للعامة">
+<meta name="description" content="عون — سكرتيرك الخاص ومدير أعمالك">
 <meta property="og:type" content="website">
 <meta property="og:title" content="عون | سكرتيرك الخاص ومدير أعمالك">
 <meta property="og:description" content="سكرتيرك الخاص ومدير أعمالك. مساعد ذكي يمني بلهجة مفهومة.">
@@ -256,25 +256,12 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </header>
 <div class="brandLine" id="brandLine"><div class="mut" style="font-size:12px">عون • v2 • <span class="badge" id="userBadge">زائر</span></div></div>
 
-<!-- LANDING -->
-<section id="landingBox" class="loginCard loginWrap" style="margin-top:14px;text-align:center">
-<h1 style="margin:4px 0;font-size:30px;font-weight:800">عون <small style="font-size:16px;color:var(--mut)">AWN</small></h1>
-<p class="loginTag" style="font-size:20px;font-weight:700;color:var(--teal)">سكرتيرك الخاص ومدير أعمالك</p>
-<p class="mut" style="font-size:15px">مساعدك الذكي باللهجة اليمنية المفهومة: تذكيرات، مهام، مسودات بريد، تلخيص وترجمة، وأسئلة — كلها من محادثة واحدة.</p>
-<div class="chips" style="justify-content:center;flex-wrap:wrap">
-<span class="chip">💬 محادثة حية</span><span class="chip">⏰ تذكيرات</span><span class="chip">✅ مهام</span><span class="chip">🖼️ قراءة صور</span><span class="chip">🔊 قراءة صوتية</span>
-</div>
-<button class="btn" id="landingStart" style="margin-top:10px">ابدأ مجاناً</button>
-<button class="btn2" id="landingShare" style="margin-top:8px;width:100%">شارك عون مع صديق</button>
-<p class="mut" style="font-size:12px">مجاناً للعامة — تثبّته على جوالك كتطبيق من المتصفح.</p>
-</section>
-
 <!-- AUTH -->
-<section id="authBox" class="loginCard loginWrap" style="margin-top:14px" hidden>
+<section id="authBox" class="loginCard loginWrap" style="margin-top:14px">
 <img class="logoFull" src="awn-logo.webp" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 96 96\'%3E%3Ccircle cx=\'48\' cy=\'48\' r=\'44\' fill=\'%230F766E\'/%3E%3Ctext x=\'48\' y=\'62\' font-size=\'34\' font-weight=\'bold\' fill=\'white\' text-anchor=\'middle\' font-family=\'Arial\'%3E%D8%B9%D9%88%D9%86%3C/text%3E%3C/svg%3E'" alt="عون — سكرتيرك الخاص ومدير أعمالك">
 <div class="loginName">عـون <small>AWN</small></div>
 <p class="loginTag">سكرتيرك الخاص ومدير أعمالك</p>
-<p class="mut">سجّل بالإيميل وابدأ مجاناً.</p>
+<p class="mut">سجّل بالإيميل.</p>
 <span class="badge" id="supaStatus">جاري الاتصال بـ Supabase…</span>
 <div class="tabs" style="margin-top:12px">
 <button type="button" id="tLogin" class="on">دخول</button><button type="button" id="tReg">تسجيل جديد</button>
@@ -658,7 +645,7 @@ try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,c
 $('supaStatus').textContent = supa? 'متصل بـ Supabase — الذكاء: حي (Gemini)' : 'جاري الاتصال بـ Supabase…';
 function user(){return store.get('cm_user',null)}
 function showApp(){ document.body.classList.remove('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=true; $('appBox').hidden=false; if(window.awnSyncPull) window.awnSyncPull(); if(typeof loadChatLocal==='function') msgs=loadChatLocal(); $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} awnForceBottom=true; renderAll(); renderAvatar(); requestAnimationFrame(function(){ window.scrollTo(0,document.body.scrollHeight); }); }
-function showAuth(){ document.body.classList.add('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=false; $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
+function showAuth(){ document.body.classList.add('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
 $('authForm').onsubmit=async e=>{e.preventDefault(); const email=$('aEmail').value.trim(), pass=$('aPass').value, name=$('aName').value.trim()||email.split('@')[0];
