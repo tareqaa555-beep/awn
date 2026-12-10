@@ -357,12 +357,13 @@ html,body{overflow-x:hidden}
 <!-- INTEGRATIONS -->
 <section class="view" data-v="integrations" hidden><div class="card">
 <button class="backBtn" data-back="more">‹ رجوع</button>
-<h2>الربط والمنصات</h2>
+<h2>الاتصالات والربط</h2>
 <p class="mut">تلغرام: الويب هوك جاهز، يحتاج <b>TELEGRAM_BOT_TOKEN</b> في Vercel. واتساب: الويب هوك جاهز — يحتاج رقماً رسمياً و <b>WHATSAPP_ACCESS_TOKEN</b> وموافقة Meta.</p>
 <div class="intCard"><h3>واتساب</h3><span class="simBadge">قيد التفعيل</span><p class="mut">بعد التفعيل: عون يرد على رسائلك داخل واتساب. الكود جاهز — ينقصه رقم رسمي وتوكن وموافقة Meta.</p><button class="btn2 demoLink" data-name="واتساب">الربط</button><p class="mut demoMsg"></p></div>
 <div class="intCard"><h3>تلغرام</h3><span class="simBadge" id="tStatusTxt">غير مربوط</span><p class="mut">بعد الربط: عون يرد عليك في تلغرام باسمك، ويذكّرك بمهامك وتذكيراتك.</p><button class="btn2" id="tgConnectBtn">ربط تلغرام</button><p class="mut" id="tgMsg"></p><div id="tgLinkBox" hidden><p class="mut">افتح الرابط في تلغرام وأرسل الررمز:</p><p><a id="tgLink" href="#" target="_blank" rel="noopener">فتح تلغرام</a></p><p class="mut">الرمز: <b id="tgCode"></b></p><button class="btn2 btnSmall" id="tgCopyBtn">نسخ الرابط</button><p class="mut" id="tgWait"></p></div></div>
 <div class="intCard"><h3>البريد Gmail</h3><span class="simBadge" id="gStatusTxt">غير مربوط</span><p class="mut">اقرأ بريدك، أنشئ المسودات من قسم المسودات، وأرسل بعد موافقتك فقط.</p><button class="btn2" id="gConnectBtn">ربط Google</button><p class="mut" id="gMsg"></p><div id="gInboxBox" hidden><div class="row" style="margin-top:8px"><input id="gQ" placeholder="بحث في البريد" aria-label="بحث في البريد" style="flex:1"><button class="btn2 btnSmall" id="gLoadBtn">تحميل</button></div><div id="gInbox" style="margin-top:8px"><p class="mut">اضغط تحميل لعرض أحدث الرسائل.</p></div><div id="gView" style="margin-top:6px"></div></div></div>
 <div class="intCard"><h3>التقويم Calendar</h3><span class="simBadge" id="cStatusTxt">غير مربوط</span><p class="mut">مواعيدك القادمة، وإضافة موعد جديد إلى تقويم Google.</p><button class="btn2" id="cConnectBtn">ربط Google</button><p class="mut" id="cMsg"></p><div id="cBox" hidden><button class="btn2 btnSmall" id="cLoadBtn" style="width:100%;margin-top:8px">تحميل المواعيد القادمة</button><div id="cList" style="margin-top:8px"></div><div style="margin-top:10px"><input id="cEvTitle" placeholder="عنوان الموعد" aria-label="عنوان الموعد"><input id="cEvStart" type="datetime-local" aria-label="بداية الموعد"><input id="cEvEnd" type="datetime-local" aria-label="نهاية الموعد"><textarea id="cEvDesc" rows="2" placeholder="وصف" aria-label="وصف"></textarea><button class="btn" id="cEvAddBtn">إضافة الموعد</button></div></div></div>
+<div class="intCard"><h3>موقع المؤسسة</h3><span class="simBadge" id="siteStatusTxt">غير مربوط</span><p class="mut">اربط موقع المؤسسة (WordPress) ليُديره عون: ينشر مقالاته ويحرّرها من هنا.</p><div style="margin-top:8px"><input id="siteUrl" type="url" placeholder="رابط الموقع — مثال: https://example.com" aria-label="رابط الموقع"><input id="siteUser" placeholder="اسم مستخدم WordPress" aria-label="اسم مستخدم WordPress"><input id="sitePass" type="password" placeholder="كلمة مرور التطبيق Application Password" aria-label="كلمة مرور التطبيق"></div><button class="btn2" id="siteSaveBtn" style="margin-top:8px">حفظ واختبار الاتصال</button><p class="mut" id="siteMsg"></p><div id="siteBox" hidden><div style="margin-top:8px"><input id="postTitle" placeholder="عنوان المقال" aria-label="عنوان المقال"><textarea id="postBody" rows="4" placeholder="نص المقال" aria-label="نص المقال"></textarea><div class="row" style="gap:8px;margin-top:6px"><button class="btn2 btnSmall" id="postDraftBtn">حفظ مسودة</button><button class="btn2 btnSmall" id="postPubBtn">نشر المقال</button><button class="btn2 btnSmall" id="postAiBtn">اكتب المقال بالذكاء</button></div><p class="mut" id="postMsg"></p></div></div></div>
 <div class="intCard"><h3>الموقع والتصفح</h3><span class="simBadge">حي</span><p class="mut">الصق رابطًا واطلب ملخصه — الذكاء يلخص من معرفته.</p><button class="btn2" onclick="document.querySelector('[data-go=research]').click()">افتح تلخيص رابط</button></div>
 <div class="intCard"><h3>Drive / ملفات</h3><span class="soonBadge">قريباً</span><p class="mut">رفع وتلخيص ملفات PDF ونصوص. ذلحين ارفع النص فقط.</p><button class="btn2 demoLink" data-name="Drive">الربط</button><p class="mut demoMsg"></p></div>
 </div></section>
@@ -460,9 +461,8 @@ html,body{overflow-x:hidden}
 
 <div class="setGroupLab">الاتصالات والربط</div>
 <div class="setCard">
-<button type="button" class="setRow" data-go="integrations"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7v4M17.5 14v7"/></svg></span><span class="sTxt"><b>الموصّلات Connectors</b><small>تلغرام/واتساب</small></span><span class="chevS">‹</span></button>
+<button type="button" class="setRow" data-go="integrations"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7v4M17.5 14v7"/></svg></span><span class="sTxt"><b>الاتصالات والربط</b><small>تلغرام، واتساب، جوجل، موقع المؤسسة</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="devRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="13" height="12" rx="2"/><rect x="16" y="10" width="6" height="10" rx="2"/></svg></span><span class="sTxt"><b>ربط الأجهزة Connect devices</b><small>قريباً</small></span><span class="chevS">‹</span></button>
-<button type="button" class="setRow" data-go="integrations"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3C3.4 13.5 3 12.5 3 11.5A8.5 8.5 0 0 1 11.5 3h1A8.38 8.38 0 0 1 21 11.5z"/></svg></span><span class="sTxt"><b>القنوات Channels</b><small>تلغرام جاهز — أضف التوكن، واتساب: الكود جاهز — ينقصه التوكن والموافقة</small></span><span class="chevS">‹</span></button>
 </div>
 
 <div class="setGroupLab">عام</div>
@@ -1237,6 +1237,7 @@ function settingsDemo(msg){
  supportRow:'الدعم: راسلنا عبر القنوات الرسمية بعد تفعيل الربط — لا يوجد إرسال حقيقي هنا.',
  discordRow:'رابط Discord قريباً — انضم لاحقاً عند الإطلاق.'
  };
+ if(id==='proRow'){ go('subs'); return; }
  if(id==='linkRow'){ try{ navigator.clipboard&&navigator.clipboard.writeText(location.href); }catch(e){} settingsDemo('تم نسخ رابط عون. أرسله للعامة.'); return; } settingsDemo(msgs[id]||'');
  });
 });
@@ -1270,6 +1271,61 @@ async function awnTelegramConnect(){ var msg=$('tgMsg'); if(!msg) return; try{ v
 async function awnGmailList(){ var box=$('gInbox'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; var q=($('gQ')&&$('gQ').value.trim())||''; try{ var d=await awnGooglePost('/api/google-mail',{action:'list',q:q}); var list=d.emails||[]; box.innerHTML=list.length?list.map(function(m){ return '<div class="item"><div><b>'+escHtml(m.subject||'(بدون عنوان)')+'</b><small>'+escHtml(m.from||'')+' • '+escHtml(m.date||'')+'</small><p class="mut" style="margin:2px 0">'+escHtml(m.snippet||'')+'</p></div><div><button class="btn2 btnSmall" data-gid="'+m.id+'">قراءة</button></div></div>'; }).join(''):'<p class="mut">لا رسائل بعد — جرّب تحميل مرة ثانية.</p>'; box.querySelectorAll('[data-gid]').forEach(function(b){ b.onclick=function(){ awnGmailGet(b.dataset.gid); }; }); }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
 async function awnGmailGet(id){ var box=$('gView'); if(!box) return; box.innerHTML='<p class="mut">جارٍ فتح الرسالة...</p>'; try{ var d=await awnGooglePost('/api/google-mail',{action:'get',id:id}); box.innerHTML='<div class="item"><div><b>'+escHtml(d.subject||'(بدون عنوان)')+'</b><small>'+escHtml(d.from||'')+' • '+escHtml(d.date||'')+'</small><p style="white-space:pre-wrap;margin:6px 0 0">'+escHtml(d.body||'')+'</p></div></div>'; }catch(e){ box.innerHTML='<p class="mut">تعذّر فتح الرسالة: '+escHtml(e.message)+'</p>'; } }
 async function awnCalList(){ var box=$('cList'); if(!box) return; box.innerHTML='<p class="mut">جارٍ التحميل...</p>'; try{ var d=await awnGooglePost('/api/google-cal',{action:'list'}); var list=d.events||[]; box.innerHTML=list.length?list.map(function(e){ return '<div class="item"><div><b>'+escHtml(e.title)+'</b><small>'+escHtml(e.start||'')+(e.location?(' • '+escHtml(e.location)):'')+'</small>'+(e.description?('<p class="mut" style="margin:2px 0">'+escHtml(e.description)+'</p>'):'')+'</div></div>'; }).join(''):'<p class="mut">لا مواعيد قادمة — سوّي موعد جديد من فوق يا ذهين.</p>'; }catch(e){ box.innerHTML='<p class="mut">تعذّر التحميل: '+escHtml(e.message)+'</p>'; } }
+/* موقع المؤسسة — WordPress REST: ربط + نشر مقالات */
+function awnSiteCfg(){ try{ return store.get('cm_site',null); }catch(e){ return null; } }
+function awnSiteMsg(t){ var m=$('siteMsg'); if(m) m.textContent=t; }
+function awnPostMsg(t){ var m=$('postMsg'); if(m) m.textContent=t; }
+function awnSiteFetch(path){
+ var c=awnSiteCfg(); if(!c) return Promise.reject(new Error('اربط الموقع أولاً'));
+ var auth=btoa(unescape(encodeURIComponent((c.user||'')+':'+(c.pass||''))));
+ return fetch(c.url+path,{headers:{'Authorization':'Basic '+auth}});
+}
+function awnSiteRender(){
+ var c=awnSiteCfg(); var st=$('siteStatusTxt'); if(st) st.textContent=c?'مربوط':'غير مربوط';
+ var box=$('siteBox'); if(box) box.hidden=!c;
+ if(c){ var u=$('siteUrl'),n=$('siteUser'),ps=$('sitePass'); if(u&&!u.value)u.value=c.url; if(n&&!n.value)n.value=c.user; }
+}
+var _ssb=$('siteSaveBtn'); if(_ssb) _ssb.onclick=function(){
+ var url=(($('siteUrl')||{}).value||'').trim().replace(/\/+$/,''), user=(($('siteUser')||{}).value||'').trim(), pass=(($('sitePass')||{}).value||'').trim();
+ if(!url||!user||!pass){ awnSiteMsg('أدخل الرابط واسم المستخدم وكلمة مرور التطبيق.'); return; }
+ try{ store.set('cm_site',{url:url,user:user,pass:pass}); }catch(e){ awnSiteMsg('تعذّر الحفظ في هذا المتصفح.'); return; }
+ awnSiteMsg('جارٍ اختبار الاتصال…');
+ awnSiteFetch('/wp-json/wp/v2/users/me').then(function(r){
+   if(r.ok){ awnSiteMsg('متصل بالموقع ✓ — اكتب مقالًا وانشره من هنا.'); }
+   else{ awnSiteMsg('تم الحفظ؛ الاختبار رجّع حالة '+r.status+' — تحقق من اسم المستخدم وكلمة مرور التطبيق، ثم جرّب النشر.'); }
+   awnSiteRender();
+ }).catch(function(e){
+   awnSiteMsg('تم الحفظ؛ تعذّر الوصول من المتصفح (CORS محتمل) — إن ظهر نفس الخطأ عند النشر ففعّل CORS على موقعك أو أرسل النص يدويًا من لوحة WordPress.');
+   awnSiteRender();
+ });
+};
+function awnSitePublish(status){
+ var c=awnSiteCfg(); if(!c){ awnPostMsg('اربط الموقع أولاً.'); return; }
+ var title=(($('postTitle')||{}).value||'').trim(), body=(($('postBody')||{}).value||'').trim();
+ if(!title||!body){ awnPostMsg('أدخل العنوان والنص أولاً.'); return; }
+ awnPostMsg('جارٍ الإرسال…');
+ var auth=btoa(unescape(encodeURIComponent((c.user||'')+':'+(c.pass||''))));
+ fetch(c.url+'/wp-json/wp/v2/posts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Basic '+auth},body:JSON.stringify({title:title,content:body,status:status})})
+ .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,st:r.status,d:d}; }); })
+ .then(function(x){
+   if(x.ok){ awnPostMsg((status==='publish'?'تم النشر ✓ ':'تم حفظ المسودة ✓ ')+(x.d.link?('الرابط: '+x.d.link):'')); if(status==='publish'){ $('postTitle').value=''; $('postBody').value=''; } }
+   else{ awnPostMsg('فشل الإرسال ('+x.st+') — '+(x.d&&x.d.message?x.d.message:'تحقق من بيانات الربط والصلاحيات')+'.'); }
+ })
+ .catch(function(e){ awnPostMsg('تعذّر الاتصال بالموقع — تحقق من الرابط أو فعّل CORS.'); });
+}
+var _spb=$('postPubBtn'); if(_spb) _spb.onclick=function(){ awnSitePublish('publish'); };
+var _sdb=$('postDraftBtn'); if(_sdb) _sdb.onclick=function(){ awnSitePublish('draft'); };
+var _sai=$('postAiBtn'); if(_sai) _sai.onclick=async function(){
+ var title=(($('postTitle')||{}).value||'').trim();
+ if(!title){ awnPostMsg('اكتب عنوان المقال أولاً، وبعدها يكتب لك عون النص.'); return; }
+ if(!supa){ awnPostMsg('سجّل الدخول أولاً ليعمل الذكاء.'); return; }
+ awnPostMsg('عون يكتب المقال…');
+ try{
+   var reply=await awnAiReply([{role:'user',content:'اكتب مقالًا عربيًا واضحًا بعنوان "'+title+'" — 300 كلمة تقريبًا، لغة عربية فصيحة بأسلوب ودي، بدون عناوين ماركداون.'}]);
+   if(reply&&reply.length>50){ $('postBody').value=reply; awnPostMsg('جاهز ✓ — راجعه ثم انشره.'); } else awnPostMsg('لم يصل نص كامل — أعد المحاولة.');
+ }catch(e){ awnPostMsg('تعذّر الكتابة: '+e.message); }
+};
+awnSiteRender();
 var _gcb=$('gConnectBtn'); if(_gcb) _gcb.onclick=awnGoogleConnect;
 var _tcb=$('tgConnectBtn'); if(_tcb) _tcb.onclick=awnTelegramConnect;
 var _cpb=$('tgCopyBtn'); if(_cpb) _cpb.onclick=function(){ var a=$('tgLink'); if(a&&a.href){ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(a.href); showToast('نُسخ الرابط.'); } else { var ta=document.createElement('textarea'); ta.value=a.href; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast('نُسخ الرابط.'); }catch(e){ showToast('تعذّر النسخ.'); } document.body.removeChild(ta); } } };
