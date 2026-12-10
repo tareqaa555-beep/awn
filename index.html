@@ -657,7 +657,7 @@ const liveSupa = cfg.url && !String(cfg.url).includes('PUT_YOUR') && cfg.anonKey
 try{ if(liveSupa && window.supabase) supa=window.supabase.createClient(cfg.url,cfg.anonKey); }catch(e){supa=null}
 $('supaStatus').textContent = supa? 'متصل بـ Supabase — الذكاء: حي (Gemini)' : 'جاري الاتصال بـ Supabase…';
 function user(){return store.get('cm_user',null)}
-function showApp(){ document.body.classList.remove('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=true; $('appBox').hidden=false; if(window.awnSyncPull) window.awnSyncPull(); if(typeof loadChatLocal==='function') msgs=loadChatLocal(); $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} renderAll(); renderAvatar(); }
+function showApp(){ document.body.classList.remove('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=true; $('authBox').hidden=true; $('appBox').hidden=false; if(window.awnSyncPull) window.awnSyncPull(); if(typeof loadChatLocal==='function') msgs=loadChatLocal(); $('userBadge').textContent=user()?.name||'عون'; var u=user(); var an=$('accName'), am=$('accMail'); if(an&&u){an.textContent=u.name||'مستخدم';} if(am&&u){am.textContent=u.email||'';} awnForceBottom=true; renderAll(); renderAvatar(); requestAnimationFrame(function(){ window.scrollTo(0,document.body.scrollHeight); }); }
 function showAuth(){ document.body.classList.add('auth'); var _lb=$('landingBox'); if(_lb) _lb.hidden=false; $('authBox').hidden=false; $('appBox').hidden=true; $('userBadge').textContent='زائر'; }
 $('tLogin').onclick=()=>{mode='login';$('tLogin').classList.add('on');$('tReg').classList.remove('on');$('nameField').hidden=true};
 $('tReg').onclick=()=>{mode='reg';$('tReg').classList.add('on');$('tLogin').classList.remove('on');$('nameField').hidden=false};
@@ -749,13 +749,15 @@ const SUBS=['drafts','research','subs','dl','integrations','services','search','
 function go(t){
  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x.dataset.t===t || (SUBS.includes(t)&&x.dataset.t==='more')));
  document.querySelectorAll('.view').forEach(v=>v.hidden=(v.dataset.v!==t));
- window.scrollTo({top:0});
+ if(t==='chat'){ awnForceBottom=true; requestAnimationFrame(function(){ window.scrollTo(0,document.body.scrollHeight); }); }
+ else window.scrollTo({top:0});
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
 
 // CHAT
+var awnForceBottom=false;
 /* chatFix-20261210: per-user chat persistence — localStorage per account + Supabase conversations/messages (tables in schema.sql); welcome only for new users with no history */
 function awnChatKey(){ var u=user(); return 'cm_chat_'+(u&&u.email?String(u.email).toLowerCase():'guest'); }
 function saveChat(){ try{ store.set(awnChatKey(), msgs.map(function(x){ var c={who:x.who,txt:x.txt,at:x.at,status:x.status,live:x.live}; if(x.w)c.w=1; if(x.file)c.file=x.file; if(x.opts&&x.opts.length)c.opts=x.opts; if(x.sendDraft)c.sendDraft=x.sendDraft; if(x.sendDone)c.sendDone=x.sendDone; return c; }).slice(-80)); }catch(e){} }
@@ -855,7 +857,7 @@ function awnImgDownload(fmt,dataUrl){
  var im2=new Image(); im2.onload=function(){ var cv2=document.createElement('canvas'); cv2.width=im2.naturalWidth; cv2.height=im2.naturalHeight; cv2.getContext('2d').drawImage(im2,0,0); cv2.toBlob(function(bl){ if(bl){ awnDlBlob(bl,'awn-image.'+(fmt==='png'?'png':'jpg')); showToast('تم التنزيل ✓'); } },fmt==='png'?'image/png':'image/jpeg',0.92); }; im2.onerror=function(){ showToast('تعذّر التنزيل'); }; im2.src=dataUrl;
 }
 function renderChat(){ AWN_CODES={}; AWN_CODE_N=0; var nearBottom=(document.body.scrollHeight-window.scrollY-window.innerHeight)<260; var last=msgs[msgs.length-1]; $('chat').innerHTML=msgs.map(function(m){ var checks=m.who==='me'?(m.status==='delivered'?' <span class="checks">✓✓</span>':(m.status==='failed'?' <span class="checks" style="color:#B91C1C">⚠️ تعذّر الرد</span>':' <span class="checks" style="opacity:.7">✓</span>')):''; var file = awnGenImgHtml(m) + (m.img ? '<img class="chatImg" src="'+m.img+'" alt="صورة مرفقة">' : '') + (m.file ? '<div style="font-size:13px;margin-bottom:4px">'+(m.img?'🖼️':'📎')+' '+escHtml(m.file)+'</div>' : ''); var bodyTxt = m.typing ? 'جاري الكتابة<span class="typingDots"><span></span><span></span><span></span></span>' : awnMsgBody(m.txt); return '<div class="bub '+(m.who==='me'?'me':'bot')+'" data-i="'+msgs.indexOf(m)+'">'+file+bodyTxt+awnOptsHtml(m)+'<div class="time">'+new Date(m.at).toLocaleTimeString('ar-YE',{hour:'2-digit',minute:'2-digit'})+' • '+(m.who==='me'?'أنت':(m.live?'عون (حي)':'عون'))+checks+' <button type="button" class="msgDots" data-i="'+msgs.indexOf(m)+'" aria-label="خيارات الرسالة">⋯</button></div></div>'; }).join(''); try{ document.querySelectorAll('#chat .bub.bot').forEach(function(b){ var i=+b.dataset.i; var m=msgs[i]; if(m&&m.txt&&!m.typing&&!b.querySelector('[data-speak]')){ var sp=document.createElement('button'); sp.type='button'; sp.className='msgDots'; sp.dataset.speak=i; sp.textContent='🔊'; sp.setAttribute('aria-label','قراءة صوتية'); b.querySelector('.time').appendChild(sp); } }); }catch(e){}
-if(nearBottom||(last&&last.who==='me')) window.scrollTo(0,document.body.scrollHeight); }
+if(awnForceBottom||nearBottom||(last&&last.who==='me')){ window.scrollTo(0,document.body.scrollHeight); if(awnForceBottom){ try{ clearTimeout(window._awnFbT); }catch(e){} window._awnFbT=setTimeout(function(){ awnForceBottom=false; },2500); } } }
 /* awnSendFix-20261210: approval send (email+telegram) + tappable options list */
 /* awnSendParse:start */
 function awnParseSendBlocks(txt){
@@ -873,12 +875,25 @@ function awnParseSendBlocks(txt){
   t=t.replace(re,'');
  }
  grab('SEND_EMAIL','email'); grab('SEND_TG','telegram');
- var giRe=/\[GEN_IMAGE\]([\s\S]*?)\[\/GEN_IMAGE\]/g; var gm;
- while((gm=giRe.exec(t))){ var gdesc=(gm[1]||'').trim(); if(gdesc) out.gen.push(gdesc); }
- t=t.replace(giRe,'');
+ // GEN_IMAGE robust: paired, unclosed, self-closing/bare — never leave a raw marker in the bubble
+ function awnGenDesc(preTxt){
+  var lines=String(preTxt||'').split(/\n+/).map(function(x){return x.trim();}).filter(function(x){return x&&x.indexOf('GEN_IMAGE')<0;});
+  var d=lines.length?lines[lines.length-1]:'';
+  if(d.length>400) d=d.slice(-400);
+  return d;
+ }
+ var giPair=/\[GEN_IMAGE\]([\s\S]*?)\[\/GEN_IMAGE\]/g; var gm;
+ while((gm=giPair.exec(t))){ var gdesc=(gm[1]||'').trim(); if(gdesc) out.gen.push(gdesc); }
+ t=t.replace(giPair,'');
+ var giOpen=/\[GEN_IMAGE\]([\s\S]*?)(?=\n\n|$)/g;
+ while((gm=giOpen.exec(t))){ var gdesc2=(gm[1]||'').trim(); out.gen.push(gdesc2?gdesc2:awnGenDesc(t.slice(0,gm.index))); }
+ t=t.replace(giOpen,'');
+ var giBare=/\[GEN_IMAGE\s*\/?\]/g;
+ while((gm=giBare.exec(t))){ out.gen.push(awnGenDesc(t.slice(0,gm.index))); }
+ t=t.replace(giBare,'');
  var optRe=/\[OPTIONS\]([\s\S]*?)\[\/OPTIONS\]/; var om=t.match(optRe);
  if(om){ om[1].split('\n').forEach(function(line){ line=line.trim(); if(!line) return; var parts=line.split('=>'); if(parts.length<2) return; var label=parts[0].trim(); var msg=parts.slice(1).join('=>').trim(); if(label&&msg&&out.opts.length<4) out.opts.push({label:label,msg:msg,act:'msg'}); }); t=t.replace(optRe,''); }
- out.clean=t.replace(/\n{3,}/g,'\n\n').trim();
+ out.clean=t.replace(/\n{3,}/g,'\n\n').replace(/\[\/?GEN_IMAGE[^\]]*\]/g,'').trim();
  return out;
 }
 function awnAutoOpts(txt){
@@ -916,7 +931,11 @@ function addBotReply(txt,isLive){
   if(opts.length) m.opts=opts;
  }
  saveChat(); renderChat();
- if(parsed.gen&&parsed.gen.length&&m){ m.genPrompt=parsed.gen[0]; awnGenImage(m.genPrompt,m); }
+ if(parsed.gen&&parsed.gen.length&&m){
+  var gp=(parsed.gen[0]||'').trim();
+  if(!gp){ var _um=null; for(var _ui=msgs.length-1;_ui>=0;_ui--){ if(msgs[_ui]&&msgs[_ui].who==='me'&&msgs[_ui].txt){ _um=msgs[_ui].txt; break; } } gp=_um?String(_um).slice(0,400):'تصميم احترافي أنيق'; }
+  m.genPrompt=gp; awnGenImage(gp,m);
+ }
  return m;
 }
 async function awnApproveSend(idx){
@@ -1215,6 +1234,8 @@ var mc=$('memClearBtn'); if(mc) mc.onclick=function(){ store.set(memKey,[]); ren
 renderMem();
 
 function renderAll(){ renderChat(); renderR(); renderT(); renderD(); }
+document.addEventListener('wheel',function(){ if(awnForceBottom&&window.scrollY<document.body.scrollHeight-window.innerHeight-120){ awnForceBottom=false; } },{passive:true});
+document.addEventListener('touchmove',function(){ if(awnForceBottom&&window.scrollY<document.body.scrollHeight-window.innerHeight-120){ awnForceBottom=false; } },{passive:true});
 if(user()) showApp(); else showAuth();
 
 
