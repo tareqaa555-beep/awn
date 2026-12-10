@@ -11,9 +11,10 @@
 // Google endpoint versions: v1beta and v1
 // ============================================================
 
-const FREE_LIMIT = 20;
-const PRO_LIMIT = 200;
-const TEAM_LIMIT = 1000;
+// حد الصور اليومي منفصل عن حد الرسائل (subscriptions-setup.sql)
+const FREE_LIMIT = 3;
+const PRO_LIMIT = 20;
+const TEAM_LIMIT = 100;
 const IMAGE_MODELS = [
   "gemini-3.1-flash-image",
   "gemini-3-pro-image",
@@ -202,27 +203,30 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // 3) خطة المستخدم + استهلاك اليوم (الصورة تُحسب كرسالة واحدة)
+  // 3) خطة المستخدم + استهلاك الصور اليوم (عداد منفصل عن الرسائل)
   const today = new Date().toISOString().slice(0, 10);
   let plan = "free";
   let used = 0;
   try {
     const pRes = await supaFetch(
-      cfg.url + "/rest/v1/profiles?select=plan&id=eq." + user.id,
+      cfg.url + "/rest/v1/profiles?select=plan,plan_expires_at&id=eq." + user.id,
       cfg.anonKey, token
     );
     if (pRes.ok) {
       const rows = await pRes.json();
-      if (Array.isArray(rows) && rows[0] && rows[0].plan) plan = rows[0].plan;
+      if (Array.isArray(rows) && rows[0] && rows[0].plan) {
+        plan = rows[0].plan;
+        if (plan !== "free" && rows[0].plan_expires_at && new Date(rows[0].plan_expires_at) < new Date()) plan = "free";
+      }
     }
     const uRes2 = await supaFetch(
-      cfg.url + "/rest/v1/ai_usage?select=messages&user_id=eq." + user.id + "&usage_date=eq." + today,
+      cfg.url + "/rest/v1/ai_usage?select=images&user_id=eq." + user.id + "&usage_date=eq." + today,
       cfg.anonKey, token,
       { headers: { "Accept": "application/vnd.pgrst.object+json" } }
     );
     if (uRes2.ok) {
       const row = await uRes2.json();
-      if (row && typeof row.messages === "number") used = row.messages;
+      if (row && typeof row.images === "number") used = row.images;
     }
   } catch (e) { /* نتابع بالحدود الافتراضية */ }
 
@@ -346,7 +350,7 @@ module.exports = async (req, res) => {
     const upRes = await supaFetch(
       cfg.url + "/rest/v1/ai_usage?user_id=eq." + user.id + "&usage_date=eq." + today,
       cfg.anonKey, token,
-      { method: "PATCH", body: JSON.stringify({ messages: used + 1, provider: usedModel }) }
+      { method: "PATCH", body: JSON.stringify({ images: used + 1, provider: usedModel }) }
     );
     if (!upRes.ok || used === 0) {
       await supaFetch(
@@ -355,7 +359,7 @@ module.exports = async (req, res) => {
         {
           method: "POST",
           headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify({ user_id: user.id, usage_date: today, messages: used + 1, provider: usedModel })
+          body: JSON.stringify({ user_id: user.id, usage_date: today, messages: 0, images: used + 1, provider: usedModel })
         }
       );
     }

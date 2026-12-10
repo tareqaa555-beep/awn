@@ -161,12 +161,16 @@ module.exports = async (req, res) => {
   let used = 0;
   try {
     const pRes = await supaFetch(
-      cfg.url + "/rest/v1/profiles?select=plan&id=eq." + user.id,
+      cfg.url + "/rest/v1/profiles?select=plan,plan_expires_at&id=eq." + user.id,
       cfg.anonKey, token
     );
     if (pRes.ok) {
       const rows = await pRes.json();
-      if (Array.isArray(rows) && rows[0] && rows[0].plan) plan = rows[0].plan;
+      if (Array.isArray(rows) && rows[0] && rows[0].plan) {
+        plan = rows[0].plan;
+        // خطة مدفوعة منتهية = مجانية تلقائيًا حتى تفعيل جديد
+        if (plan !== "free" && rows[0].plan_expires_at && new Date(rows[0].plan_expires_at) < new Date()) plan = "free";
+      }
     }
     const uRes2 = await supaFetch(
       cfg.url + "/rest/v1/ai_usage?select=messages&user_id=eq." + user.id + "&usage_date=eq." + today,

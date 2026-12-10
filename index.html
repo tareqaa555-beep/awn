@@ -344,13 +344,14 @@ html,body{overflow-x:hidden}
 
 
 <!-- SUBS -->
-<section class="view" data-v="subs" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>الاشتراكات</h2><p class="mut">اختر باقتك. التفعيل يتم بعد تأكيد الدفع عبر واتساب — ما يفعّل شيء قبل السداد.</p>
-<div class="plan active"><div style="display:flex;justify-content:space-between"><b>مجانية</b><span class="ok">مفعّلة ذلحين</span></div><div class="price">0</div><p class="mut">20 رسالة يومياً + تذكيرات + مهام + مسودات</p></div>
-<div class="plan"><b>Pro</b><div class="price">1,500 ريال / شهر</div><p class="mut">200 رسالة يومياً + مزامنة سحابية + أولوية رد</p><button class="btn" data-plan="Pro — 1500 ريال/شهر">اطلب Pro</button></div>
-<div class="plan"><b>Pro سنوي</b><div class="price">15,000 ريال / سنة</div><p class="mut">نفس مزايا Pro لمدة سنة — وفر شهرين</p><button class="btn" data-plan="Pro سنوي — 15000 ريال/سنة">اطلب السنوي</button></div>
-<div class="plan"><b>Team</b><div class="price">6,000 ريال / شهر</div><p class="mut">1000 رسالة يومياً لفريق عملك</p><button class="btn" data-plan="Team — 6000 ريال/شهر">اطلب Team</button></div>
-<p class="mut">أو اكسب شهر Pro مجاناً: 5 دعوات ناجحة من "الدعوات والإحالة".</p>
-<div class="mut">النسخة المربوطة بواتساب: الويب هوك جاهز — فعّل الربط من قسم الربط والمنصات.</div></div></section>
+<section class="view" data-v="subs" hidden><div class="card"><button class="backBtn" data-back="more">‹ رجوع</button><h2>الاشتراكات</h2><p class="mut" id="currentPlanBanner">خطتك الحالية: مجانية — فعّالة الآن ✓</p>
+<div class="plan active"><div style="display:flex;justify-content:space-between"><b>مجانية Free</b><span class="ok">مفعّلة ذلحين ✓</span></div><div class="price">0</div><p class="mut">20 رسالة ذكاء يومياً + 3 صور يومياً + مهام وتذكيرات ومسودات + ربط تلغرام/Google. تكفي للاستخدام اليومي الخفيف.</p></div>
+<div class="plan"><b>Pro</b><div class="price">1,500 ريال / شهر</div><p class="mut">200 رسالة يومياً + 20 صورة يومياً + مزامنة سحابية بين أجهزتك + أولوية رد. للاستخدام اليومي الكثيف.</p><button class="btn" data-plan="Pro — 1500 ريال/شهر">اطلب Pro</button></div>
+<div class="plan"><b>Pro سنوي</b><div class="price">15,000 ريال / سنة</div><p class="mut">نفس مزايا Pro لمدة سنة كاملة — وفر شهرين مجاناً (10,000 بدل 18,000).</p><button class="btn" data-plan="Pro سنوي — 15000 ريال/سنة">اطلب السنوي</button></div>
+<div class="plan"><b>Team</b><div class="price">6,000 ريال / شهر</div><p class="mut">1000 رسالة يومياً + 100 صورة يومياً + مزامنة لفريق عملك. للشركات والفرق.</p><button class="btn" data-plan="Team — 6000 ريال/شهر">اطلب Team</button></div>
+<p class="mut">طريقة التفعيل: اضغط «اطلب» ← يفتح واتساب برسالة جاهزة ← سدّد ← نفعّل خطتك فور تأكيد السداد. ما يفعّل شيء قبل السداد.</p>
+<p class="mut">أو اكسب أيام Pro مجاناً: كل دعوة ناجحة = +1 يوم Pro، و5 دعوات = شهر Pro — من «الدعوات والإحالة».</p>
+<p class="mut">خلصت حصتك اليوم؟ تجدد حصتك تلقائيًا منتصف الليل — أو رقّ خطتك الآن.</p></div></section>
 
 
 <!-- INTEGRATIONS -->
@@ -451,7 +452,7 @@ html,body{overflow-x:hidden}
 
 <div class="setGroupLab">الاشتراك</div>
 <div class="setCard">
-<button type="button" class="setRow" id="proRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="sTxt"><b>مجاني Free</b><small id="proSmall">الخطة: free — الترقية قريبًا</small></span><span class="soonBadge">قريباً</span><span class="chevS">‹</span></button>
+<button type="button" class="setRow" id="proRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="sTxt"><b id="proTitle">مجاني Free</b><small id="proSmall">الخطة: free — الترقية متاحة الآن</small></span><span class="ok" style="font-size:12px">مفعّل ✓</span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" data-go="referral"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span class="sTxt"><b>الدعوات والإحالة</b><small>كودك ودعواتك وأيام Pro</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="modelRow"><span class="sIcon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/></svg></span><span class="sTxt"><b>النماذج Models</b><small>Gemini — يعمل بالذكاء الحي</small></span><span class="chevS">‹</span></button>
 <button type="button" class="setRow" id="usageRow"><span class="sIcon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg></span><span class="sTxt"><b>الاستخدام</b><small id="usageSmall">يحسب من Supabase</small><span class="usageBar"><i id="usageBarFill" style="width:0%"></i></span></span><span class="chevS">‹</span></button>
@@ -719,7 +720,7 @@ async function awnEnsureProfile(){
  return prof;
  }catch(e){ return null; }
 }
-async function awnLoadUsage(prof){ if(!supa) return; try{ var u=(await supa.auth.getUser()).data.user; if(!u) return; var today=new Date().toISOString().slice(0,10); var r=await supa.from('ai_usage').select('messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle(); var used=(r.data&&r.data.messages)||0; var plan=(prof&&prof.plan)||'free'; var limit=plan==='pro'?200:(plan==='team'?1000:20); var pct=Math.min(100,Math.round(used/limit*100)); var sm=$('usageSmall'); if(sm) sm.textContent=used+' / '+limit+' رسالة اليوم — '+plan; var fill=$('usageBarFill'); if(fill) fill.style.width=pct+'%'; var pr=$('proSmall'); if(pr) pr.textContent='الخطة: '+plan+(prof&&prof.plan_expires_at?(' حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' — الترقية قريبًا'; }catch(e){} }
+async function awnLoadUsage(prof){ if(!supa) return; try{ var u=(await supa.auth.getUser()).data.user; if(!u) return; var today=new Date().toISOString().slice(0,10); var r=await supa.from('ai_usage').select('messages').eq('user_id',u.id).eq('usage_date',today).maybeSingle(); var used=(r.data&&r.data.messages)||0; var plan=(prof&&prof.plan)||'free'; var limit=plan==='pro'?200:(plan==='team'?1000:20); var pct=Math.min(100,Math.round(used/limit*100)); var sm=$('usageSmall'); if(sm) sm.textContent=used+' / '+limit+' رسالة اليوم — '+plan; var fill=$('usageBarFill'); if(fill) fill.style.width=pct+'%'; var pr=$('proSmall'); if(pr) pr.textContent='الخطة: '+plan+' — المتبقي اليوم: '+Math.max(0,limit-used)+' رسالة'+(prof&&prof.plan_expires_at?(' • حتى '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):''); var pt=$('proTitle'); if(pt) pt.textContent=plan==='pro'?'Pro ✓':(plan==='team'?'Team ✓':'مجاني Free'); var cb=$('currentPlanBanner'); if(cb) cb.textContent='خطتك الحالية: '+(plan==='pro'?'Pro':plan==='team'?'Team':'مجانية')+(prof&&prof.plan_expires_at?(' — تنتهي '+new Date(prof.plan_expires_at).toLocaleDateString('ar-YE')):'')+' — مستخدم من اليوم: '+used+' / '+limit; }catch(e){} }
 async function awnLogAiUsage(){
  if(!supa) return;
  try{
@@ -1054,6 +1055,7 @@ async function awnAiReply(history){
  var errTxt=''; try{ var ej=await res.json(); errTxt = (ej&&ej.error?ej.error:'') + (ej&&ej.status?(' '+ej.status):'') + (ej&&ej.detail?(' — '+String(ej.detail).slice(0,200)):''); }catch(e){}
  console.error('AI live failed', res.status, errTxt);
  var st1=$('supaStatus'); if(st1) st1.textContent='متصل بـ Supabase — الذكاء: فشل ('+res.status+' '+String(errTxt).slice(0,80)+')';
+ if(res.status===429) return 'خلصت حصتك اليوم من رسائل الذكاء يا غالي 🌙 — تتجدد منتصف الليل. تبغى تكمل ذلحين؟ رقّ إلى Pro من «المزيد ← الاشتراكات» (200 رسالة يومياً).';
  return '⚠️ تعذر الرد الحي: '+res.status+' '+errTxt+'. انسخ هذا الخطأ وأرسله للمراجعة.';
  }
  var data = await res.json();
@@ -1450,7 +1452,7 @@ document.querySelectorAll('[data-plan]').forEach(function(b){
   var u=(typeof user==='function'&&user())||{};
   var txt='السلام عليكم، أنا '+((u.name)||'مستخدم عون')+'. أطلب باقة: '+plan+'. رقمي/إيميلي: '+((u.email)||'').toString()+' — رجاءً قلّي طريقة السداد.';
   var reqs=store.get('cm_subreqs',[]); reqs.push({plan:plan,at:Date.now(),status:'بانتظار التأكيد'}); store.set('cm_subreqs',reqs);
-  if(typeof supa!=='undefined'&&supa){ supa.from('subscription_requests').insert({user_id:null,plan:plan}).then(function(){}).catch(function(){}); }
+  if(typeof supa!=='undefined'&&supa){ (async function(){ try{ var s=await supa.auth.getSession(); var uid2=s&&s.data&&s.data.session&&s.data.session.user?s.data.session.user.id:null; var em2=s&&s.data&&s.data.session&&s.data.session.user?s.data.session.user.email:(u.email||''); if(uid2) await supa.from('subscription_requests').insert({user_id:uid2,user_email:em2,plan:plan,status:'pending'}); }catch(e){} })(); }
   window.open('https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(txt),'_blank');
   toast('فُتح واتساب — التفعيل بعد تأكيد الدفع ✓');
  };

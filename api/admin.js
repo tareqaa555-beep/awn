@@ -113,7 +113,51 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // 3) إحصائيات حقيقية — قراءة فقط
+  // 3) إجراءات الاشتراكات (للمسؤول فقط — بعد فحص role أعلاه)
+  // action: requests | approve | reject | set_plan — بدون action تبقى الإحصائيات كما هي
+  const reqBody = (req.body && typeof req.body === "object") ? req.body : {};
+  const action = String(reqBody.action || "");
+  if (action === "requests") {
+    try {
+      const r = await rest(cfg, svc, "/rest/v1/subscription_requests?select=id,user_id,user_email,plan,status,note,created_at&status=eq.pending&order=created_at.desc&limit=50");
+      const rows = r.ok ? await r.json() : [];
+      res.status(200).json({ ok: true, requests: Array.isArray(rows) ? rows : [] });
+    } catch (e) { res.status(502).json({ error: "requests_failed" }); }
+    return;
+  }
+  if (action === "approve" || action === "reject" || action === "set_plan") {
+    const plan = String(reqBody.plan || "pro").toLowerCase();
+    const days = Math.max(1, Math.min(3650, parseInt(reqBody.days || "30", 10) || 30));
+    let targetUser = reqBody.user_id ? String(reqBody.user_id) : "";
+    const requestId = reqBody.request_id ? String(reqBody.request_id) : "";
+    try {
+      if (action !== "set_plan" && requestId) {
+        const rr = await rest(cfg, svc, "/rest/v1/subscription_requests?select=id,user_id,user_email,plan&status=eq.pending&id=eq." + encodeURIComponent(requestId) + "&limit=1");
+        const rrows = rr.ok ? await rr.json() : [];
+        if (Array.isArray(rrows) && rrows[0]) {
+          if (!targetUser) targetUser = rrows[0].user_id || "";
+          if (!reqBody.plan) reqBody._planFromReq = true;
+        }
+      }
+      if (!targetUser) { res.status(400).json({ error: "missing_user" }); return; }
+      if (action === "reject") {
+        if (requestId) await rest(cfg, svc, "/rest/v1/subscription_requests?id=eq." + encodeURIComponent(requestId), { method: "PATCH", body: JSON.stringify({ status: "rejected", reviewed_at: new Date().toISOString() }) });
+        res.status(200).json({ ok: true, rejected: true });
+        return;
+      }
+      const finalPlan = ["free", "pro", "team"].includes(plan) ? plan : "pro";
+      // تفعيل الخطة: تحديث الملف + سجل اشتراك
+      const exp = finalPlan === "free" ? null : new Date(Date.now() + days * 864e5).toISOString();
+      await rest(cfg, svc, "/rest/v1/profiles?id=eq." + encodeURIComponent(targetUser), { method: "PATCH", body: JSON.stringify({ plan: finalPlan, plan_expires_at: exp }) });
+      await rest(cfg, svc, "/rest/v1/subscriptions?user_id=eq." + encodeURIComponent(targetUser) + "&status=eq.active", { method: "PATCH", body: JSON.stringify({ status: "expired" }) });
+      await rest(cfg, svc, "/rest/v1/subscriptions", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ user_id: targetUser, plan: finalPlan, status: "active", started_at: new Date().toISOString(), expires_at: exp }) });
+      if (requestId) await rest(cfg, svc, "/rest/v1/subscription_requests?id=eq." + encodeURIComponent(requestId), { method: "PATCH", body: JSON.stringify({ status: "approved", reviewed_at: new Date().toISOString() }) });
+      res.status(200).json({ ok: true, plan: finalPlan, expires_at: exp });
+    } catch (e) { res.status(502).json({ error: "action_failed" }); }
+    return;
+  }
+
+  // 4) إحصائيات حقيقية — قراءة فقط
   const stats = {
     users: null, plans: { free: null, pro: null, team: null, other: null },
     new7: null, new30: null, tasks: null, reminders: null,
