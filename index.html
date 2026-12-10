@@ -292,10 +292,10 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 <div class="scrollNav" aria-label="التنقل في المحادثة"><button type="button" id="scrollDown" aria-label="النزول لأسفل المحادثة" title="لأسفل المحادثة">↓</button><button type="button" id="scrollUp" aria-label="الصعود لأعلى المحادثة" title="لأعلى المحادثة">↑</button></div>
 <div id="attachMenu" class="attachMenu"><button type="button" data-kind="image">🖼️ صورة</button><button type="button" data-kind="file">📄 ملف</button><button type="button" data-kind="camera">📷 كاميرا</button></div>
 <div id="attachChip" class="attachChip"><img id="attachThumb" class="attachThumb" alt="" hidden><span id="attachIco">📎</span><span id="attachName">ملف جاهز</span><button type="button" class="btn2 btnSmall" id="attachClear">إزالة</button></div>
-<div id="imgGenBar" class="imgGenBar"><input id="imgPrompt" placeholder="اوصف الصورة أو التصميم اللي تريده..." aria-label="وصف الصورة"><button type="button" class="btn2" id="imgGenGo">توليد</button><button type="button" class="btn2 btnSmall" id="imgGenClose">إغلاق</button></div>
+
 <div class="composer" role="form" aria-label="شريط الدردشة">
 <input type="file" id="filePick" hidden aria-label="اختيار ملف">
-<button type="button" class="plusBtn" id="plusBtn" aria-label="إضافة ملف"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="plusBtn imgBtn" id="imgBtn" aria-label="توليد صورة">🖼️</button>
+<button type="button" class="plusBtn" id="plusBtn" aria-label="إضافة ملف"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <input id="msg" placeholder="أي خدمات آمر، أنا تحت الخدمة" aria-label="أي خدمات آمر، أنا تحت الخدمة" autocomplete="off">
 <button type="button" class="micBtn" id="micBtn" aria-label="تسجيل صوتي"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
 <button type="button" class="sendBtn" id="sendBtn" aria-label="إرسال" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -574,24 +574,14 @@ body.dark .toolTile{background:#16263D;border-color:#243A5A}
 </div></section>
 
 <!-- ADMIN -->
+<!-- awnAdminLive-20261210: لوحة الإدارة الحية — أرقام حقيقية من /api/admin (قراءة فقط) -->
 <section class="view" data-v="admin" hidden><div class="card">
 <button class="backBtn" data-back="settings">‹ رجوع</button>
 <h2>لوحة التحكم الإدارية</h2>
-<p class="mut">ملخص الإدارة — تُعرض البيانات الحقيقية من Supabase هنا.</p>
-<div class="servCard"><h3>المستخدمون والاشتراكات</h3>
-<div class="item"><div><b>المستخدمون</b><small>تُعرض من Supabase بعد ربط لوحة الإدارة</small></div></div>
-<div class="item"><div><b>الباقات</b><small>مجاني: 20 رسالة/يوم — برو: 200 — Team: 1000</small></div></div></div>
-<div class="servCard"><h3>استهلاك الذكاء الاصطناعي والنماذج</h3>
-<div class="item"><div><b>النموذج الحالي</b><small>gemini-3.5-flash-lite</small></div></div>
-<div class="item"><div><b>المزوّد</b><small>Google Gemini عبر Vercel</small></div></div></div>
-<div class="servCard"><h3>إحصائيات الاستخدام</h3>
-<div class="item"><div><b>محادثات اليوم</b><small>تُحتسب من جدول ai_usage في Supabase</small></div></div></div>
-<div class="servCard"><h3>إدارة المحتوى والخدمات</h3>
-<div class="item"><div><b>الخدمات المعروضة</b><small>5 خدمات ذكية حية عبر الذكاء</small></div></div></div>
-<div class="servCard"><h3>الشكاوى والدعم الفني</h3>
-<div class="item"><div><b>التذاكر</b><small>لا توجد تذاكر معروضة بعد</small></div></div></div>
-<div class="servCard"><h3>مراقبة التكاليف والأداء</h3>
-<div class="item"><div><b>سرعة الاستجابة</b><small>الرد عبر Gemini خلال ثوانٍ عند توفر الإنترنت</small></div></div></div>
+<p class="mut">أرقام حية من قاعدة البيانات — للإدارة فقط.</p>
+<button class="btn" id="adminRefreshBtn" style="margin-top:6px">تحديث</button>
+<p class="mut" id="adminStatus">جارٍ التجهيز…</p>
+<div id="adminStats"></div>
 </div></section>
 
 <!-- DOWNLOAD -->
@@ -771,11 +761,51 @@ function go(t){
  document.querySelectorAll('.view').forEach(v=>v.hidden=(v.dataset.v!==t));
  if(t==='chat'){ awnForceBottom=true; requestAnimationFrame(function(){ window.scrollTo(0,document.body.scrollHeight); }); }
  else window.scrollTo({top:0});
+ if(t==='admin') awnAdminLoad();
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back||'more'));
+var _arb=document.getElementById('adminRefreshBtn'); if(_arb) _arb.onclick=function(){ awnAdminLoad(); };
 
+
+/* awnAdminLive-20261210: جلب إحصائيات اللوحة الحية — قراءة فقط، بلا أرقام غير فعلية */
+async function awnAdminTok(){ try{ var s=await supa.auth.getSession(); return s&&s.data&&s.data.session?s.data.session.access_token:null; }catch(e){ return null; } }
+function awnAdminNum(v){ return (v===null||v===undefined)?'—':String(v); }
+async function awnAdminLoad(){
+ var st=document.getElementById('adminStatus'), box=document.getElementById('adminStats');
+ if(st) st.textContent='جارٍ جلب الأرقام الحية…';
+ if(box) box.innerHTML='';
+ var tok=null;
+ try{ await Promise.race([awnEnsureSupa(), new Promise(function(r){ setTimeout(function(){ r(null); },4000); })]); tok=await awnAdminTok(); }catch(e){ tok=null; }
+ if(!tok){ if(st) st.textContent='سجّل الدخول أولاً لعرض لوحة الإدارة.'; return; }
+ var r, d={};
+ try{ r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok}}); d=await r.json().catch(function(){return {};}); }catch(e){ if(st) st.textContent='تعذّر الاتصال بخادم الإدارة — تحقق من الإنترنت ثم أعد المحاولة.'; return; }
+ if(d.error==='not_admin'){ if(st) st.textContent='هذه اللوحة للإدارة فقط.'; return; }
+ if(d.error==='admin_not_configured'){ if(st) st.textContent='لوحة الإدارة غير مهيّأة بعد — أكمل إعداد Supabase (admin-setup.sql) ثم حدّث.'; return; }
+ if(r.status===401||!r.ok||!d.ok||!d.stats){ if(st) st.textContent='تعذّر جلب الأرقام (خطأ '+r.status+') — حدّث وحاول مجددًا.'; return; }
+ var s=d.stats;
+ function item(b,sm){ return '<div class="item"><div><b>'+b+'</b><small>'+sm+'</small></div></div>'; }
+ var cards='';
+ cards+='<div class="servCard"><h3>المستخدمون والاشتراكات</h3>'
+  + item('إجمالي المستخدمين: '+awnAdminNum(s.users),'من جدول profiles في قاعدة البيانات')
+  + item('مجاني '+awnAdminNum(s.plans.free)+' · Pro '+awnAdminNum(s.plans.pro)+' · Team '+awnAdminNum(s.plans.team), s.plans.other ? 'خطط أخرى: '+awnAdminNum(s.plans.other) : 'توزيع الخطط الحالية')
+  + item('جديد آخر 7 أيام: '+awnAdminNum(s.new7),'حسب تاريخ إنشاء الحساب')
+  + item('جديد آخر 30 يومًا: '+awnAdminNum(s.new30),'حسب تاريخ إنشاء الحساب')
+  + '</div>';
+ cards+='<div class="servCard"><h3>النشاط اليوم</h3>'
+  + item('رسائل الذكاء اليوم: '+awnAdminNum(s.aiMessagesToday),'من جدول ai_usage')
+  + item('حسابات نشطة اليوم: '+awnAdminNum(s.aiActiveToday),'استخدمت الذكاء اليوم')
+  + item('المهام: '+awnAdminNum(s.tasks),'كل المهام المسجلة')
+  + item('التذكيرات: '+awnAdminNum(s.reminders),'كل التذكيرات المسجلة')
+  + '</div>';
+ cards+='<div class="servCard"><h3>الربط بالقنوات</h3>'
+  + item('ربط Telegram: '+awnAdminNum(s.telegramLinks),'حسابات مربوطة بتلغرام')
+  + item('ربط Google: '+awnAdminNum(s.googleLinks),'حسابات مربوطة بجوجل')
+  + '</div>';
+ if(box) box.innerHTML=cards;
+ if(st) st.textContent='آخر تحديث: '+new Date(d.created_at||Date.now()).toLocaleString('ar-YE')+' — أرقام حقيقية من قاعدة البيانات.';
+}
 // CHAT
 var awnForceBottom=false;
 /* chatFix-20261210: per-user chat persistence — localStorage per account + Supabase conversations/messages (tables in schema.sql); welcome only for new users with no history */
@@ -988,11 +1018,6 @@ async function awnApproveSend(idx){
 function toggleComposer(){ var has=($('msg').value.trim().length>0)||attachedFile; $('sendBtn').hidden=!has; $('micBtn').hidden=has; }
 $('msg').addEventListener('input',toggleComposer);
 $('plusBtn').onclick=function(){ $('attachMenu').classList.toggle('show'); };
-/* awnImgGen-20261210: زر توليد الصورة في شريط الإدخال */
-if($('imgBtn')) $('imgBtn').onclick=function(){ $('imgGenBar').classList.toggle('show'); if($('imgGenBar').classList.contains('show')) $('imgPrompt').focus(); };
-if($('imgGenClose')) $('imgGenClose').onclick=function(){ $('imgGenBar').classList.remove('show'); };
-if($('imgGenGo')) $('imgGenGo').onclick=function(){ var pr=String($('imgPrompt').value||'').trim(); if(!pr){ showToast('اوصف الصورة أولاً'); return; } $('imgGenBar').classList.remove('show'); $('imgPrompt').value=''; addMsg('me',pr,null,true); var bm=addMsg('bot','',null,true); awnGenImage(pr,bm); };
-if($('imgPrompt')) $('imgPrompt').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('imgGenGo').click(); } });
 document.querySelectorAll('#attachMenu button').forEach(function(b){ b.onclick=function(){ var kind=b.dataset.kind; var fp=$('filePick'); if(kind==='camera'){ fp.setAttribute('accept','image/*'); fp.setAttribute('capture','environment'); } else if(kind==='image'){ fp.setAttribute('accept','image/*'); fp.removeAttribute('capture'); } else { fp.removeAttribute('accept'); fp.removeAttribute('capture'); } $('attachMenu').classList.remove('show'); fp.click(); }; });
 $('filePick').addEventListener('change',function(){ if(this.files&&this.files[0]){ var f=this.files[0]; attachedFile=f.name; attachedImg=null; var th=$('attachThumb'), ic=$('attachIco'); if(th){th.hidden=true;} if(ic){ic.textContent='📎';} if(f.type&&f.type.indexOf('image/')===0){ var rd=new FileReader(); rd.onload=function(){ var img=new Image(); img.onload=function(){ var max=1024; var w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,max/Math.max(w,h)); var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc)); var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cw,ch); var out=cv.toDataURL('image/jpeg',0.85); var base=out.split(',')[1]||''; attachedImg={mime:'image/jpeg',data:base,preview:out,name:f.name}; $('attachName').textContent='صورة: '+f.name; if(ic){ic.textContent='🖼️';} if(th){th.src=out; th.hidden=false;} $('attachChip').classList.add('show'); toggleComposer(); }; img.onerror=function(){ showToast('تعذرت قراءة الصورة — جرّب صورة ثانية.'); }; img.src=rd.result; }; rd.onerror=function(){ showToast('تعذرت قراءة الصورة.'); }; rd.readAsDataURL(f); } else { $('attachName').textContent=f.name; $('attachChip').classList.add('show'); toggleComposer(); } } });
 $('attachClear').onclick=function(){ attachedFile=null; attachedImg=null; $('filePick').value=''; $('attachChip').classList.remove('show'); var th=$('attachThumb'); if(th){th.hidden=true; th.src='';} toggleComposer(); };
@@ -1036,6 +1061,10 @@ async function awnAiReply(history){
  }
 }
 let sendBusy=false;
+var awnEnsureSupaTimeoutMs=4000;
+async function awnEnsureSupaBounded(){
+ try{ return await Promise.race([awnEnsureSupa(), new Promise(function(res){ setTimeout(function(){ res(supa||null); }, awnEnsureSupaTimeoutMs); })]); }catch(e){ return supa||null; }
+}
 async function send(){
  if(sendBusy) return;
  var v=$('msg').value.trim(); if(!v&&!attachedFile)return;
@@ -1043,20 +1072,26 @@ async function send(){
  var f=attachedFile, imgData=attachedImg;
  var m=addMsg('me',v||'ملف مرفق',f,false,imgData?imgData.preview:null);
  $('msg').value=''; attachedFile=null; attachedImg=null; $('attachChip').classList.remove('show'); toggleComposer();
- try{ await awnEnsureSupa(); }catch(e){}
- if(supa && user() && user().mode!=='supabase'){ await awnRepairLocalSession(); }
- if(!supa){ m.status='failed'; saveChat(); renderChat(); addBotReply('⚠️ تعذّر الاتصال بخدمة الحساب — لم تصل مكتبة الدخول. تحقق من الإنترنت وأعد تحميل الصفحة ثم أعد الإرسال.',false); sendBusy=false; if(sendButton)sendButton.disabled=false; return; }
- if(supa){ awnLogAiUsage(); }
- var hist=msgs.filter(function(x){ return (x.txt||x.img)&&!x.typing&&!x.w; }).slice(-6).map(function(x){ return {role:x.who==='me'?'user':'assistant',content:x.txt||'صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية'}; });
- if(imgData&&hist.length) hist[hist.length-1].images=[{mime_type:imgData.mime,data:imgData.data}];
- var firstOfDay=false; try{ var id=(user()&&user().email?String(user().email).toLowerCase():'anonymous'); var dayKey='cm_ai_first_'+id; firstOfDay=store.get(dayKey,null)!==awnTodayAden(); if(firstOfDay) store.set(dayKey,awnTodayAden()); }catch(e){}
- var typingRef=addMsg('bot','',null,false); typingRef.typing=true; renderChat(); saveChat();
- var st0=$('aiStatus'); if(st0) st0.textContent='الذكاء: جاري الكتابة...';
- var live=null; try{ live=await awnAiReply(hist,firstOfDay); }catch(e){ live='⚠️ تعذّر الرد الحي. أعد المحاولة بعد التحقق من الاتصال.'; }
- var idx=msgs.indexOf(typingRef); if(idx>-1) msgs.splice(idx,1);
- var ok=!!(live&&live.indexOf('⚠️')!==0); m.status=ok?'delivered':'failed'; saveChat(); renderChat();
- addBotReply(live||'⚠️ وصل الإرسال لكن لم يصل الرد. حاول مرة أخرى.',ok);
- sendBusy=false; if(sendButton)sendButton.disabled=false;
+ try{
+  await awnEnsureSupaBounded();
+  if(supa && user() && user().mode!=='supabase'){ try{ await awnRepairLocalSession(); }catch(e){} }
+  if(!supa){ m.status='failed'; saveChat(); renderChat(); addBotReply('⚠️ تعذّر الاتصال بخدمة الحساب — لم تصل مكتبة الدخول. تحقق من الإنترنت وأعد تحميل الصفحة ثم أعد الإرسال.',false); return; }
+  if(supa){ awnLogAiUsage(); }
+  var hist=msgs.filter(function(x){ return (x.txt||x.img)&&!x.typing&&!x.w; }).slice(-6).map(function(x){ return {role:x.who==='me'?'user':'assistant',content:x.txt||'صِف الصورة المرفقة وقلّي إيش فيها باللهجة اليمنية'}; });
+  if(imgData&&hist.length) hist[hist.length-1].images=[{mime_type:imgData.mime,data:imgData.data}];
+  var firstOfDay=false; try{ var id=(user()&&user().email?String(user().email).toLowerCase():'anonymous'); var dayKey='cm_ai_first_'+id; firstOfDay=store.get(dayKey,null)!==awnTodayAden(); if(firstOfDay) store.set(dayKey,awnTodayAden()); }catch(e){}
+  var typingRef=addMsg('bot','',null,false); typingRef.typing=true; renderChat(); saveChat();
+  var st0=$('aiStatus'); if(st0) st0.textContent='الذكاء: جاري الكتابة...';
+  var live=null; try{ live=await awnAiReply(hist,firstOfDay); }catch(e){ live='⚠️ تعذّر الرد الحي. أعد المحاولة بعد التحقق من الاتصال.'; }
+  var idx=msgs.indexOf(typingRef); if(idx>-1) msgs.splice(idx,1);
+  var ok=!!(live&&live.indexOf('⚠️')!==0); m.status=ok?'delivered':'failed'; saveChat(); renderChat();
+  addBotReply(live||'⚠️ وصل الإرسال لكن لم يصل الرد. حاول مرة أخرى.',ok);
+ }catch(err){
+  console.error('send fatal', err);
+  try{ if(m){ m.status='failed'; } saveChat(); renderChat(); addBotReply('⚠️ تعذّر الإرسال: '+(err&&err.message?err.message:'خطأ غير متوقع')+' — أعد المحاولة.',false); }catch(e2){}
+ }finally{
+  sendBusy=false; if(sendButton)sendButton.disabled=false;
+ }
 }
 $('sendBtn').onclick=send; $('msg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
 $('scrollDown').onclick=function(){ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); };
