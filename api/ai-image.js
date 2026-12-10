@@ -119,7 +119,7 @@ async function servePreview(req, res) {
     res.status(400).json({ error: "bad_id" });
     return;
   }
-  const sbUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const sbUrl = supaConfig().url;
   const svc = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!sbUrl || !svc) { res.status(503).json({ error: "not_configured" }); return; }
   const headers = { apikey: svc, "Content-Type": "application/json" };
